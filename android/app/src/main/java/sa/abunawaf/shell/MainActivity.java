@@ -73,7 +73,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         String apk = BuildConfig.APK_NAME;
-        if (apk.equals("car-theme") || apk.equals("mushaghli") || apk.equals("tv-launcher")) {
+        if (apk.equals("car-theme") || apk.equals("mushaghli") || apk.equals("lanshrati") || apk.equals("tv-launcher")) {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
 

@@ -12,6 +12,7 @@ def APPS = [
     hammil    : ['sa.abunawaf.hammil',    'حمّل',          'hammil'],
     monadhif  : ['sa.abunawaf.monadhif',  'منظّف',         'monadhif'],
     tatbeeqati: ['sa.abunawaf.tatbeeqati','تطبيقاتي',     'tatbeeqati'],
+    lanshrati : ['sa.abunawaf.lanshrati', 'لانشراتي',     'lanshrati'],
 ]
 
 android {
