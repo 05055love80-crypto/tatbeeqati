@@ -581,7 +581,7 @@ svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;stroke-width:2;flex:n
         <li>أول مرة تثبّت تطبيق من داخله، فعّل <b>«السماح من هذا المصدر»</b> وارجع.</li>
       </ol>
       <div class="qr"><div class="code" data-url="https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/tatbeeqati.apk"></div>
-        <div><span class="link">tatbeeqati-sa.pages.dev/app</span><br><button class="copy">نسخ الرابط</button></div></div>
+        <div><span class="link">tatbeeqati-app.pages.dev/app</span><br><button class="copy">نسخ الرابط</button></div></div>
     </details>
   </section>
 
@@ -1300,7 +1300,7 @@ loop();
 
   /* ===== التقييمات والتعليقات (حقيقية، محفوظة في سيرفر الموقع) ===== */
   (function(){
-    const API='https://tatbeeqati-sa.pages.dev/api/reviews';
+    const API='https://tatbeeqati-app.pages.dev/api/reviews';
     const st=n=>'<span class="stars">'+[1,2,3,4,5].map(i=>'<b class="'+(i<=Math.round(n)?'':'o')+'">★</b>').join('')+'</span>';
     const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'الحين';if(m<60)return 'قبل '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return 'قبل '+h+' ساعة';const d=Math.floor(h/24);if(d<30)return 'قبل '+d+' يوم';return new Date(t).toLocaleDateString('ar-SA')};
     const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
