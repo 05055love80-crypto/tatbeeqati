@@ -1,0 +1,520 @@
+package sa.abunawaf.shell;
+
+import android.Manifest;
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.os.StatFs;
+import android.provider.Settings;
+import android.util.Base64;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.Window;
+import android.view.WindowManager;
+import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import android.widget.Toast;
+
+import androidx.core.content.FileProvider;
+import androidx.webkit.WebViewAssetLoader;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * الواجهة الأساسية لكل تطبيقات أبو نواف:
+ * تفتح صفحة التطبيق (assets/index.html) وتعطيها أدوات الجهاز عن طريق كائن Android.
+ */
+public class MainActivity extends Activity {
+
+    private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
+    private static final int REQ_FILE = 11;
+    private static final int REQ_PERM = 12;
+
+    private WebView web;
+    private FrameLayout root;
+    private View customView;
+    private WebChromeClient.CustomViewCallback customCb;
+    private ValueCallback<Uri[]> fileCb;
+    private boolean fullscreen = false;
+    private String sharedText = "";
+    private long pendingInstallId = -1;
+    private BroadcastReceiver dlReceiver;
+    private WebChromeClient chrome;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        String apk = BuildConfig.APK_NAME;
+        if (apk.equals("car-theme") || apk.equals("mushaghli") || apk.equals("tv-launcher")) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        }
+
+        root = new FrameLayout(this);
+        web = new WebView(this);
+        root.addView(web, new FrameLayout.LayoutParams(-1, -1));
+        setContentView(root);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setDatabaseEnabled(true);
+        s.setMediaPlaybackRequiresUserGesture(false);
+        s.setGeolocationEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
+        s.setUserAgentString(s.getUserAgentString() + " TatbeeqatiApp/" + BuildConfig.VERSION_NAME);
+
+        final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
+                .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
+                .build();
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                return loader.shouldInterceptRequest(r.getUrl());
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if ("appassets.androidplatform.net".equals(u.getHost())) return false;
+                if (!r.isForMainFrame()) return false;
+                openExternal(u.toString());
+                return true;
+            }
+
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                v.evaluateJavascript(creditScript(), null);
+            }
+        });
+
+        chrome = new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                askPerms(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION});
+                cb.invoke(origin, true, true);
+            }
+
+            @Override
+            public void onShowCustomView(View view, CustomViewCallback cb) {
+                customView = view;
+                customCb = cb;
+                root.addView(view, new FrameLayout.LayoutParams(-1, -1));
+                setFull(true);
+            }
+
+            @Override
+            public void onHideCustomView() {
+                if (customView != null) root.removeView(customView);
+                customView = null;
+                if (customCb != null) customCb.onCustomViewHidden();
+                setFull(fullscreen);
+            }
+
+            @Override
+            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (fileCb != null) fileCb.onReceiveValue(null);
+                fileCb = cb;
+                try {
+                    Intent i = p.createIntent();
+                    if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE)
+                        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                    startActivityForResult(i, REQ_FILE);
+                } catch (Exception e) {
+                    fileCb = null;
+                    return false;
+                }
+                return true;
+            }
+        };
+        web.setWebChromeClient(chrome);
+
+        web.addJavascriptInterface(new Bridge(), "Android");
+
+        dlReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                long id = i.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                if (id == pendingInstallId) {
+                    pendingInstallId = -1;
+                    installDownloaded(id);
+                }
+            }
+        };
+        IntentFilter f = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(dlReceiver, f, Context.RECEIVER_EXPORTED);
+        else registerReceiver(dlReceiver, f);
+
+        readShare(getIntent());
+        web.loadUrl(HOME);
+    }
+
+    @Override
+    protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        if (readShare(i)) {
+            web.evaluateJavascript("window.onShared&&window.onShared(" + JSONObject.quote(sharedText) + ")", null);
+        }
+    }
+
+    private boolean readShare(Intent i) {
+        if (i != null && Intent.ACTION_SEND.equals(i.getAction())) {
+            String t = i.getStringExtra(Intent.EXTRA_TEXT);
+            if (t != null) { sharedText = t; return true; }
+        }
+        return false;
+    }
+
+    @Override
+    protected void onDestroy() {
+        try { unregisterReceiver(dlReceiver); } catch (Exception ignored) {}
+        super.onDestroy();
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        if (req == REQ_FILE && fileCb != null) {
+            Uri[] out = null;
+            if (res == RESULT_OK && data != null) {
+                if (data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    out = new Uri[n];
+                    for (int k = 0; k < n; k++) out[k] = data.getClipData().getItemAt(k).getUri();
+                } else if (data.getData() != null) {
+                    out = new Uri[]{data.getData()};
+                }
+            }
+            fileCb.onReceiveValue(out);
+            fileCb = null;
+            return;
+        }
+        super.onActivityResult(req, res, data);
+    }
+
+    @Override
+    public void onBackPressed() {
+        if (customView != null) {
+            chrome.onHideCustomView();
+            return;
+        }
+        web.evaluateJavascript("(window.appBack&&window.appBack())?'1':'0'", v -> {
+            if ("\"1\"".equals(v)) return;
+            if (web.canGoBack()) { web.goBack(); return; }
+            if (isLauncher()) return;
+            finish();
+        });
+    }
+
+    @Override
+    public boolean onKeyDown(int code, KeyEvent e) {
+        if (code == KeyEvent.KEYCODE_BACK) { onBackPressed(); return true; }
+        return super.onKeyDown(code, e);
+    }
+
+    private boolean isLauncher() {
+        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+        ResolveInfo r = getPackageManager().resolveActivity(i, PackageManager.MATCH_DEFAULT_ONLY);
+        return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
+    }
+
+    private void setFull(boolean on) {
+        Window w = getWindow();
+        View d = w.getDecorView();
+        if (on) {
+            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+        } else {
+            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+    }
+
+    private void askPerms(String[] p) {
+        if (Build.VERSION.SDK_INT >= 23) {
+            for (String x : p) {
+                if (checkSelfPermission(x) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(p, REQ_PERM);
+                    return;
+                }
+            }
+        }
+    }
+
+    private void toast(final String m) {
+        runOnUiThread(() -> Toast.makeText(this, m, Toast.LENGTH_LONG).show());
+    }
+
+    private boolean openExternal(String url) {
+        try {
+            Intent i;
+            if (url.startsWith("intent:")) i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+            else i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            if (url.startsWith("intent:")) {
+                try {
+                    Intent i = Intent.parseUri(url, Intent.URI_INTENT_SCHEME);
+                    String fb = i.getStringExtra("browser_fallback_url");
+                    if (fb != null) return openExternal(fb);
+                } catch (Exception ignored) {}
+            }
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String creditScript() {
+        String v = BuildConfig.VERSION_NAME;
+        return "(function(){if(document.getElementById('abuCredit'))return;"
+                + "var d=document.createElement('div');d.id='abuCredit';"
+                + "d.textContent='برمجة أبو نواف · v" + v + "';"
+                + "d.style.cssText='position:fixed;left:8px;bottom:6px;z-index:2147483000;font:600 11px sans-serif;"
+                + "color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:10px;pointer-events:none;direction:rtl';"
+                + "document.body.appendChild(d);})()";
+    }
+
+    private String iconData(Drawable dr) {
+        try {
+            int sz = 96;
+            Bitmap bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+            Canvas c = new Canvas(bm);
+            dr.setBounds(0, 0, sz, sz);
+            dr.draw(c);
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            bm.compress(Bitmap.CompressFormat.PNG, 90, o);
+            return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    private void installDownloaded(long id) {
+        try {
+            DownloadManager dm = (DownloadManager) getSystemService(DOWNLOAD_SERVICE);
+            Uri u = dm.getUriForDownloadedFile(id);
+            if (u == null) { toast("ما اكتمل التحميل، جرّب مرة ثانية"); return; }
+            Uri inst = u;
+            if ("file".equals(u.getScheme())) {
+                inst = FileProvider.getUriForFile(this, getPackageName() + ".files", new File(u.getPath()));
+            }
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(inst, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+        } catch (Exception e) {
+            toast("ما قدرت أفتح التثبيت: " + e.getMessage());
+        }
+    }
+
+    /** الأدوات اللي تقدر صفحة التطبيق تستخدمها */
+    private class Bridge {
+
+        @JavascriptInterface
+        public String version() { return BuildConfig.VERSION_NAME; }
+
+        @JavascriptInterface
+        public String apkName() { return BuildConfig.APK_NAME; }
+
+        @JavascriptInterface
+        public boolean openIntent(String uri) { return openExternal(uri); }
+
+        @JavascriptInterface
+        public boolean openApp(String pkg) {
+            try {
+                Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                if (i == null) i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
+                if (i == null) return false;
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean isInstalled(String pkg) {
+            try { getPackageManager().getPackageInfo(pkg, 0); return true; }
+            catch (Exception e) { return false; }
+        }
+
+        @JavascriptInterface
+        public String installedVersion(String pkg) {
+            try { return getPackageManager().getPackageInfo(pkg, 0).versionName; }
+            catch (Exception e) { return ""; }
+        }
+
+        @JavascriptInterface
+        public String listApps() {
+            JSONArray out = new JSONArray();
+            try {
+                PackageManager pm = getPackageManager();
+                Set<String> seen = new HashSet<>();
+                String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
+                for (String cat : cats) {
+                    Intent i = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                    List<ResolveInfo> list = pm.queryIntentActivities(i, 0);
+                    for (ResolveInfo r : list) {
+                        String p = r.activityInfo.packageName;
+                        if (p.equals(getPackageName()) || !seen.add(p)) continue;
+                        JSONObject o = new JSONObject();
+                        o.put("n", r.loadLabel(pm).toString());
+                        o.put("pkg", p);
+                        o.put("img", iconData(r.loadIcon(pm)));
+                        out.put(o);
+                    }
+                }
+            } catch (Exception ignored) {}
+            return out.toString();
+        }
+
+        @JavascriptInterface
+        public void toggleFullscreen() {
+            runOnUiThread(() -> { fullscreen = !fullscreen; setFull(fullscreen); });
+        }
+
+        @JavascriptInterface
+        public void toast(String m) { MainActivity.this.toast(m); }
+
+        @JavascriptInterface
+        public String sharedText() { return sharedText; }
+
+        @JavascriptInterface
+        public void share(String text) {
+            Intent i = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            startActivity(Intent.createChooser(i, "مشاركة").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        }
+
+        @JavascriptInterface
+        public boolean download(String url, String name) {
+            try {
+                DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+                r.setTitle(name);
+                r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, name);
+                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean canInstall() {
+            return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
+        }
+
+        @JavascriptInterface
+        public void allowInstall() {
+            if (Build.VERSION.SDK_INT >= 26) {
+                Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + getPackageName()));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            }
+        }
+
+        @JavascriptInterface
+        public boolean installApk(String url, String name) {
+            try {
+                File dir = getExternalFilesDir(null);
+                File f = new File(dir, name);
+                if (f.exists()) f.delete();
+                DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+                r.setTitle(name);
+                r.setMimeType("application/vnd.android.package-archive");
+                r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+                r.setDestinationUri(Uri.fromFile(f));
+                pendingInstallId = ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public String storageInfo() {
+            JSONObject o = new JSONObject();
+            try {
+                StatFs st = new StatFs(Environment.getDataDirectory().getPath());
+                o.put("total", st.getTotalBytes());
+                o.put("free", st.getAvailableBytes());
+                long cache = dirSize(getCacheDir()) + dirSize(getExternalCacheDir());
+                o.put("myCache", cache);
+            } catch (Exception ignored) {}
+            return o.toString();
+        }
+
+        @JavascriptInterface
+        public long clearMyCache() {
+            long before = dirSize(getCacheDir()) + dirSize(getExternalCacheDir());
+            runOnUiThread(() -> web.clearCache(true));
+            deleteIn(getCacheDir());
+            deleteIn(getExternalCacheDir());
+            return before;
+        }
+
+        @JavascriptInterface
+        public boolean openSettings(String action) {
+            try {
+                Intent i = new Intent(action);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+    }
+
+    private static long dirSize(File d) {
+        if (d == null || !d.exists()) return 0;
+        if (d.isFile()) return d.length();
+        long n = 0;
+        File[] fs = d.listFiles();
+        if (fs != null) for (File f : fs) n += dirSize(f);
+        return n;
+    }
+
+    private static void deleteIn(File d) {
+        if (d == null) return;
+        File[] fs = d.listFiles();
+        if (fs == null) return;
+        for (File f : fs) {
+            if (f.isDirectory()) deleteIn(f);
+            f.delete();
+        }
+    }
+}

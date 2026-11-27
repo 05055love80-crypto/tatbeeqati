@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>تطبيقاتي</title>
+<style>
+  :root{--bg:#0b1020;--card:#151b2e;--line:rgba(255,255,255,.08);--text:#eef2fa;--soft:#97a3bd;--acc:#5bc0be;--blue:#3d7bff}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:radial-gradient(700px 400px at 100% -10%,rgba(91,192,190,.22),transparent 60%),radial-gradient(600px 400px at 0% 20%,rgba(61,123,255,.18),transparent 60%),var(--bg);color:var(--text);min-height:100vh;padding:18px 16px 60px}
+  header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+  header img{width:52px;height:52px}
+  header b{font-size:24px;display:block}
+  header span{color:var(--soft);font-size:13px}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
+  .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:20px;padding:8px 16px}
+  .tabs button.on{background:var(--acc);color:#06221f;border-color:transparent}
+  .app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:10px}
+  .app img{width:58px;height:58px;flex:none}
+  .app .t{flex:1;min-width:0}
+  .app b{display:block;font-size:17px}
+  .app small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5}
+  .app .v{color:var(--acc);font-size:11.5px;font-weight:700}
+  .btn{flex:none;font:inherit;font-size:14px;font-weight:800;border:0;border-radius:14px;padding:9px 16px;background:var(--blue);color:#fff}
+  .btn.open{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .btn.upd{background:#ffb020;color:#2a1a00}
+  .note{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.3);color:#ffd27a;border-radius:16px;padding:12px;font-size:13.5px;line-height:1.7;margin-bottom:14px;display:none}
+  .note.show{display:block}
+  .note button{font:inherit;font-weight:800;margin-top:8px;border:0;border-radius:10px;padding:6px 12px;background:#ffb020;color:#2a1a00}
+  #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#222a40;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%)}
+</style>
+</head>
+<body>
+<header>
+  <svg width="52" height="52" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#g)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>
+  <div><b>تطبيقاتي</b><span>كل تطبيقات أبو نواف في مكان واحد</span></div>
+</header>
+
+<div class="note" id="permNote">أول مرة لازم تسمح لـ«تطبيقاتي» يثبّت تطبيقات. اضغط الزر، فعّل «السماح من هذا المصدر»، وارجع.<br><button id="permBtn">اسمح بالتثبيت</button></div>
+<div class="note" id="newNote"></div>
+
+<div class="tabs" id="tabs">
+  <button data-c="all" class="on">الكل</button>
+  <button data-c="car">السيارة</button>
+  <button data-c="tv">التلفزيون</button>
+  <button data-c="phone">الجوال</button>
+</div>
+<div id="list"></div>
+<div id="toast"></div>
+
+<script>
+const REPO='05055love80-crypto/tatbeeqati';
+const APP=typeof window.Android!=='undefined';
+const APPS=[
+  {id:'cartheme',  pkg:'sa.abunawaf.cartheme',  apk:'car-theme',  n:'ثيم هادي',     d:'لانشر هادي لشاشة السيارة',               c:'car'},
+  {id:'mushaghli', pkg:'sa.abunawaf.mushaghli', apk:'mushaghli',  n:'مشغّلي',        d:'شاشة رئيسية للسيارة والفيديو في الواجهة', c:'car'},
+  {id:'tvlauncher',pkg:'sa.abunawaf.shashati',  apk:'tv-launcher',n:'شاشتي',        d:'لانشر للتلفزيون بمشاهد ومواقيت الصلاة',   c:'tv'},
+  {id:'seasons',   pkg:'sa.abunawaf.seasons',   apk:'seasons',    n:'فصول السنة',   d:'المواسم السهيلية بعدّ تنازلي',            c:'phone'},
+  {id:'rawatib',   pkg:'sa.abunawaf.rawatib',   apk:'rawatib',    n:'مواعيد الصرف', d:'الراتب وحساب المواطن والضمان',            c:'phone'},
+  {id:'hammil',    pkg:'sa.abunawaf.hammil',    apk:'hammil',     n:'حمّل',          d:'تحميل الملفات من أي رابط',                c:'phone'},
+  {id:'monadhif',  pkg:'sa.abunawaf.monadhif',  apk:'monadhif',   n:'منظّف',         d:'شوف وش ماخذ المساحة ونظّف',              c:'phone'},
+];
+let LATEST='', cat='all';
+const $=id=>document.getElementById(id);
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+const url=a=>'https://github.com/'+REPO+'/releases/latest/download/'+a.apk+'.apk';
+const num=v=>(v||'').replace(/^v/,'').split('.').map(x=>+x||0);
+function newer(a,b){const x=num(a),y=num(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
+
+function draw(){
+  const L=$('list');L.innerHTML='';
+  APPS.filter(a=>cat==='all'||a.c===cat).forEach(a=>{
+    const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
+    const upd=inst&&LATEST&&newer(LATEST,iv);
+    const el=document.createElement('div');el.className='app';
+    el.innerHTML='<img src="icons/'+a.id+'.png" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
+      +(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
+    const b=document.createElement('button');
+    if(upd){b.className='btn upd';b.textContent='حدّث';b.onclick=()=>install(a)}
+    else if(inst){b.className='btn open';b.textContent='افتح';b.onclick=()=>Android.openApp(a.pkg)||toast('ما انفتح')}
+    else{b.className='btn';b.textContent='ثبّت';b.onclick=()=>install(a)}
+    el.appendChild(b);L.appendChild(el);
+  });
+}
+function install(a){
+  if(!APP){location.href=url(a);return}
+  if(!Android.canInstall()){ $('permNote').classList.add('show'); Android.allowInstall(); return }
+  if(Android.installApk(url(a),a.apk+'.apk')) toast('يتحمّل '+a.n+'… أول ما يخلص يطلع لك زر التثبيت');
+  else toast('ما بدأ التحميل، تأكد من النت');
+}
+$('permBtn').onclick=()=>APP&&Android.allowInstall();
+$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(APP&&Android.canInstall())$('permNote').classList.remove('show');draw()}});
+
+fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(r=>r.json()).then(j=>{
+  LATEST=(j.tag_name||'').replace(/^v/,'');
+  if(APP&&LATEST&&newer(LATEST,Android.version())){
+    $('newNote').innerHTML='فيه نسخة جديدة من «تطبيقاتي» (v'+LATEST+') <br><button id="selfUpd">حدّث الحين</button>';
+    $('newNote').classList.add('show');
+    $('selfUpd').onclick=()=>install({n:'تطبيقاتي',apk:'tatbeeqati'});
+  }
+  draw();
+}).catch(()=>draw());
+draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+plugins { id 'com.android.application' }
+
+def runNo = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInteger()
+
+// كل تطبيق: [المعرف, الاسم, اسم ملف الـ APK]
+def APPS = [
+    cartheme  : ['sa.abunawaf.cartheme',  'ثيم هادي',     'car-theme'],
+    tvlauncher: ['sa.abunawaf.shashati',  'شاشتي',        'tv-launcher'],
+    mushaghli : ['sa.abunawaf.mushaghli', 'مشغّلي',        'mushaghli'],
+    seasons   : ['sa.abunawaf.seasons',   'فصول السنة',   'seasons'],
+    rawatib   : ['sa.abunawaf.rawatib',   'مواعيد الصرف', 'rawatib'],
+    hammil    : ['sa.abunawaf.hammil',    'حمّل',          'hammil'],
+    monadhif  : ['sa.abunawaf.monadhif',  'منظّف',         'monadhif'],
+    tatbeeqati: ['sa.abunawaf.tatbeeqati','تطبيقاتي',     'tatbeeqati'],
+]
+
+android {
+    namespace 'sa.abunawaf.shell'
+    compileSdk 34
+
+    defaultConfig {
+        minSdk 21
+        targetSdk 34
+        versionCode runNo
+        versionName "1.0.${runNo}"
+    }
+
+    // مفتاح التوقيع ما ينحفظ في المستودع: يجي من البناء نفسه
+    def ksPath = System.getenv("KEYSTORE_FILE")
+    def ksPass = System.getenv("KEYSTORE_PASS") ?: ""
+    signingConfigs {
+        release {
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword ksPass
+                keyAlias 'abunawaf'
+                keyPassword ksPass
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig System.getenv("KEYSTORE_FILE") ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    flavorDimensions = ['app']
+    productFlavors {
+        APPS.each { key, v ->
+            create(key) {
+                dimension 'app'
+                applicationId v[0]
+                resValue 'string', 'app_name', v[1]
+                buildConfigField 'String', 'APK_NAME', "\"${v[2]}\""
+            }
+        }
+    }
+
+    buildFeatures { buildConfig true }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint { abortOnError false; checkReleaseBuilds false }
+}
+
+dependencies {
+    implementation 'androidx.webkit:webkit:1.11.0'
+    implementation 'androidx.core:core:1.13.1'
+}

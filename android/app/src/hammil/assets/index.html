@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حمّل</title>
+<style>
+  :root{--bg:#081a1f;--card:#0f2a31;--line:rgba(255,255,255,.08);--text:#eaf7f8;--soft:#8fb0b6;--acc:#2ec4d6}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:radial-gradient(600px 400px at 100% 0%,rgba(46,196,214,.25),transparent 60%),var(--bg);color:var(--text);min-height:100vh;padding:24px 16px 60px}
+  h1{margin:0;font-size:30px}
+  p.sub{color:var(--soft);margin:4px 0 22px;font-size:15px}
+  .box{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+  textarea{width:100%;min-height:90px;resize:vertical;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;font-size:15px;padding:12px;direction:ltr;text-align:left}
+  .row{display:flex;gap:10px;margin-top:10px}
+  button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:13px;font-size:16px;cursor:pointer}
+  .go{flex:1;background:var(--acc);color:#04262b}
+  .paste{background:transparent;border:1px solid var(--line);color:var(--text)}
+  .name{margin-top:10px;width:100%;background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;color:var(--text);font:inherit;padding:10px 12px}
+  .msg{margin-top:14px;font-size:14px;line-height:1.8;color:var(--soft);min-height:24px}
+  .msg.ok{color:#7ee0a1}.msg.bad{color:#ffb3a0}
+  h3{margin:26px 0 10px;font-size:17px}
+  .hist div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:13px;word-break:break-all;color:var(--soft)}
+  .hist b{color:var(--text);display:block;font-size:14px}
+  .tip{margin-top:22px;color:var(--soft);font-size:13px;line-height:1.8}
+</style>
+</head>
+<body>
+<h1>حمّل ⬇️</h1>
+<p class="sub">حط الرابط وينزل الملف في «التنزيلات»</p>
+
+<div class="box">
+  <textarea id="link" placeholder="https://..."></textarea>
+  <input class="name" id="fname" placeholder="اسم الملف (اختياري)">
+  <div class="row">
+    <button class="paste" id="paste">📋 لصق</button>
+    <button class="go" id="go">حمّل</button>
+  </div>
+  <div class="msg" id="msg"></div>
+</div>
+
+<h3>آخر التحميلات</h3>
+<div class="hist" id="hist"></div>
+
+<p class="tip">💡 من أي تطبيق: اضغط «مشاركة» على الرابط ← اختر «حمّل»، ويطلع لك الرابط هنا جاهز.<br>
+هالنسخة تنزّل الملفات المباشرة (فيديو، صور، صوت، PDF، ملفات مضغوطة). تحميل مقاطع تيك توك وانستقرام من الرابط يجي في التحديث الجاي.<br>
+⚠️ حمّل لاستخدامك الشخصي، واحترم حقوق أصحابها.</p>
+
+<script>
+const APP=typeof window.Android!=='undefined';
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const SOCIAL=/(tiktok\.com|instagram\.com|x\.com|twitter\.com|snapchat\.com|facebook\.com|fb\.watch|youtube\.com|youtu\.be)/i;
+function msg(t,c){$('msg').textContent=t;$('msg').className='msg '+(c||'')}
+function pickUrl(t){const m=(t||'').match(/https?:\/\/\S+/);return m?m[0]:''}
+function nameFrom(u){try{let n=decodeURIComponent(new URL(u).pathname.split('/').pop()||'');if(!n||!/\.\w{2,5}$/.test(n))n='ملف-'+Date.now();return n.replace(/[\\/:*?"<>|]/g,'_')}catch(e){return 'ملف-'+Date.now()}}
+function drawHist(){const h=store.get('hist',[]);$('hist').innerHTML=h.length?h.map(x=>'<div><b>'+x.n.replace(/</g,'&lt;')+'</b>'+x.u.replace(/</g,'&lt;')+'</div>').join(''):'<div>ما حمّلت شي للحين</div>'}
+function setShared(t){const u=pickUrl(t);if(u){$('link').value=u;msg('جاهز، اضغط «حمّل»','ok');return true}return false}
+window.onShared=setShared;
+$('paste').onclick=async()=>{try{const t=await navigator.clipboard.readText();setShared(t)||($('link').value=t)}catch(e){msg('ما قدرت ألصق، الصق بيدك في المربع','bad')}};
+$('go').onclick=()=>{
+  const u=pickUrl($('link').value.trim());
+  if(!u){msg('حط رابط يبدأ بـ https','bad');return}
+  if(SOCIAL.test(u)&&!/\.(mp4|mp3|jpg|jpeg|png|webp|m4a)(\?|$)/i.test(u)){msg('روابط هالموقع تحتاج محرك خاص، يجي في التحديث الجاي إن شاء الله. حاليًا حط رابط ملف مباشر.','bad');return}
+  const n=$('fname').value.trim()||nameFrom(u);
+  if(!APP){location.href=u;return}
+  if(Android.download(u,n)){msg('بدأ التحميل ✅ تلقاه في «التنزيلات»، والإشعار يعلّمك إذا خلص','ok');const h=store.get('hist',[]);h.unshift({n,u});store.set('hist',h.slice(0,20));drawHist();$('fname').value=''}
+  else msg('ما بدأ التحميل، تأكد من الرابط','bad');
+};
+if(APP){const s=Android.sharedText();if(s)setShared(s)}
+drawHist();
+</script>
+</body>
+</html>
