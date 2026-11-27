@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مشغّلي</title>
+<style>
+  :root{--bg1:#0a1224;--bg2:#13254a;--acc:#5aa9ff;--card:rgba(255,255,255,.06);--line:rgba(255,255,255,.1);--text:#f1f5ff;--soft:#9fb0cf}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+  html,body{height:100%;margin:0}
+  body{font-family:system-ui,'Noto Sans Arabic',sans-serif;color:var(--text);background:linear-gradient(135deg,var(--bg1),var(--bg2));overflow:hidden;display:flex;flex-direction:column;padding:14px 16px 10px;gap:12px}
+  .main{flex:1;display:grid;grid-template-columns:1fr 1.5fr;gap:14px;min-height:0}
+  @media(max-aspect-ratio:1/1){.main{grid-template-columns:1fr;grid-template-rows:auto 1fr}}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;min-height:0;position:relative}
+  .clock{display:flex;flex-direction:column;justify-content:center}
+  #time{font-size:clamp(56px,10vw,120px);font-weight:800;line-height:1;letter-spacing:-2px;font-variant-numeric:tabular-nums}
+  #ampm{font-size:22px;color:var(--soft);margin-inline-start:6px}
+  #greg{font-size:20px;margin-top:10px}
+  #hijri{font-size:17px;color:var(--soft);margin-top:4px}
+  #wx{margin-top:18px;display:flex;align-items:center;gap:10px;font-size:20px}
+  #wx b{font-size:34px}
+  .quick{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+  .quick button{font:inherit;font-size:15px;font-weight:700;color:var(--text);background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+  .player{display:flex;flex-direction:column;gap:10px}
+  .screen{flex:1;border-radius:18px;overflow:hidden;background:#000;position:relative;min-height:120px}
+  .screen iframe,.screen #yt{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--soft);font-size:16px;padding:20px;line-height:1.8}
+  .bar{display:flex;gap:8px}
+  .bar input{flex:1;min-width:0;font:inherit;font-size:15px;background:rgba(0,0,0,.3);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:10px 12px;user-select:text}
+  .bar button,.ctl button{font:inherit;font-weight:800;border:0;border-radius:14px;padding:10px 14px;background:var(--acc);color:#06122a;font-size:15px}
+  .ctl{display:flex;gap:8px;justify-content:center}
+  .ctl button{background:rgba(255,255,255,.1);color:var(--text);font-size:20px;min-width:64px}
+  .dock{display:flex;gap:10px;overflow-x:auto;padding:4px 2px}
+  .dock button{flex:none;width:86px;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font:inherit;font-size:12.5px}
+  .dock .ic{width:58px;height:58px;border-radius:18px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;font-size:28px;overflow:hidden}
+  .dock .ic img{width:100%;height:100%}
+  .dock span.l{max-width:86px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov{position:fixed;inset:0;background:rgba(5,8,18,.92);display:none;flex-direction:column;padding:20px;z-index:5}
+  .ov.show{display:flex}
+  .ov h2{margin:0 0 12px;display:flex;justify-content:space-between;align-items:center}
+  .ov h2 button{font:inherit;font-size:22px;background:none;border:0;color:var(--text)}
+  .grid{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px;align-content:start}
+  .grid button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:var(--text);font:inherit;font-size:13px}
+  .grid img{width:60px;height:60px}
+  .ov input.s{font:inherit;font-size:16px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--text);border-radius:14px;padding:10px 14px;margin-bottom:14px;user-select:text}
+  .opts{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 18px}
+  .opts button{font:inherit;font-weight:700;border:2px solid transparent;border-radius:16px;padding:10px 16px;color:#fff}
+  .opts button.on{border-color:#fff}
+  .set p{color:var(--soft);margin:14px 0 4px}
+  .set .wide{font:inherit;font-weight:800;border:0;border-radius:16px;padding:14px;background:var(--acc);color:#06122a;font-size:16px;width:100%;margin-top:10px}
+  #toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:#1c2742;color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="main">
+  <div class="panel clock">
+    <div><span id="time">--:--</span><span id="ampm"></span></div>
+    <div id="greg"></div>
+    <div id="hijri"></div>
+    <div id="wx"></div>
+    <div class="quick">
+      <button id="allBtn">▦ كل التطبيقات</button>
+      <button id="setBtn">⚙️ الإعدادات</button>
+    </div>
+  </div>
+  <div class="panel player">
+    <div class="screen" id="screen"><div class="empty" id="empty">▶️ الصق رابط مقطع يوتيوب تحت واضغط «شغّل»<br>أو اكتب كلمة واضغط «ابحث» يفتح لك يوتيوب</div></div>
+    <div class="bar"><input id="q" placeholder="رابط يوتيوب أو كلمة بحث"><button id="play">شغّل</button><button id="search">ابحث</button></div>
+    <div class="ctl"><button id="back10">⏪ 10</button><button id="pp">⏯</button><button id="fwd10">10 ⏩</button><button id="big">⛶</button></div>
+  </div>
+</div>
+<div class="dock" id="dock"></div>
+
+<div class="ov" id="allOv"><h2>كل التطبيقات <button data-close="allOv">✕</button></h2><input class="s" id="allS" placeholder="ابحث…"><div class="grid" id="allGrid"></div></div>
+<div class="ov set" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2>
+  <div style="overflow-y:auto">
+    <p>اللون</p><div class="opts" id="themes"></div>
+    <p>شكل الساعة</p><div class="opts" id="fmt"></div>
+    <p>التطبيقات اللي تحت</p><div style="color:var(--soft);font-size:14px">اضغط مطوّل على أي تطبيق تحت عشان تشيله، ومن «كل التطبيقات» اضغط مطوّل عشان تضيفه.</div>
+    <button class="wide" id="homeSet">🏠 خلّه الشاشة الرئيسية للسيارة</button>
+    <button class="wide" id="fsSet" style="background:rgba(255,255,255,.1);color:var(--text)">⛶ ملء الشاشة</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+const APP=typeof window.Android!=='undefined';
+const $=id=>document.getElementById(id);
+const st={get(k,d){try{const v=localStorage.getItem('M_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('M_'+k,JSON.stringify(v))}catch(e){}}};
+let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),2800)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* الألوان */
+const THEMES={night:['ليل أزرق','#0a1224','#13254a','#5aa9ff'],sunset:['غروب','#1e0f14','#4a1f2a','#ff8a5c'],emerald:['زمرّد','#06170f','#0f3a2a','#34d399'],red:['أحمر','#1a0608','#3d1015','#ff4d5e'],violet:['بنفسجي','#120c24','#2a1e52','#a78bfa'],day:['نهاري','#3c6e99','#86b6dc','#ffffff']};
+let theme=st.get('theme','night'), fmt=st.get('fmt','12');
+function applyTheme(){const t=THEMES[theme]||THEMES.night,r=document.documentElement.style;r.setProperty('--bg1',t[1]);r.setProperty('--bg2',t[2]);r.setProperty('--acc',t[3])}
+function opts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l,bg])=>{const b=document.createElement('button');b.textContent=l;b.style.background=bg||'rgba(255,255,255,.1)';if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
+opts('themes',Object.entries(THEMES).map(([k,v])=>[k,v[0],'linear-gradient(135deg,'+v[1]+','+v[2]+')']),theme,v=>{theme=v;st.set('theme',v);applyTheme()});
+opts('fmt',[['12','12 ساعة'],['24','24 ساعة']],fmt,v=>{fmt=v;st.set('fmt',v);tick()});
+applyTheme();
+
+/* الساعة والتاريخ */
+function tick(){
+  const d=new Date();let h=d.getHours(),m=String(d.getMinutes()).padStart(2,'0');
+  if(fmt==='12'){$('ampm').textContent=h<12?'ص':'م';h=h%12||12}else $('ampm').textContent='';
+  $('time').textContent=h+':'+m;
+  $('greg').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  try{$('hijri').textContent=d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long',year:'numeric'})}catch(e){}
+}
+tick();setInterval(tick,1000);
+
+/* الطقس */
+const WX={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',53:'🌦️',55:'🌧️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',81:'🌧️',82:'⛈️',95:'⛈️',96:'⛈️',99:'⛈️'};
+function wx(lat,lon){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code').then(r=>r.json()).then(j=>{const c=j.current;$('wx').innerHTML='<span style="font-size:34px">'+(WX[c.weather_code]||'🌡️')+'</span><b>'+Math.round(c.temperature_2m)+'°</b>';st.set('loc',[lat,lon])}).catch(()=>{})}
+function loadWx(){const l=st.get('loc',null);if(l)wx(l[0],l[1]);if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>wx(p.coords.latitude.toFixed(2),p.coords.longitude.toFixed(2)),()=>{if(!l)wx(24.71,46.68)},{timeout:15000,maximumAge:1800000})}
+loadWx();setInterval(loadWx,30*60000);
+
+/* المشغّل */
+let player=null,apiReady=false,pendingId=null;
+function ytId(s){const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(s))return s;return null}
+window.onYouTubeIframeAPIReady=()=>{apiReady=true;if(pendingId)play(pendingId)};
+(function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
+function play(id){
+  $('empty').style.display='none';st.set('last',id);
+  if(!apiReady){pendingId=id;$('screen').innerHTML='<iframe src="https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>';return}
+  if(player&&player.loadVideoById){player.loadVideoById(id);return}
+  $('screen').innerHTML='<div id="yt"></div>';
+  player=new YT.Player('yt',{videoId:id,playerVars:{autoplay:1,playsinline:1,rel:0},events:{onReady:e=>e.target.playVideo()}});
+}
+$('play').onclick=()=>{const v=$('q').value.trim();const id=ytId(v);if(id)play(id);else if(v)doSearch(v);else toast('الصق رابط يوتيوب')};
+function doSearch(v){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(v);if(APP)Android.openIntent(u);else open(u)}
+$('search').onclick=()=>{const v=$('q').value.trim();if(v)doSearch(v);else toast('اكتب وش تبي تدوّر')};
+$('q').onkeydown=e=>{if(e.key==='Enter')$('play').click()};
+const P=()=>player&&player.getCurrentTime?player:null;
+$('back10').onclick=()=>{const p=P();if(p)p.seekTo(Math.max(0,p.getCurrentTime()-10),true)};
+$('fwd10').onclick=()=>{const p=P();if(p)p.seekTo(p.getCurrentTime()+10,true)};
+$('pp').onclick=()=>{const p=P();if(!p)return;p.getPlayerState()===1?p.pauseVideo():p.playVideo()};
+$('big').onclick=()=>{const f=$('screen').querySelector('iframe');if(!f)return;(f.requestFullscreen||f.webkitRequestFullscreen||(()=>{})).call(f)};
+
+/* التطبيقات */
+const QUICK=[{n:'الخرائط',pkg:'com.google.android.apps.maps',e:'🗺️'},{n:'يوتيوب',pkg:'com.google.android.youtube',e:'▶️'},{n:'ويز',pkg:'com.waze',e:'🚙'},{n:'سبوتيفاي',pkg:'com.spotify.music',e:'🎵'},{n:'الهاتف',dial:1,e:'📞'}];
+let DOCK=st.get('dock',null)||QUICK, DEV=null;
+function icon(a){return a.img?'<img src="'+a.img+'">':(a.e||'📱')}
+function launch(a){if(a.dial){APP?Android.openIntent('intent:#Intent;action=android.intent.action.DIAL;end'):toast('يشتغل في السيارة');return}
+  if(!APP){toast('يشتغل في شاشة السيارة');return}
+  if(!Android.openApp(a.pkg))toast(a.n+' مو موجود في الجهاز')}
+function longPress(el,fn){let t;el.addEventListener('touchstart',()=>{t=setTimeout(()=>{t=null;fn()},650)},{passive:true});el.addEventListener('touchend',e=>{if(t===null)e.preventDefault();clearTimeout(t)});el.oncontextmenu=e=>{e.preventDefault();fn()}}
+function drawDock(){const d=$('dock');d.innerHTML='';DOCK.forEach((a,i)=>{const b=document.createElement('button');b.innerHTML='<span class="ic">'+icon(a)+'</span><span class="l">'+esc(a.n)+'</span>';b.onclick=()=>launch(a);longPress(b,()=>{if(confirm('أشيل '+a.n+' من تحت؟')){DOCK.splice(i,1);st.set('dock',DOCK);drawDock()}});d.appendChild(b)})}
+drawDock();
+function drawAll(){const g=$('allGrid'),q=$('allS').value.trim().toLowerCase();g.innerHTML='';if(!DEV){g.innerHTML='<p style="color:var(--soft)">هذا يشتغل في شاشة السيارة</p>';return}
+  DEV.filter(a=>!q||a.n.toLowerCase().includes(q)).forEach(a=>{const b=document.createElement('button');b.innerHTML='<img src="'+a.img+'"><span>'+esc(a.n)+'</span>';b.onclick=()=>launch(a);longPress(b,()=>{if(DOCK.some(x=>x.pkg===a.pkg)){toast('موجود تحت');return}DOCK.push(a);st.set('dock',DOCK);drawDock();toast('انضاف '+a.n+' تحت ✅')});g.appendChild(b)})}
+$('allBtn').onclick=()=>{$('allOv').classList.add('show');if(APP&&!DEV){$('allGrid').innerHTML='<p style="color:var(--soft)">لحظة…</p>';setTimeout(()=>{try{DEV=JSON.parse(Android.listApps()).sort((a,b)=>a.n.localeCompare(b.n,'ar'))}catch(e){DEV=[]}drawAll()},50)}else drawAll()};
+$('allS').oninput=drawAll;
+$('setBtn').onclick=()=>$('setOv').classList.add('show');
+$('homeSet').onclick=()=>{APP?Android.openIntent('intent:#Intent;action=android.settings.HOME_SETTINGS;end')||toast('افتح إعدادات الشاشة الرئيسية واختر مشغّلي'):toast('يشتغل في السيارة')};
+$('fsSet').onclick=()=>{APP?Android.toggleFullscreen():toast('يشتغل في السيارة')};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+window.appBack=()=>{const o=document.querySelectorAll('.ov.show');if(o.length){o[o.length-1].classList.remove('show');return true}return false};
+const last=st.get('last',null);if(last){$('empty').innerHTML='▶️ اضغط «شغّل» يكمّل آخر مقطع';$('q').value='https://youtu.be/'+last}
+</script>
+<button id="lnSwitch" style="position:fixed;top:8px;left:8px;z-index:2147483001;font:700 12px sans-serif;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:6px 10px">⇄ لانشراتي</button>
+<script>document.getElementById('lnSwitch').onclick=function(){location.href='index.html#pick'};</script>
+</body>
+</html>
