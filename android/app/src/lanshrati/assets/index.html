@@ -15,6 +15,18 @@
   .tap{cursor:pointer}
   .tap:active{transform:scale(.96)}
   .ytHost{position:relative;overflow:hidden;background:#000}
+  #edL{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;display:none;z-index:5}
+  body.ed #edL{display:block}
+  .edB{position:absolute;border:2px dashed #2f8cff;border-radius:14px;background:rgba(47,140,255,.08);box-sizing:border-box}
+  .edB .ec{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;background:rgba(10,20,40,.92);border:1px solid #2f8cff;border-radius:16px;padding:6px;pointer-events:auto;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+  .edB .ec b{color:#fff;font-size:15px;padding:0 6px}
+  .edB .ec button{width:40px;height:40px;border-radius:12px;border:0;background:#2f8cff;color:#fff;font-size:22px;font-weight:800}
+  .edB .ec span{color:#9fd0ff;font-size:13px;min-width:38px;text-align:center;direction:ltr}
+  #edBar{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:45;display:none;align-items:center;gap:10px;background:#fff;color:#0f172a;border-radius:18px;padding:8px 10px 8px 16px;box-shadow:0 12px 30px rgba(0,0,0,.35);white-space:nowrap}
+  body.ed #edBar{display:flex}
+  #edBar b{font-size:15px}
+  #edBar button{font:inherit;font-weight:800;font-size:14px;border:0;border-radius:12px;padding:9px 14px;background:#eef2f7;color:#0f172a}
+  #edBar #edDone{background:#2f8cff;color:#fff}
   #screen.flip [data-row]{flex-direction:row-reverse!important}
   #screen.flip [data-grid]{direction:ltr}#screen.flip [data-grid]>*{direction:rtl}
   #screen [data-bc]{zoom:var(--cz,1)}
@@ -172,7 +184,8 @@
 </style>
 </head>
 <body>
-<div id="stage"><div id="screen"></div></div>
+<div id="stage"><div id="screen"></div><div id="edL"></div></div>
+<div id="edBar"><b>✏️ كبّر وصغّر أي جزء بالأزرار اللي عليه</b><button id="edReset">↺ رجّع الأصل</button><button id="edDone">تم ✓</button></div>
 
 <div class="ov gal" id="themeOv"><div class="bgBlur" id="gBg"></div><div class="bgShade"></div><div class="tc">
   <aside class="side">
@@ -223,6 +236,7 @@
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
   <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
   <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
+  <button class="big" id="edBtn" style="margin:4px 0 10px">✏️ كبّر وصغّر أجزاء الواجهة</button>
   <p class="l">📐 مكان اليوتيوب</p><div class="row" id="flipRow"></div>
   <p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div>
   <p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div>
@@ -346,7 +360,7 @@ qiyadati:{n:'قيادتي',d:'عداد سرعة كبير في النص، ورا�
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 50% 55%,#1a0a0d 0%,#05070c 60%);color:#f2f4f8;display:flex;flex-direction:column;padding:14px 20px 10px;gap:10px">
   <div style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
    <div class="ltr" style="font-size:22px;font-weight:700" data-time></div><div style="font-size:16px;color:#bcc7d8" data-wx-line></div>${themeBtn('#4a2028','#ff9a9a')}</div>
-  <div style="flex:1;display:flex;align-items:center;gap:16px;min-height:0">
+  <div data-row style="flex:1;display:flex;align-items:center;gap:16px;min-height:0">
    <div style="width:240px;border-radius:16px;background:#0e1219;border:1px solid #1f2633;padding:16px;display:flex;flex-direction:column;gap:8px">
     <div style="font-size:15px;color:#bcc7d8">راديو الإنترنت</div>
     <div class="tap" data-act="radioList" style="font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-station>اختر محطة</div>
@@ -515,7 +529,7 @@ if(NYT){const k0=st.get('yv','m');if(k0!=='m')yvSet(k0,true)}
 else (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
 let nyLast='';
 function nySync(){if(!NYT)return;const h=$('screen').querySelector('.ytHost');
-  const show=h&&!document.querySelector('.ov.show')&&!document.hidden;
+  const show=h&&!ED&&!document.querySelector('.ov.show')&&!document.hidden;
   if(!show){if(nyLast!=='off'){try{NYT.hide()}catch(e){}nyLast='off'}return}
   const r=h.getBoundingClientRect(),v=window.visualViewport,d=(window.devicePixelRatio||1)*((v&&v.scale)||1),ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
   if(r.width<20)return;
@@ -625,10 +639,39 @@ function drawWpGrid(){const cur=st.get('wp','none');
 $('wpFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();const u=URL.createObjectURL(f);
   img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1280/img.width);c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     try{st.set('wpCustom',c.toDataURL('image/jpeg',.82));st.set('wp','custom');drawWpGrid();render();toast('تم وضع صورتك خلفية ✅')}catch(x){toast('الصورة كبيرة، جرّب صورة ثانية')}URL.revokeObjectURL(u)};img.src=u;e.target.value=''};
+/* تكبير وتصغير عناصر الواجهة */
+const EDS={
+ mercedes:[['clock','الساعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ bmw:[['c1','الساعة والخريطة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-grid]>:nth-child(2)'],['trip','الرحلة','[data-grid]>:nth-child(3)'],['dock','الأزرار','.dock']],
+ qiyadati:[['radio','الراديو','[data-row]>:nth-child(1)'],['gauge','العدّاد','[data-row]>:nth-child(2)'],['stats','بيانات القيادة','[data-row]>:nth-child(3)'],['dock','الأزرار','.dock']],
+ darbi:[['clock','الساعة والسرعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ lanshari:[['c1','الساعة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-grid]>:nth-child(2)'],['c3','السرعة','[data-grid]>:nth-child(3)'],['c4','الراديو','[data-grid]>:nth-child(4)'],['dock','الأزرار','.dock']]};
+const GRIDB={bmw:[1.35,1,.9],lanshari:[1,1,1,1]};
+let ED=false;
+const edGet=()=>st.get('ed_'+S.theme,{});
+function edApply(){const L=EDS[S.theme];if(!L)return;const sc=$('screen'),E=edGet();
+  const ytBase={s:.75,m:1,l:1.45}[st.get('ytw','m')]||1;
+  L.forEach(([k,,sel],i)=>{const el=sc.querySelector(sel);if(!el)return;const z=E[k]||1;
+    if(k==='yt'){sc.style.setProperty('--ytw',ytBase*z);sc.style.setProperty('--ytwfr',(ytBase*z)+'fr')}else el.style.zoom=z===1?'':z});
+  const g=sc.querySelector('[data-grid]'),B=GRIDB[S.theme];
+  if(g&&B){g.style.gridTemplateColumns=L.filter(x=>x[0]!=='dock').map(([k],i)=>'minmax(0,'+((B[i]||1)*(E[k]||1)*(k==='yt'?ytBase:1))+'fr)').join(' ')}
+  if(ED)setTimeout(edDraw,30)}
+function edDraw(){const lay=$('edL');lay.innerHTML='';if(!ED)return;const L=EDS[S.theme];if(!L)return;
+  const st0=$('stage'),sr=st0.getBoundingClientRect(),fx=sr.width/st0.offsetWidth,fy=sr.height/st0.offsetHeight,E=edGet();
+  L.forEach(([k,n,sel])=>{const el=$('screen').querySelector(sel);if(!el)return;const r=el.getBoundingClientRect();if(!r.width)return;
+    const b=document.createElement('div');b.className='edB';b.style.cssText='left:'+((r.left-sr.left)/fx)+'px;top:'+((r.top-sr.top)/fy)+'px;width:'+(r.width/fx)+'px;height:'+(r.height/fy)+'px';
+    b.innerHTML='<div class="ec"><button data-d="-1">−</button><b>'+n+'</b><span>'+Math.round((E[k]||1)*100)+'%</span><button data-d="1">+</button></div>';
+    b.querySelectorAll('button').forEach(x=>x.onclick=()=>{const e=edGet();let v=Math.round(((e[k]||1)+(+x.dataset.d)*0.1)*10)/10;v=Math.max(.6,Math.min(1.8,v));if(v===1)delete e[k];else e[k]=v;st.set('ed_'+S.theme,e);edApply()});
+    lay.appendChild(b)})}
+function edStart(){if(!EDS[S.theme]){toast('هذي الواجهة لها تعديل خاص فيها من إعداداتها');return}
+  document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));ED=true;document.body.classList.add('ed');edApply();setTimeout(edDraw,60)}
+$('edDone').onclick=()=>{ED=false;document.body.classList.remove('ed');$('edL').innerHTML='';toast('تم حفظ المقاسات ✓')};
+$('edReset').onclick=()=>{st.set('ed_'+S.theme,{});render();toast('رجعت المقاسات الأصلية')};
 /* ترتيب الواجهة ومقاساتها */
 function layoutApply(){const sc=$('screen');sc.classList.toggle('flip',!!st.get('flip',false));
   const w={s:.75,m:1,l:1.45}[st.get('ytw','m')]||1;sc.style.setProperty('--ytw',w);sc.style.setProperty('--ytwfr',w+'fr');
-  sc.style.setProperty('--cz',{s:.8,m:1,l:1.2}[st.get('cz','m')]||1)}
+  sc.style.setProperty('--cz',{s:.8,m:1,l:1.2}[st.get('cz','m')]||1);edApply()}
+$('edBtn')&&0;
 function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
   rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
@@ -640,6 +683,7 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,zv()-5));zs()};
   $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,zv()+5));zs()};
   $('zVal').onclick=()=>{LS_set('zoom','auto');zs()};
+  $('edBtn').onclick=edStart;
   rowOpts('flipRow',[[false,'مكانه الأصلي'],[true,'بدّل الجهة']],st.get('flip',false),v=>{st.set('flip',v);layoutApply()});
   rowOpts('ytwRow',[['s','صغير'],['m','وسط'],['l','كبير']],st.get('ytw','m'),v=>{st.set('ytw',v);layoutApply()});
   rowOpts('czRow',[['s','صغيرة'],['m','وسط'],['l','كبيرة']],st.get('cz','m'),v=>{st.set('cz',v);layoutApply()});
