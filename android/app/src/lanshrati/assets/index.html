@@ -245,6 +245,7 @@
   <p class="l">📐 مكان اليوتيوب</p><div class="row" id="flipRow"></div>
   <p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div>
   <p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div>
+  <p class="l">⏭️ تخطّي إعلانات يوتيوب</p><div class="row" id="adRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">يشتغل في كل الواجهات من الصفحة الجاية في يوتيوب. استخدامه على مسؤوليتك.</div>
   <p class="l">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div>
   <input type="file" id="wpFile" accept="image/*" hidden>
   <p class="l">وضوح الخلفية</p><div class="row" id="wpDimRow"></div>
@@ -723,6 +724,7 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,zv()+5));zs()};
   $('zVal').onclick=()=>{LS_set('zoom','auto');zs()};
   $('edBtn').onclick=edStart;
+  rowOpts('adRow',[['0','مطفي'],['1','شغّال']],(window.X&&X.getPref)?(X.getPref('adskip')||'0'):'0',v=>{if(window.X&&X.setPref){X.setPref('adskip',v);toast(v==="1"?"تم ✅ يشتغل من المقطع الجاي":"تم إطفاؤه")}else toast('يشتغل في السيارة')});
   rowOpts('flipRow',[[false,'مكانه الأصلي'],[true,'بدّل الجهة']],st.get('flip',false),v=>{st.set('flip',v);layoutApply()});
   rowOpts('ytwRow',[['s','صغير'],['m','وسط'],['l','كبير']],st.get('ytw','m'),v=>{st.set('ytw',v);layoutApply()});
   rowOpts('czRow',[['s','صغيرة'],['m','وسط'],['l','كبيرة']],st.get('cz','m'),v=>{st.set('cz',v);layoutApply()});

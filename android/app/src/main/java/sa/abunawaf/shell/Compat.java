@@ -155,6 +155,8 @@ public class Compat {
         volatile String info = "";
         volatile boolean playing = false;
         String adblock = null;
+        // تخطّي الإعلانات: مطفي إلا إذا شغّله المستخدم من الإعدادات (في لانشراتي)
+        boolean adOn() { return adblock != null && (!"lanshrati".equals(BuildConfig.APK_NAME) || "1".equals(prefs.getString("adskip", ""))); }
         Runnable poll;
 
         Overlay(String h, boolean y) { home = h; homeUrl = h; isYt = y; }
@@ -187,12 +189,12 @@ public class Compat {
 
                 @Override
                 public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) {
-                    if (adblock != null) v.evaluateJavascript(adblock, null);
+                    if (adOn()) v.evaluateJavascript(adblock, null);
                 }
 
                 @Override
                 public void onPageFinished(WebView v, String url) {
-                    if (adblock != null) v.evaluateJavascript(adblock, null);
+                    if (adOn()) v.evaluateJavascript(adblock, null);
                 }
             });
             chrome = new WebChromeClient() {
