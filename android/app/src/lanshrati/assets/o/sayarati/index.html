@@ -1087,7 +1087,7 @@ const DEF={layout:'youtube',bg:'earth',col:0,h24:false,sec:true,bri:100,ytDesk:f
 let S=Object.assign({},DEF);
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('sayarati')||'{}'))}catch(e){}
 /* لانشراتي: نفس شكل سيارتي v3.13 الأصلي (ساعة ١٢ + طقس + أغاني + يوتيوب كبير) */
-try{if(!localStorage.getItem('LN_sayMig1')){S.layout='youtube';S.fam='sayarati';S.h24=false;localStorage.setItem('sayarati',JSON.stringify(S));localStorage.setItem('LN_sayMig1','1')}}catch(e){}
+try{if(!localStorage.getItem('LN_sayMig2')){S.layout='youtube';S.fam='sayarati';S.h24=false;localStorage.setItem('sayarati',JSON.stringify(S));localStorage.setItem('LN_sayMig2','1')}}catch(e){}
 function save(){try{localStorage.setItem('sayarati',JSON.stringify(S))}catch(e){}}
 const COLS=['#00b4d8','#00e676','#b388ff','#ff6d00','#ffd600','#ff4f81'];
 const FAMS=[

@@ -97,6 +97,11 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " TatbeeqatiApp/" + BuildConfig.VERSION_NAME);
         android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
         s.setTextZoom(sp.getInt("textZoom", 100));
+        // بعد كل تحديث: نمسح النسخة القديمة المحفوظة عشان تظهر الواجهة الجديدة فورًا
+        if (sp.getInt("lastVer", -1) != BuildConfig.VERSION_CODE) {
+            web.clearCache(true);
+            sp.edit().putInt("lastVer", BuildConfig.VERSION_CODE).apply();
+        }
         immersive = sp.getBoolean("immersive", defImmersive());
         if (immersive) setFull(true);
 
