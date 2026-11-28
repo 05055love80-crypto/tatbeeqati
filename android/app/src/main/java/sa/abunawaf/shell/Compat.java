@@ -247,6 +247,8 @@ public class Compat {
             ui.post(() -> {
                 ensure();
                 FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(Math.max(1, wd), Math.max(1, ht));
+                // مهم: نثبّته من اليسار فوق، لأن التطبيق عربي (من اليمين لليسار) وكان يلصق المربع على اليمين
+                lp.gravity = android.view.Gravity.TOP | android.view.Gravity.LEFT;
                 lp.leftMargin = x; lp.topMargin = y;
                 w.setLayoutParams(lp);
                 w.setVisibility(View.VISIBLE);
