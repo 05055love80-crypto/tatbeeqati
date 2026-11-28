@@ -60,6 +60,7 @@
   @keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
   .grid3 .card i{display:block;flex:none;font-style:normal;aspect-ratio:1024/600;background-size:cover;background-position:center;position:relative}
   .grid3 .card i em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+  .grid3 .card i u.lk{background:rgba(0,0,0,.6);color:#fff}
   .grid3 .card i u{position:absolute;bottom:8px;left:8px;text-decoration:none;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:10px;background:#3ddc97;color:#05210f}
   .grid3 .card div{padding:9px 12px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .grid3 .card b{font-size:16px}
@@ -498,18 +499,19 @@ $('appsS').oninput=drawApps;
 const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
-  $('gBg').style.backgroundImage=img;$('hTag').textContent=ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة';
+  $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
   $('hName').textContent=t.n;$('hDesc').textContent=t.d||'';$('hChips').innerHTML=(t.f||[]).map(x=>'<span>'+esc(x)+'</span>').join('');
-  $('hUse').textContent=k===S.theme?'✓ هذي واجهتك الحين — رجوع لها':'استخدم هذي الواجهة';
+  $('hUse').textContent=k===S.theme?'✓ هذي واجهتك الحين — رجوع لها':isLocked(k)?'🔒 للمشتركين — اشترك وتنفتح لك':'استخدم هذي الواجهة';
   $('hUse').className='use'+(k===S.theme?' cur':'');$('hUse').style.setProperty('--hc',t.c||'#7cb7ff');
   $('gDet').classList.add('show')}
-function applyTheme(k){const t=THEMES[k];if(lic().state==='locked'){openSub(true);return}
+const FREE=['darbi','lanshari'];const isLocked=k=>lic().state==='locked'&&!FREE.includes(k);
+function applyTheme(k){const t=THEMES[k];if(isLocked(k)){openSub(true);return}
   S.theme=k;st.set('theme',k);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق واجهة '+t.n)}
 const GT={all:'كل الواجهات',orig:'الواجهات الأصلية',new:'الواجهات الجديدة',mine:'واجهتي'};
-function drawGrid(){const list=GF==='orig'?ORIG:GF==='new'?NEW:GF==='mine'?[S.theme].filter(k=>THEMES[k]):ORIG.concat(NEW);
+function drawGrid(){const list=GF==='orig'?ORIG:GF==='new'?NEW:GF==='mine'?[S.theme].filter(k=>THEMES[k]):FREE.concat(ORIG,NEW.filter(k=>!FREE.includes(k)));
   $('gTitle').textContent=GT[GF];$('gCount').textContent=list.length+(list.length>2?' واجهات':' واجهة');
   const R=$('gGrid');R.innerHTML='';list.forEach((k,i)=>{const t=THEMES[k];const b=document.createElement('button');b.className='card'+(k===S.theme?' cur':'');b.dataset.k=k;b.style.animationDelay=(i*40)+'ms';
-    b.innerHTML='<i style="background-image:url(pv/'+k+'.jpg),'+t.pv+'"><em>'+(ORIG.includes(k)?'⭐ أصلية':'✨ جديدة')+'</em>'+(k===S.theme?'<u>✓ قيد الاستخدام</u>':'')+'</i><div><b>'+esc(t.n)+'</b><s>'+esc((t.f||[]).slice(0,2).join(' · '))+'</s></div>';
+    b.innerHTML='<i style="background-image:url(pv/'+k+'.jpg),'+t.pv+'"><em>'+(FREE.includes(k)?'🆓 مجانية':ORIG.includes(k)?'⭐ أصلية':'✨ جديدة')+'</em>'+(k===S.theme?'<u>✓ قيد الاستخدام</u>':isLocked(k)?'<u class="lk">🔒</u>':'')+'</i><div><b>'+esc(t.n)+'</b><s>'+esc((t.f||[]).slice(0,2).join(' · '))+'</s></div>';
     b.onclick=()=>focusTheme(k);R.appendChild(b)});
   document.querySelectorAll('#sNav [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===GF))}
 document.querySelectorAll('#sNav [data-f]').forEach(x=>x.onclick=()=>{GF=x.dataset.f;$('gDet').classList.remove('show');drawGrid()});
@@ -575,12 +577,12 @@ function licSync(){const l=lic();st.set('until',l.until);return l}
 function licBadge(){const l=licSync(),b=$('licBadge');
   if(l.state==='sub'){b.className='lic ok';b.textContent='✓ مشترك لين '+l.exp}
   else if(l.state==='trial'){b.className='lic tr';b.textContent='🎁 تجربة مجانية · باقي '+l.left+' يوم · اشترك'}
-  else{b.className='lic';b.textContent='🔒 اشترك'}
+  else{b.className='lic';b.textContent='🔒 انتهت التجربة · اشترك'}
   b.onclick=()=>openSub(false)}
 function openSub(lock){const l=lic();$('devId').textContent=fmtDev(DEVID);$('subM').textContent='';$('subM').className='m';
-  $('subT').textContent=lock?'انتهت الفترة التجريبية 🔒':(l.state==='sub'?'أنت مشترك ✓':'اشترك في لانشراتي');
-  $('subS').textContent=lock?'اشترك وترجع لك كل الواجهات سنة كاملة':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
-  $('subX').style.display=lock?'none':'';$('subEsc').style.display=lock?'':'none';$('subOv').classList.add('show')}
+  $('subT').textContent=lock?'هذي الواجهة للمشتركين 🔒':(l.state==='sub'?'أنت مشترك ✓':'اشترك في لانشراتي');
+  $('subS').textContent=lock?'انتهت التجربة. اشترك وتنفتح لك كل الواجهات سنة كاملة، ودربي ولانشري تبقى مجانية لك دايمًا':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
+  $('subX').style.display='';$('subEsc').style.display='none';$('subOv').classList.add('show')}
 $('subX').onclick=()=>$('subOv').classList.remove('show');
 $('payBtn').onclick=()=>{const u=PAY+'?dev='+DEVID;APP?Android.openIntent(u):open(u)};
 /* بعد الدفع يرجع العميل للتطبيق بالكود، ويتفعّل لحاله */
@@ -599,7 +601,8 @@ $('actBtn').onclick=async()=>{const code=$('codeIn').value.trim();if(code.replac
     else $('subM').textContent=j.msg||'الكود ما اشتغل'}
   catch(e){$('subM').textContent='تأكد إن النت شغّال وجرّب مرة ثانية'}
   $('actBtn').disabled=false;$('actBtn').textContent='فعّل'};
-function licGuard(){if(licSync().state==='locked')openSub(true)}
+/* لو انتهت التجربة والواجهة الحالية مدفوعة، ننقله لواجهة مجانية */
+function licGuard(){if(licSync().state==='locked'&&!FREE.includes(S.theme)){S.theme='darbi';st.set('theme','darbi');history.replaceState(null,'','index.html');render();if(!$('themeOv').classList.contains('show'))openSub(true)}}
 setInterval(licGuard,60000);
 
 /* النسخة الاحتياطية */
