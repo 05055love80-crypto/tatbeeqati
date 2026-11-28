@@ -74,7 +74,16 @@
   }
   window.LS_apply = apply;
 
+  /* لو انتهى الاشتراك أو التجربة نرجع لصفحة لانشراتي الرئيسية */
+  function guard() {
+    var u = 0; try { u = +JSON.parse(localStorage.getItem('L_until') || '0') } catch (e) {}
+    if (u && Date.now() > u && !/\/index\.html$/.test(location.pathname.replace(/\/o\/[^/]+\/index\.html$/, '/x')) ) {
+      var root = location.pathname.indexOf('/o/') >= 0 ? '../../index.html' : 'index.html';
+      location.replace(root);
+    }
+  }
   function start() {
+    guard(); setInterval(guard, 60000);
     apply();
     setInterval(apply, 60000);
     if (window.MutationObserver) {

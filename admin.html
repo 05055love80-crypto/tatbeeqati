@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>أكواد لانشراتي</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:#0b1020;color:#eef2fa;padding:20px 16px 60px;max-width:560px;margin:auto}
+  h1{font-size:24px;margin:0 0 4px}p.s{color:#97a3bd;margin:0 0 18px;font-size:14px}
+  .card{background:#151b2e;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:14px}
+  label{display:block;font-size:14px;color:#97a3bd;margin:10px 0 6px}
+  input,select{width:100%;font:inherit;font-size:17px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:12px}
+  #dev{direction:ltr;text-align:center;letter-spacing:2px;text-transform:uppercase}
+  button{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:14px;width:100%;margin-top:14px;background:#5bc0be;color:#06221f}
+  .res{display:none;text-align:center}
+  .res.show{display:block}
+  .code{direction:ltr;font-size:30px;font-weight:800;letter-spacing:3px;margin:8px 0;color:#ffd166}
+  .row{display:flex;gap:8px}.row button{margin-top:8px;font-size:15px;background:#2a3450;color:#fff}
+  .msg{color:#ff9a8a;text-align:center;margin-top:10px;min-height:20px}
+  .log div{display:flex;justify-content:space-between;gap:8px;border-top:1px solid rgba(255,255,255,.07);padding:8px 0;font-size:13px}
+  .log b{direction:ltr}
+</style>
+</head>
+<body>
+<h1>🔑 أكواد لانشراتي</h1>
+<p class="s">صفحة خاصة فيك. المشترك يرسل لك «رقم الشاشة» اللي يطلع له في التطبيق، وأنت تطلّع له الكود من هنا.</p>
+
+<div class="card">
+  <label>كلمة السر</label>
+  <input id="pass" type="password" placeholder="كلمة السر اللي حطيتها في Cloudflare">
+  <label>رقم الشاشة (يرسله لك المشترك)</label>
+  <input id="dev" placeholder="ABCD-1234-EF">
+  <label>المدة</label>
+  <select id="days"><option value="365">سنة (30 ريال)</option><option value="30">شهر</option><option value="7">أسبوع</option><option value="730">سنتين</option></select>
+  <button id="go">طلّع الكود</button>
+  <div class="msg" id="msg"></div>
+</div>
+
+<div class="card res" id="res">
+  <div>الكود</div>
+  <div class="code" id="code"></div>
+  <div id="exp" style="color:#97a3bd;font-size:14px"></div>
+  <div class="row"><button id="copy">📋 نسخ</button><button id="wa">💬 أرسله واتساب</button></div>
+</div>
+
+<div class="card"><b>آخر الأكواد</b><div class="log" id="log"></div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const L=()=>{try{return JSON.parse(localStorage.getItem('codes')||'[]')}catch(e){return[]}};
+function drawLog(){const l=L();$('log').innerHTML=l.length?l.map(x=>'<div><span>'+x.dev+' · '+x.exp+'</span><b>'+x.code+'</b></div>').join(''):'<p style="color:#97a3bd">ما طلّعت أكواد للحين</p>'}
+$('pass').value=sessionStorage.getItem('p')||'';
+$('go').onclick=async()=>{$('msg').textContent='';const pass=$('pass').value.trim(),dev=$('dev').value.trim();
+  if(!pass||!dev){$('msg').textContent='اكتب كلمة السر ورقم الشاشة';return}
+  $('go').disabled=true;$('go').textContent='لحظة…';
+  try{const r=await fetch('/api/gen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass,dev,days:$('days').value})});const j=await r.json();
+    if(!j.ok){$('msg').textContent=j.msg||'صار خطأ'}else{sessionStorage.setItem('p',pass);
+      $('code').textContent=j.code;$('exp').textContent='للشاشة '+j.dev+' · ينتهي '+j.exp;$('res').classList.add('show');
+      const l=L();l.unshift({code:j.code,dev:j.dev,exp:j.exp});localStorage.setItem('codes',JSON.stringify(l.slice(0,100)));drawLog()}}
+  catch(e){$('msg').textContent='ما وصلت للخدمة، تأكد من النت'}
+  $('go').disabled=false;$('go').textContent='طلّع الكود'};
+$('copy').onclick=()=>{navigator.clipboard.writeText($('code').textContent).then(()=>$('copy').textContent='✅ انسخ')};
+$('wa').onclick=()=>{const t='هلا 👋 هذا كود تفعيل «لانشراتي»:\n'+$('code').textContent+'\n'+$('exp').textContent+'\nافتح لانشراتي ← اكتب الكود ← تفعيل. برمجة أبو نواف';location.href='https://wa.me/?text='+encodeURIComponent(t)};
+drawLog();
+</script>
+</body>
+</html>

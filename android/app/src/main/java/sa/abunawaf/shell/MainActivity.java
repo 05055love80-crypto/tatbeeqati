@@ -436,6 +436,34 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public String deviceId() {
+            try {
+                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                if (id == null) id = "x";
+                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+                byte[] h = md.digest(("tatbeeqati:" + id).getBytes("UTF-8"));
+                String ab = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+                StringBuilder sb = new StringBuilder();
+                for (int i = 0; i < 10; i++) sb.append(ab.charAt((h[i] & 0xff) % 32));
+                return sb.toString();
+            } catch (Exception e) {
+                return "UNKNOWN000";
+            }
+        }
+
+        @JavascriptInterface
+        public long trialStart() {
+            android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
+            long t = sp.getLong("trialStart", 0);
+            if (t == 0) {
+                t = System.currentTimeMillis();
+                try { t = getPackageManager().getPackageInfo(getPackageName(), 0).firstInstallTime; } catch (Exception ignored) {}
+                sp.edit().putLong("trialStart", t).apply();
+            }
+            return t;
+        }
+
+        @JavascriptInterface
         public int getTextZoom() { return getSharedPreferences("shell", MODE_PRIVATE).getInt("textZoom", 100); }
 
         @JavascriptInterface
