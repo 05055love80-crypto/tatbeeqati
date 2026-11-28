@@ -9,20 +9,20 @@
   html,body{margin:0;height:100%;overflow:hidden;background:#000}
   body{font-family:'Tajawal',system-ui,'Noto Sans Arabic',sans-serif}
   #stage{position:absolute;left:50%;top:50%;width:1024px;height:600px;transform-origin:center center}
-  #screen{position:absolute;inset:0;overflow:hidden}
+  #screen{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden}
   button{font-family:inherit;cursor:pointer}
   .ltr{direction:ltr}
   .tap{cursor:pointer}
   .tap:active{transform:scale(.96)}
   .ytHost{position:relative;overflow:hidden;background:#000}
-  .ytHost iframe,.ytHost>div{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
-  .ytEmpty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;opacity:.9;text-align:center;padding:6px}
+  .ytHost iframe,.ytHost>div{position:absolute;top:0;right:0;bottom:0;left:0;width:100%!important;height:100%!important;border:0}
+  .ytEmpty{position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;opacity:.9;text-align:center;padding:6px}
   @keyframes spin{from{background-position:0 0}to{background-position:-1040px 0}}
   @keyframes pulse{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
   .wave i{display:inline-block;width:4px;border-radius:2px;margin:0 1.5px;transform-origin:bottom;animation:pulse 1s ease-in-out infinite}
   .wave.off i{animation:none;transform:scaleY(.3)}
   /* النوافذ */
-  .ov{position:fixed;inset:0;z-index:20;background:rgba(4,7,14,.94);display:none;flex-direction:column;padding:18px 22px;color:#fff}
+  .ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:rgba(4,7,14,.94);display:none;flex-direction:column;padding:18px 22px;color:#fff}
   .ov.show{display:flex}
   .ov h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
   .ov h2 button{background:none;border:0;color:#fff;font-size:24px}
@@ -34,13 +34,13 @@
   .wpg button.on{border-color:#2f8cff;box-shadow:0 0 0 3px rgba(47,140,255,.3)}
 
   #updBar{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:40;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-radius:18px;background:rgba(14,24,42,.96);border:1px solid rgba(111,211,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff;font-weight:700;font-size:15px;transition:transform .4s;white-space:nowrap}
-  #updBar.show{transform:translate(-50%,0)}
+  #updBar{visibility:hidden;box-shadow:none}#updBar.show{transform:translate(-50%,0);visibility:visible;box-shadow:0 18px 40px rgba(0,0,0,.5)}
   #updBar button{font:inherit;font-size:14px;border:0;border-radius:12px;padding:9px 14px;color:#fff;background:rgba(255,255,255,.1)}
   #updBar #updGo{background:#2f8cff}
   /* ===== معرض الواجهات ===== */
   .gal{padding:0!important;background:#05070d!important;overflow:hidden}
-  .gal .bgBlur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.3) brightness(.45);transform:scale(1.1);transition:background-image .5s}
-  .gal .bgShade{position:absolute;inset:0;background:radial-gradient(1200px 500px at 70% 0%,rgba(80,140,255,.18),transparent 60%),linear-gradient(180deg,rgba(5,7,13,.35),rgba(5,7,13,.92) 70%)}
+  .gal .bgBlur{position:absolute;top:-40px;right:-40px;bottom:-40px;left:-40px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.3) brightness(.45);transform:scale(1.1);transition:background-image .5s}
+  .gal .bgShade{position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(1200px 500px at 70% 0%,rgba(80,140,255,.18),transparent 60%),linear-gradient(180deg,rgba(5,7,13,.35),rgba(5,7,13,.92) 70%)}
   .tc{position:relative;height:100%;display:flex;gap:0}
   .side{width:200px;flex:none;display:flex;flex-direction:column;gap:6px;padding:12px 10px 40px;overflow-y:auto;scrollbar-width:none;background:rgba(255,255,255,.04);border-inline-end:1px solid rgba(255,255,255,.08)}
   .sBrand{display:flex;align-items:center;gap:8px;padding:2px 6px 6px;flex:none}
@@ -71,12 +71,12 @@
   .grid3 .card div{padding:9px 12px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
   .grid3 .card b{font-size:16px}
   .grid3 .card s{text-decoration:none;font-size:12px;color:#9fb0c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .det{position:absolute;inset:0;padding:14px 20px 14px;display:none;flex-direction:column;gap:12px;background:#070a12;z-index:3}
+  .det{position:absolute;top:0;right:0;bottom:0;left:0;padding:14px 20px 14px;display:none;flex-direction:column;gap:12px;background:#070a12;z-index:3}
   .det.show{display:flex;animation:hin .35s ease}
   .det .back{align-self:flex-start;font:inherit;font-weight:700;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 16px}
   .detIn{flex:1;min-height:0;display:flex;gap:22px;align-items:center}
   .hImg{width:60%;max-height:100%;aspect-ratio:1024/600;flex:none;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;animation:hin .45s ease}
-  .hImg::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 35%)}
+  .hImg::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 35%)}
   @keyframes hin{from{opacity:.2;transform:scale(.97)}to{opacity:1;transform:none}}
   .hInfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;max-height:100%;overflow:hidden}
   .hInfo .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;background:rgba(255,255,255,.1)}
@@ -115,6 +115,57 @@
   .list button.on{background:#2f8cff}
   #toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:#1c2433;color:#fff;padding:10px 18px;border-radius:14px;font-size:15px;opacity:0;transition:.25s;pointer-events:none;z-index:40}
   #toast.show{opacity:1}
+
+  /* ===== الواجهة الفاتحة: مركز الواجهات والإعدادات والاشتراك ===== */
+  .ov{background:#f4f6fb;color:#0f172a}
+  .ov h2 button{color:#0f172a}
+  .ov p.l{opacity:1;color:#475569;font-weight:700}
+  .gal{background:#f4f6fb!important}
+  .gal .bgBlur{filter:blur(46px) saturate(1.3);opacity:.28}
+  .gal .bgShade{background:linear-gradient(180deg,rgba(244,246,251,.5),rgba(244,246,251,.94) 55%)}
+  .side{background:rgba(255,255,255,.92);border-inline-end:1px solid #e5e9f2}
+  .sBrand small,.sVer{color:#64748b}
+  #sNav hr{border-top-color:#e5e9f2}
+  #sNav button{color:#334155}
+  #sNav button.on{background:linear-gradient(90deg,rgba(47,140,255,.03),rgba(47,140,255,.15));color:#0b5bd3;box-shadow:inset -3px 0 0 #2f8cff}
+  .side .lic{background:#f1f5f9;border-color:#e2e8f0;color:#0f172a}
+  .side .lic.tr{background:#fff6e0;border-color:#f6cf75;color:#8a5a00}
+  .side .lic.ok{background:#e7faf1;border-color:#9fe2c4;color:#0d6e47}
+  .gHead small{color:#64748b}
+  .ib{background:#fff;border-color:#e2e8f0;color:#0f172a;box-shadow:0 2px 8px rgba(15,23,42,.06)}
+  .grid3 .card{background:#fff;color:#0f172a;box-shadow:0 0 0 1px #e5e9f2,0 6px 18px rgba(15,23,42,.06)}
+  .grid3 .card s{color:#64748b}
+  .grid3 .card.cur{box-shadow:0 0 0 2px #22c55e,0 10px 26px rgba(15,23,42,.12)}
+  .grid3 .card i em{background:rgba(255,255,255,.88);color:#0f172a}
+  .det{background:#f4f6fb}
+  .det .back{color:#0f172a;background:#fff;border-color:#e2e8f0}
+  .hImg{box-shadow:0 20px 44px rgba(15,23,42,.18),0 0 0 1px #e2e8f0}
+  .hInfo .tag{background:#e8eefc;color:#1e3a8a}
+  .hInfo p{color:#475569}
+  .hInfo .chips span{background:#fff;border-color:#e2e8f0;color:#0f172a}
+  .hInfo .use{box-shadow:0 10px 24px rgba(15,23,42,.12)}
+  .hInfo .use.cur{background:#e2e8f0;color:#0f172a}
+  .sub{background:radial-gradient(800px 400px at 50% 0%,rgba(255,190,60,.2),transparent 60%),#f4f6fb!important}
+  .sub .card{background:#fff;border-color:#e5e9f2;box-shadow:0 20px 50px rgba(15,23,42,.08)}
+  .sub #subS{color:#475569!important}
+  .sub .pr{color:#8a5a00;background:#fff4dc}
+  .sub ol{color:#334155}
+  .sub .dev{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a}
+  .sub .btns button{background:#eef2f7;color:#0f172a}
+  .sub .m{color:#dc2626}.sub .m.ok{color:#059669}
+  .sub .esc button{border-color:#e2e8f0;color:#334155}
+  .grid button{color:#0f172a}
+  .ov input,.ov select,.ov textarea{background:#fff;border-color:#e2e8f0;color:#0f172a}
+  .ov input::placeholder{color:#94a3b8}
+  .row button{background:#eef2f7;color:#0f172a}
+  .row button.on{background:#2f8cff;color:#fff}
+  .big{color:#fff}
+  #fsBtn,#tripBtn{background:#e2e8f0!important;color:#0f172a!important}
+  .list button{background:#fff;color:#0f172a;box-shadow:0 0 0 1px #e5e9f2}
+  .list button.on{background:#2f8cff;color:#fff}
+  .wpg button{background:#fff;color:#0f172a;box-shadow:0 0 0 1px #e5e9f2}
+  #updMsg button{color:#fff}
+  @supports not (aspect-ratio:1/1){.grid3 .card i{height:0;padding-top:58.6%}.wpg button i{height:0;padding-top:56.25%}.hImg{height:0;padding-top:35%}}
 </style>
 </head>
 <body>
@@ -223,7 +274,7 @@ const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="height:'+h+'
 
 const THEMES={
 mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء هادية، ويوتيوب جنبها وبيانات الرحلة',f:['ساعة كبيرة','يوتيوب','الرحلة'],pv:'linear-gradient(135deg,#0b3d63,#000)',c:'#6fd3ff',
- html:()=>`<div style="position:absolute;inset:0;background:radial-gradient(ellipse at 75% 0%,#0b3d63 0%,#02070d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;padding:18px 24px 10px;gap:14px">
+ html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at 75% 0%,#0b3d63 0%,#02070d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;padding:18px 24px 10px;gap:14px">
   <div style="display:flex;justify-content:space-between;align-items:center;height:36px"><div style="font-size:14px;color:#8fc9ec" data-wx-line></div>${themeBtn('#1d5a80','#9bdcff')}</div>
   <div style="flex:1;display:flex;gap:18px;min-height:0">
    <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;gap:6px">
@@ -246,13 +297,13 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
   analog:`<svg width="190" height="190" viewBox="0 0 200 200"><circle cx="100" cy="100" r="96" fill="#0b111c" stroke="#1a2638" stroke-width="2"/>${[0,90,180,270].map(r=>'<line x1="100" y1="10" x2="100" y2="24" stroke="#c4cede" stroke-width="4" stroke-linecap="round" transform="rotate('+r+' 100 100)"/>').join('')}${[30,60,120,150,210,240,300,330].map(r=>'<line x1="100" y1="12" x2="100" y2="20" stroke="#4a5b76" stroke-width="2" stroke-linecap="round" transform="rotate('+r+' 100 100)"/>').join('')}<line data-bh x1="100" y1="100" x2="100" y2="52" stroke="#eef2f8" stroke-width="7" stroke-linecap="round"/><line data-bm x1="100" y1="100" x2="100" y2="30" stroke="#eef2f8" stroke-width="4" stroke-linecap="round"/><line data-bs x1="100" y1="112" x2="100" y2="24" stroke="#1c69d4" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="#1c69d4"/></svg>`,
   digital:`<div class="ltr" style="display:flex;align-items:baseline;gap:8px"><span style="font-size:84px;font-weight:300;line-height:1" data-time></span><span style="font-size:24px;color:#1c69d4" data-sec></span></div>`,
   big:`<div class="ltr" style="display:flex;flex-direction:column;align-items:center;line-height:.95"><span style="font-size:88px;font-weight:700" data-hhs></span><span style="font-size:88px;font-weight:700;color:#1c69d4" data-mms></span></div>`,
-  ring:`<div style="position:relative;width:200px;height:200px"><svg width="200" height="200" viewBox="0 0 200 200" style="position:absolute;inset:0"><circle cx="100" cy="100" r="86" fill="none" stroke="#1a2638" stroke-width="10"/><circle data-ring cx="100" cy="100" r="86" fill="none" stroke="#1c69d4" stroke-width="10" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540" transform="rotate(-90 100 100)"/></svg><div class="ltr" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:52px;font-weight:300;line-height:1" data-time></span><span style="font-size:14px;color:#9aa7ba" data-sec></span></div></div>`};
- const left=view==='map'?`<div class="tap" data-act="nav" style="position:absolute;inset:0"><svg width="100%" height="100%" viewBox="0 0 400 384" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0"><rect width="400" height="384" fill="#0d1522"/><g stroke="#1b2a40" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 90 L410 60"/><path d="M-10 250 L410 290"/><path d="M90 -10 L120 400"/><path d="M300 -10 L270 400"/></g><g stroke="#15223a" stroke-width="5" fill="none"><path d="M-10 170 L410 175"/><path d="M200 -10 L195 400"/><path d="M30 330 L380 20"/></g><path d="M195 384 L195 250 Q195 175 270 175 L410 172" stroke="#1c69d4" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="195" cy="300" r="13" fill="#1c69d4" stroke="#fff" stroke-width="4"/></svg>
+  ring:`<div style="position:relative;width:200px;height:200px"><svg width="200" height="200" viewBox="0 0 200 200" style="position:absolute;top:0;right:0;bottom:0;left:0"><circle cx="100" cy="100" r="86" fill="none" stroke="#1a2638" stroke-width="10"/><circle data-ring cx="100" cy="100" r="86" fill="none" stroke="#1c69d4" stroke-width="10" stroke-linecap="round" stroke-dasharray="540.35" stroke-dashoffset="540" transform="rotate(-90 100 100)"/></svg><div class="ltr" style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><span style="font-size:52px;font-weight:300;line-height:1" data-time></span><span style="font-size:14px;color:#9aa7ba" data-sec></span></div></div>`};
+ const left=view==='map'?`<div class="tap" data-act="nav" style="position:absolute;top:0;right:0;bottom:0;left:0"><svg width="100%" height="100%" viewBox="0 0 400 384" preserveAspectRatio="xMidYMid slice" style="position:absolute;top:0;right:0;bottom:0;left:0"><rect width="400" height="384" fill="#0d1522"/><g stroke="#1b2a40" stroke-width="10" fill="none" stroke-linecap="round"><path d="M-10 90 L410 60"/><path d="M-10 250 L410 290"/><path d="M90 -10 L120 400"/><path d="M300 -10 L270 400"/></g><g stroke="#15223a" stroke-width="5" fill="none"><path d="M-10 170 L410 175"/><path d="M200 -10 L195 400"/><path d="M30 330 L380 20"/></g><path d="M195 384 L195 250 Q195 175 270 175 L410 172" stroke="#1c69d4" stroke-width="9" fill="none" stroke-linecap="round"/><circle cx="195" cy="300" r="13" fill="#1c69d4" stroke="#fff" stroke-width="4"/></svg>
    <div style="position:absolute;top:16px;right:16px;left:16px;display:flex;align-items:center;gap:12px;background:rgba(5,8,14,.82);border-radius:14px;padding:12px 14px">${ico('M7 20V11a4 4 0 0 1 4-4h8 M15 3l4 4-4 4','#fff',34)}<div><div style="font-size:20px;font-weight:600">الملاحة</div><div style="font-size:14px;color:#9aa7ba">اضغط وافتح الخرائط</div></div></div>
    <span style="position:absolute;bottom:28px;right:16px;font-size:14px;color:#c4cede;background:rgba(5,8,14,.82);border-radius:10px;padding:6px 10px"><span data-speed>0</span> كم/س · <span data-trip>0</span> كم</span></div>`
   :`<div style="position:absolute;top:12px;right:12px;left:12px;display:flex;gap:6px">${[['analog','عقارب'],['digital','رقمية'],['big','كبيرة'],['ring','دائرية']].map(([k,l])=>'<button class="tap" data-bclock="'+k+'" style="flex:1;height:40px;border:0;border-radius:10px;background:'+(cs===k?'#1c69d4':'#1a2638')+';color:#eef2f8;font-size:12px">'+l+'</button>').join('')}</div>
    <div style="position:absolute;top:60px;bottom:70px;right:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">${clockSvg[cs]}<span style="font-size:15px;color:#c4cede" data-date></span><span style="font-size:13px;color:#9aa7ba" data-hijri></span></div>`;
- return `<div style="position:absolute;inset:0;padding:18px 22px 10px;background:#05080e;color:#eef2f8;display:flex;flex-direction:column;gap:14px">
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;padding:18px 22px 10px;background:#05080e;color:#eef2f8;display:flex;flex-direction:column;gap:14px">
   <div style="height:40px;display:flex;align-items:center;justify-content:space-between">
    <div style="display:flex;align-items:baseline;gap:10px"><span class="ltr" style="font-size:30px;font-weight:300;letter-spacing:1px" data-time></span><span style="font-size:13px;color:#9aa7ba" data-date></span></div>
    <div style="display:flex;align-items:center;gap:14px;font-size:14px;color:#c4cede"><span data-wx-line></span>
@@ -286,7 +337,7 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
 
 
 qiyadati:{n:'قيادتي',d:'عداد سرعة كبير في النص، وراديو الإنترنت وبيانات القيادة',f:['عداد السرعة','راديو','تنبيه السرعة'],pv:'radial-gradient(circle,#3a0d12,#05070c)',c:'#ff3b3b',
- html:()=>`<div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 55%,#1a0a0d 0%,#05070c 60%);color:#f2f4f8;display:flex;flex-direction:column;padding:14px 20px 10px;gap:10px">
+ html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 50% 55%,#1a0a0d 0%,#05070c 60%);color:#f2f4f8;display:flex;flex-direction:column;padding:14px 20px 10px;gap:10px">
   <div style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
    <div class="ltr" style="font-size:22px;font-weight:700" data-time></div><div style="font-size:13px;color:#8a97ab" data-wx-line></div>${themeBtn('#4a2028','#ff9a9a')}</div>
   <div style="flex:1;display:flex;align-items:center;gap:16px;min-height:0">
@@ -315,10 +366,10 @@ qiyadati:{n:'قيادتي',d:'عداد سرعة كبير في النص، ورا�
   ${credit('#5d6673')}</div>`},
 
 darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار كبيرة والسرعة',f:['طريق أخضر','يوتيوب','السرعة'],pv:'linear-gradient(180deg,#0a2a24,#07120f)',c:'#3fe0b5',
- html:()=>`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a2a24 0%,#07120f 70%);color:#eafff8">
+ html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,#0a2a24 0%,#07120f 70%);color:#eafff8">
   <div style="position:absolute;left:512px;bottom:90px;width:0;height:0;margin-left:-300px;border-left:300px solid transparent;border-right:300px solid transparent;border-bottom:330px solid #102c26"></div>
   ${[[100,8,44,1],[180,6,32,.8],[248,4,22,.6],[296,3,14,.4]].map(([b,w,h,o])=>'<div style="position:absolute;left:'+(514-w/2)+'px;bottom:'+b+'px;width:'+w+'px;height:'+h+'px;background:#3fe0b5;border-radius:3px;opacity:'+o+'"></div>').join('')}
-  <div style="position:absolute;inset:0;padding:18px 24px 10px;display:flex;flex-direction:column;gap:12px">
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;padding:18px 24px 10px;display:flex;flex-direction:column;gap:12px">
    <div style="height:36px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;color:#8fd8c3" data-wx-line></div>${themeBtn('#1f5c4d','#3fe0b5')}</div>
    <div style="flex:1;display:flex;justify-content:space-between;align-items:flex-start;min-height:0">
     <div style="display:flex;flex-direction:column;gap:12px;width:270px">
@@ -337,7 +388,7 @@ darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار ك
    ${credit('#5a8f80')}</div></div>`},
 
 lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة ويوتيوب والسرعة والراديو',f:['بطاقات ملوّنة','راديو','بلوتوث وواي فاي'],pv:'linear-gradient(90deg,#6ff0c8,#c86bff,#5cc8ff,#ffd84d)',c:'#fff',
- html:()=>`<div style="position:absolute;inset:0;background:#0d0f14;color:#fff;display:flex;flex-direction:column;padding:14px 20px 10px;gap:14px">
+ html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#0d0f14;color:#fff;display:flex;flex-direction:column;padding:14px 20px 10px;gap:14px">
   <div style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
    <div style="display:flex;gap:10px;align-items:center"><div class="ltr" style="font-size:20px;font-weight:700" data-time></div>
     <button class="tap" data-act="bt" style="width:34px;height:34px;border-radius:17px;border:0;background:#1d212a">${ico(P.bt,'#9bd',16)}</button>

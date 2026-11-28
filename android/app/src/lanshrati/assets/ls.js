@@ -32,7 +32,8 @@
     if (!dim) {
       dim = document.createElement('div');
       dim.id = 'lsDim';
-      dim.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 1.5s';
+      dim.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;background:#000;pointer-events:none;z-index:' + (window.__lsOwnZoom ? 15 : 2147483000) + ';opacity:0;transition:opacity 1.5s';
+      // في لانشراتي نفسه: التخفيف على الواجهة بس، والإعدادات ومركز الواجهات تبقى فاتحة وواضحة
       document.body.appendChild(dim);
     }
     if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'lsStyle'; document.head.appendChild(styleEl); }
