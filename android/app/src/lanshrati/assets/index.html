@@ -33,22 +33,22 @@
   .gal .bgShade{position:absolute;inset:0;background:radial-gradient(1200px 500px at 70% 0%,rgba(80,140,255,.18),transparent 60%),linear-gradient(180deg,rgba(5,7,13,.35),rgba(5,7,13,.92) 70%)}
   .gal>.in{position:relative;height:100%;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px}
   .gTop{display:flex;align-items:center;gap:12px}
-  .gTop .brand{display:flex;align-items:center;gap:10px;flex:1}
+  .gTop .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
   .gTop .brand b{font-size:22px;letter-spacing:.3px}
   .gTop .brand small{display:block;font-size:12.5px;color:#9fb0c8;font-weight:500}
   .gTop .lic{font-size:13px;font-weight:800;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);cursor:pointer;white-space:nowrap}
   .gTop .lic.tr{background:rgba(255,190,60,.14);border-color:rgba(255,190,60,.45);color:#ffd27a}
   .gTop .lic.ok{background:rgba(60,220,150,.14);border-color:rgba(60,220,150,.45);color:#7ef0c0}
   .gTop .ib{width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-size:19px;display:grid;place-items:center}
-  .hero{flex:1;min-height:0;display:flex;gap:22px;align-items:stretch}
-  .hImg{flex:1.55;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;animation:hin .45s ease}
+  .hero{flex:1;min-height:0;display:flex;gap:22px;align-items:center;overflow:hidden}
+  .hImg{height:100%;max-width:58%;aspect-ratio:1024/600;flex:none;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;animation:hin .45s ease}
   .hImg::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 35%)}
   @keyframes hin{from{opacity:.2;transform:scale(.97)}to{opacity:1;transform:none}}
-  .hInfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;min-width:0}
+  .hInfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;max-height:100%;overflow:hidden}
   .hInfo .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;background:rgba(255,255,255,.1)}
-  .hInfo h3{margin:0;font-size:40px;line-height:1.05;letter-spacing:-.5px}
-  .hInfo p{margin:0;color:#b8c4d8;font-size:15px;line-height:1.6}
-  .hInfo .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .hInfo h3{margin:0;font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05;letter-spacing:-.5px}
+  .hInfo p{margin:0;color:#b8c4d8;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hInfo .chips{display:flex;flex-wrap:wrap;gap:7px;max-height:62px;overflow:hidden}
   .hInfo .chips span{font-size:12.5px;padding:6px 11px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
   .hInfo .use{margin-top:6px;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:15px;color:#05121f;background:var(--hc,#7cb7ff);box-shadow:0 12px 30px rgba(0,0,0,.35)}
   .hInfo .use.cur{background:rgba(255,255,255,.12);color:#fff}
@@ -56,8 +56,8 @@
   .strip::-webkit-scrollbar{display:none}
   .strip .grp{display:flex;flex-direction:column;gap:6px;flex:none}
   .strip .grp>b{font-size:12px;color:#8fa0bb;font-weight:700;padding-inline-start:4px}
-  .strip .row{display:flex;gap:10px;margin:0}
-  .th{flex:none;width:150px;border:0;padding:0;background:none;color:#fff;text-align:right;display:flex;flex-direction:column;gap:5px}
+  .strip .tr{display:flex;gap:10px;margin:0}
+  .strip .th{flex:none;width:150px;border:0;padding:0;border-radius:0;font-size:13px;background:none;color:#fff;text-align:right;display:flex;flex-direction:column;gap:5px}
   .th i{display:block;width:150px;height:88px;border-radius:13px;background-size:cover;background-position:center;outline:2px solid transparent;outline-offset:2px;transition:transform .2s,outline-color .2s;position:relative}
   .th.f i{outline-color:#fff;transform:translateY(-3px)}
   .th.cur i::after{content:"✓";position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:11px;background:#3ddc97;color:#05210f;font-style:normal;font-weight:900;font-size:13px;display:grid;place-items:center}
@@ -108,7 +108,7 @@
   </div>
   <div class="hero"><div class="hImg" id="hImg"></div>
     <div class="hInfo"><span class="tag" id="hTag"></span><h3 id="hName"></h3><p id="hDesc"></p><div class="chips" id="hChips"></div><button class="use" id="hUse">استخدم هذي الواجهة</button></div></div>
-  <div class="strip"><div class="grp"><b>الأصلية</b><div class="row" id="gOrig"></div></div><div class="grp"><b>الجديدة</b><div class="row" id="gNew"></div></div></div>
+  <div class="strip"><div class="grp"><b>الأصلية</b><div class="tr" id="gOrig"></div></div><div class="grp"><b>الجديدة</b><div class="tr" id="gNew"></div></div></div>
 </div></div>
 <div class="ov sub" id="subOv"><div class="card">
   <button class="ib x" id="subX" aria-label="إغلاق">✕</button>
