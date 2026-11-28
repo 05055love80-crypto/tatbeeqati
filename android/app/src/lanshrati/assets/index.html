@@ -191,25 +191,6 @@ qiyadati:{n:'قيادتي',d:'عداد سرعة كبير',pv:'radial-gradient(ci
   ${dockTpl('',a=>`<div class="tap" data-dock style="flex:1;border-radius:12px;background:#0e1219;border:1px solid #1f2633;display:flex;align-items:center;justify-content:center;gap:8px">${dIcon(a,'#ff6b6b')}<div style="font-size:13px;color:#d6dbe4">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:62px;flex-shrink:0;display:flex;gap:10px;direction:ltr"')}
   ${credit('#5d6673')}</div>`},
 
-fakhama:{n:'فخامة',d:'الأرض وذهبي',pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',
- html:()=>{const day=isDay();return `<div style="position:absolute;inset:0;background:${day?'linear-gradient(180deg,#0d2a55,#06122a)':'#020512'};color:#fff">
-  <div style="position:absolute;width:520px;height:520px;border-radius:50%;left:-150px;top:120px;overflow:hidden;box-shadow:0 0 ${day?120:90}px rgba(60,140,255,${day?.75:.55});background:radial-gradient(circle at 38% 32%,#7cc0ff 0%,#2a6fd6 30%,#123c86 55%,#061633 80%)">
-   <div style="position:absolute;inset:0;border-radius:50%;background-image:radial-gradient(ellipse 60px 40px at 60px 120px,rgba(70,150,80,.7) 98%,transparent),radial-gradient(ellipse 90px 70px at 260px 200px,rgba(80,150,70,.65) 98%,transparent),radial-gradient(ellipse 50px 90px at 420px 330px,rgba(90,140,70,.6) 98%,transparent),radial-gradient(ellipse 70px 50px at 160px 380px,rgba(70,140,80,.6) 98%,transparent),radial-gradient(ellipse 40px 30px at 470px 110px,rgba(90,150,80,.6) 98%,transparent);background-size:520px 520px;background-repeat:repeat-x;animation:spin 60s linear infinite"></div>
-   <div style="position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,transparent 40%,rgba(0,0,20,.65) 75%)"></div></div>
-  <div style="position:absolute;inset:0;padding:18px 24px 10px;display:flex;flex-direction:column;gap:14px">
-   <div style="height:36px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:14px;color:#cdb98a" data-wx-line></div>${themeBtn('rgba(242,211,138,.5)','#f2d38a')}</div>
-   <div style="flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:0">
-    <div><div class="ltr" style="font-size:104px;font-weight:700;line-height:1;color:#f2d38a;text-align:right;text-shadow:0 0 24px rgba(242,211,138,.35)" data-time></div>
-     <div style="font-size:20px;color:#e9dcb8" data-date></div><div style="font-size:15px;color:#cdb98a" data-hijri></div></div>
-    <div style="width:470px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(242,211,138,.45);padding:12px;display:flex;gap:14px;align-items:center;backdrop-filter:blur(6px)">
-     <div style="width:200px;flex-shrink:0">${ytBox(112,'linear-gradient(135deg,#2a2210,#0d0b06)','#f2d38a')}</div>
-     <div style="flex:1;display:flex;flex-direction:column;gap:8px;min-width:0"><div style="font-size:12px;color:#cdb98a">يُشغّل الآن</div>
-      <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>
-      <div class="wave off ltr" data-wave style="height:22px;display:flex;align-items:flex-end">${[8,16,22,12,18,9,15,20,11].map((h,i)=>'<i style="height:'+h+'px;background:#f2d38a;animation-delay:'+(i*.11)+'s"></i>').join('')}</div></div></div>
-   </div>
-   ${dockTpl('',a=>`<div class="tap" data-dock style="width:100px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(242,211,138,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">${dIcon(a,'#f2d38a')}<div style="font-size:12px;color:#f3ead2">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:70px;display:flex;gap:12px;justify-content:flex-start;direction:ltr;padding-left:300px"')}
-   ${credit('#8c7f5e')}</div></div>`}},
-
 darbi:{n:'دربي',d:'طريق أخضر',pv:'linear-gradient(180deg,#0a2a24,#07120f)',c:'#3fe0b5',
  html:()=>`<div style="position:absolute;inset:0;background:linear-gradient(180deg,#0a2a24 0%,#07120f 70%);color:#eafff8">
   <div style="position:absolute;left:512px;bottom:90px;width:0;height:0;margin-left:-300px;border-left:300px solid transparent;border-right:300px solid transparent;border-bottom:330px solid #102c26"></div>
@@ -260,7 +241,9 @@ lanshari:{n:'لانشري',d:'بطاقات ملوّنة',pv:'linear-gradient(90d
   ${dockTpl('',a=>`<div class="tap" data-dock style="display:flex;flex-direction:column;align-items:center;gap:4px">${dIcon(a,'#fff')}<div style="font-size:12px;color:#c9ced8">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:70px;flex-shrink:0;display:flex;justify-content:space-around;align-items:center;direction:ltr;border-radius:16px;background:#151922"')}
   ${credit('#5d6470')}</div>`},
 hadi:{n:'ثيم هادي',d:'الثيم الهادي بكل خياراته',pv:'linear-gradient(135deg,#0f1f24,#1c3a3f)',c:'#8fd3c1',page:'hadi.html'},
-mushaghli:{n:'مشغّلي',d:'الفيديو في الواجهة',pv:'linear-gradient(135deg,#0a1224,#13254a)',c:'#5aa9ff',page:'mushaghli.html'},
+mushaghli:{n:'مشغّلي',d:'الأصلي: يوتيوب والأوامر الصوتية',pv:'linear-gradient(135deg,#1c2b57,#3a1630)',c:'#7cb7ff',page:'o/mushaghli/index.html'},
+fakhama:{n:'فخامة',d:'الأصلي: الأرض والإضاءة',pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',page:'o/fakhama/index.html'},
+sayarati:{n:'سيارتي',d:'الأصلي: يوتيوب والصلاة والموسيقى',pv:'linear-gradient(135deg,#7cc6f5,#e8f4fc)',c:'#0b3a5c',page:'o/sayarati/index.html'},
 };
 
 function isDay(){const h=new Date().getHours();return h>=6&&h<18}
@@ -268,8 +251,8 @@ function isDay(){const h=new Date().getHours();return h>=6&&h<18}
 /* ========== الرسم ========== */
 let lastDayFlag=isDay();
 function render(){
-  let th=THEMES[S.theme]||THEMES.fakhama;
-  if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.fakhama}
+  let th=THEMES[S.theme]||THEMES.mercedes;
+  if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.mercedes}
   $('screen').innerHTML=th.html();
   bind();refreshAll();placePlayer();
 }
@@ -299,7 +282,7 @@ function tick(){
   setAll('[data-sec]',String(sec).padStart(2,'0'));setAll('[data-hhs]',String(h));setAll('[data-mms]',m);
   if(q('[data-bh]')){q('[data-bh]').setAttribute('transform','rotate('+((d.getHours()%12)*30+d.getMinutes()/2)+' 100 100)');q('[data-bm]').setAttribute('transform','rotate('+(d.getMinutes()*6+sec/10)+' 100 100)');q('[data-bs]').setAttribute('transform','rotate('+(sec*6)+' 100 100)')}
   if(q('[data-ring]'))q('[data-ring]').setAttribute('stroke-dashoffset',540.35*(1-sec/60));
-  if(S.theme==='fakhama'&&isDay()!==lastDayFlag){lastDayFlag=isDay();render()}
+  
 }
 
 /* الطقس */
@@ -419,7 +402,7 @@ let warned=0;setInterval(()=>{if(speed>S.lim&&Date.now()-warned>30000){warned=Da
 function refreshAll(){tick();showWx();showDrive();showRadio()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')setTimeout(openThemes,300);
-if(!S.theme){S.theme='fakhama';st.set('theme','fakhama');setTimeout(openThemes,400)}
+if(!S.theme){S.theme='mercedes';st.set('theme','mercedes');setTimeout(openThemes,400)}
 </script>
 </body>
 </html>

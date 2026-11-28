@@ -68,6 +68,7 @@ public class MainActivity extends Activity {
     private long pendingInstallId = -1;
     private BroadcastReceiver dlReceiver;
     private WebChromeClient chrome;
+    private Compat compat;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -109,6 +110,11 @@ public class MainActivity extends Activity {
                 if (!r.isForMainFrame()) return false;
                 openExternal(u.toString());
                 return true;
+            }
+
+            @Override
+            public void onPageStarted(WebView v, String url, Bitmap fav) {
+                if (compat != null) compat.onPageStarted();
             }
 
             @Override
@@ -159,6 +165,8 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(chrome);
 
         web.addJavascriptInterface(new Bridge(), "Android");
+        compat = new Compat(this, root, web);
+        compat.attach();
 
         dlReceiver = new BroadcastReceiver() {
             @Override
@@ -197,11 +205,19 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         try { unregisterReceiver(dlReceiver); } catch (Exception ignored) {}
+        if (compat != null) compat.destroy();
         super.onDestroy();
     }
 
     @Override
+    public void onRequestPermissionsResult(int req, String[] p, int[] g) {
+        super.onRequestPermissionsResult(req, p, g);
+        if (compat != null) compat.onPerms(p, g);
+    }
+
+    @Override
     protected void onActivityResult(int req, int res, Intent data) {
+        if (compat != null && compat.onResult(req, res, data)) return;
         if (req == REQ_FILE && fileCb != null) {
             Uri[] out = null;
             if (res == RESULT_OK && data != null) {
@@ -222,6 +238,7 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
+        if (compat != null && compat.onBack()) return;
         if (customView != null) {
             chrome.onHideCustomView();
             return;
@@ -377,28 +394,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String listApps() {
-            JSONArray out = new JSONArray();
-            try {
-                PackageManager pm = getPackageManager();
-                Set<String> seen = new HashSet<>();
-                String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
-                for (String cat : cats) {
-                    Intent i = new Intent(Intent.ACTION_MAIN).addCategory(cat);
-                    List<ResolveInfo> list = pm.queryIntentActivities(i, 0);
-                    for (ResolveInfo r : list) {
-                        String p = r.activityInfo.packageName;
-                        if (p.equals(getPackageName()) || !seen.add(p)) continue;
-                        JSONObject o = new JSONObject();
-                        o.put("n", r.loadLabel(pm).toString());
-                        o.put("pkg", p);
-                        o.put("img", iconData(r.loadIcon(pm)));
-                        out.put(o);
-                    }
-                }
-            } catch (Exception ignored) {}
-            return out.toString();
-        }
+        public String listApps() { return appsJson(); }
 
         @JavascriptInterface
         public void toggleFullscreen() {
@@ -497,6 +493,29 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+    }
+
+    String appsJson() {
+        JSONArray out = new JSONArray();
+        try {
+            PackageManager pm = getPackageManager();
+            Set<String> seen = new HashSet<>();
+            String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
+            for (String cat : cats) {
+                Intent i = new Intent(Intent.ACTION_MAIN).addCategory(cat);
+                List<ResolveInfo> list = pm.queryIntentActivities(i, 0);
+                for (ResolveInfo r : list) {
+                    String p = r.activityInfo.packageName;
+                    if (p.equals(getPackageName()) || !seen.add(p)) continue;
+                    JSONObject o = new JSONObject();
+                    o.put("n", r.loadLabel(pm).toString());
+                    o.put("pkg", p);
+                    o.put("img", iconData(r.loadIcon(pm)));
+                    out.put(o);
+                }
+            }
+        } catch (Exception ignored) {}
+        return out.toString();
     }
 
     private static long dirSize(File d) {
