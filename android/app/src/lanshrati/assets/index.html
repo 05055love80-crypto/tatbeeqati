@@ -297,7 +297,8 @@ const dockTpl=(cls,itemFn)=>'<div class="dock '+cls+'">'+S.dock.map((a,i)=>itemF
 const dIcon=(a,c)=>a.img?'<img src="'+a.img+'" style="width:28px;height:28px">':ico(P[a.k]||P.apps,c,28);
 const credit=c=>'<div style="height:18px;flex-shrink:0;text-align:center;font-size:13.5px;opacity:.9;color:'+c+'">برمجة أبو نواف · الإصدار '+VER+'</div>';
 const themeBtn=(bd,col,rad)=>'<button class="tap" data-act="themes" style="height:34px;display:flex;align-items:center;padding:0 14px;border-radius:'+(rad||17)+'px;border:1px solid '+bd+';background:transparent;color:'+col+';font-size:16px;font-weight:700">الثيمات</button>';
-const ytCtl=(c,bd,bg)=>'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+[['ytback','↩'],['yt-10','⏪ 10'],['ytpp','⏯'],['yt+10','10 ⏩'],['ythome','🏠']].map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
+const boxTabs=(c,bd)=>'<div data-boxtabs style="display:flex;gap:6px;flex-shrink:0">'+[['yt','يوتيوب'],['music','موسيقى'],['map','خرائط']].map(([k,l])=>'<button class="tap" data-act="box:'+k+'" data-box="'+k+'" data-c="'+c+'" style="flex:1;height:36px;border-radius:12px;border:1px solid '+bd+';background:transparent;color:'+c+';font-size:15px;font-weight:800;white-space:nowrap;padding:0 4px">'+l+'</button>').join('')+'</div>';
+const ytCtl=(c,bd,bg,small)=>boxTabs(c,bd)+'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+(small?[['yt-10','⏪'],['ytpp','⏯'],['yt+10','⏩']]:[['ytback','↩'],['yt-10','⏪ 10'],['ytpp','⏯'],['yt+10','10 ⏩'],['ythome','🏠']]).map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
 const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
 
 const THEMES={
@@ -343,7 +344,7 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
      <button class="tap" data-bview="clock" style="width:48px;height:44px;border:0;border-radius:10px;background:${view==='clock'?'#1c69d4':'transparent'}">${ico('M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z M12 7v5l3 2','#fff')}</button></div></div>
    <div style="border-radius:20px;background:#0d1522;border:1px solid #1a2638;padding:16px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;color:#cdd6e4">يوتيوب</span><button class="tap" data-act="yt" style="font-size:16px;color:#7fb2ff;background:none;border:0">فتح</button></div>
-    ${ytBox(150,'#13233d','#fff')}
+    ${ytBox(90,'#13233d','#fff')}
     <div style="font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>
     ${ytCtl('#eef2f8','#22324a','#13233d')}</div>
    <div style="border-radius:20px;background:#0d1522;border:1px solid #1a2638;padding:18px;display:flex;flex-direction:column;gap:12px">
@@ -426,8 +427,8 @@ lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة �
     <svg data-bc width="120" height="120" viewBox="0 0 100 100" style="align-self:center"><circle cx="50" cy="50" r="44" fill="rgba(255,255,255,.35)"/><path data-hh d="M50 50V28" stroke="#05281b" stroke-width="5" stroke-linecap="round"/><path data-mm d="M50 50V16" stroke="#05281b" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="50" r="4" fill="#05281b"/></svg>
     <div><div class="ltr" style="font-size:30px;font-weight:800;text-align:right" data-time></div><div style="font-size:15px" data-date></div></div></div>
    <div style="border-radius:20px;background:linear-gradient(180deg,#c86bff,#e04fa0);padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
-    <div style="font-size:17px;font-weight:700">يوتيوب</div>${ytBox(150,'#1a0a20','#ff6fb5')}
-    <div style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>${ytCtl('#fff','rgba(255,255,255,.45)','rgba(0,0,0,.18)')}</div>
+    <div style="font-size:17px;font-weight:700">يوتيوب</div>${ytBox(110,'#1a0a20','#ff6fb5')}
+    <div style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>${ytCtl('#fff','rgba(255,255,255,.45)','rgba(0,0,0,.18)',1)}</div>
    <div style="border-radius:20px;background:linear-gradient(180deg,#5cc8ff,#3a7ee8);padding:18px;display:flex;flex-direction:column;justify-content:space-between">
     <div style="font-size:17px;font-weight:700">السرعة</div>
     <div style="text-align:center"><div style="font-size:64px;font-weight:800;line-height:1" data-speed>0</div><div style="font-size:16px">كم/س</div></div>
@@ -453,7 +454,7 @@ function render(){
   let th=THEMES[S.theme]||THEMES.mercedes;
   if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.mercedes}
   $('screen').innerHTML=th.html();
-  layoutApply();
+  layoutApply();setTimeout(paintTabs,0);
   applyWp();
   bind();refreshAll();placePlayer();
 }
@@ -532,15 +533,24 @@ const YVS=[['m','يوتيوب','https://m.youtube.com/',''],['pc','يوتيوب 
 function yvSet(k,load){const v=YVS.find(x=>x[0]===k)||YVS[0];st.set('yv',v[0]);if(NYT&&NYT.setMode)NYT.setMode(load?v[2]:'',v[3])}
 if(NYT){const k0=st.get('yv','m');if(k0!=='m')yvSet(k0,true)}
 else (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
-let nyLast='';
-function nySync(){if(!NYT)return;const h=$('screen').querySelector('.ytHost');
+let nyLast='',BOX=st.get('boxMode','yt');
+const NMP=(APP&&window.MPN&&typeof MPN.show!=='undefined')?window.MPN:null;
+const curBr=()=>BOX==='map'?NMP:NYT;
+function boxSet(k){BOX=k;st.set('boxMode',k);nyLast='';
+  if(k==='music'&&NYT){NYT.setMode('https://music.youtube.com/','')}
+  else if(k==='yt'&&NYT){const v=YVS.find(x=>x[0]===(st.get('yv','m')==='music'?'m':st.get('yv','m')))||YVS[0];NYT.setMode(v[2],v[3])}
+  if(!APP)toast('يشتغل في شاشة السيارة');paintTabs();nySync()}
+function paintTabs(){$('screen').querySelectorAll('[data-box]').forEach(b=>{const on=b.dataset.box===BOX,c=b.dataset.c;b.style.background=on?c:'transparent';b.style.color=on?'#05080e':c});
+  $('screen').querySelectorAll('.ytEmpty span').forEach(e=>e.textContent=BOX==='map'?'الخرائط':BOX==='music'?'يوتيوب ميوزك':'اضغط وشغّل مقطع')}
+function nySync(){if(!NYT&&!NMP)return;const h=$('screen').querySelector('.ytHost');
   const show=h&&!ED&&!document.querySelector('.ov.show')&&!document.hidden;
-  if(!show){if(nyLast!=='off'){try{NYT.hide()}catch(e){}nyLast='off'}return}
+  const br=curBr(),other=br===NYT?NMP:NYT;
+  if(!show||!br){if(nyLast!=='off'){try{NYT&&NYT.hide()}catch(e){}try{NMP&&NMP.hide()}catch(e){}nyLast='off'}return}
   const r=h.getBoundingClientRect(),v=window.visualViewport,d=(window.devicePixelRatio||1)*((v&&v.scale)||1),ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
   if(r.width<20)return;
   const key=[r.left-ox,r.top-oy,r.width,r.height].map(x=>Math.round(x*d)).join(',');if(key===nyLast)return;nyLast=key;
-  const k=key.split(',').map(Number);NYT.show(k[0],k[1],k[2],k[3])}
-if(NYT){setInterval(nySync,400);document.addEventListener('visibilitychange',nySync);addEventListener('resize',()=>{nyLast='';nySync()});
+  const k=key.split(',').map(Number);try{other&&other.hide()}catch(e){}br.show(k[0],k[1],k[2],k[3])}
+if(NYT||NMP){setInterval(nySync,400);document.addEventListener('visibilitychange',nySync);addEventListener('resize',()=>{nyLast='';nySync()});
   setInterval(()=>{try{const i=JSON.parse(window.X&&X.ytInfo?X.ytInfo()||'{}':'{}');const t=i.t||'يوتيوب';if(t!==YTTITLE){YTTITLE=t;setAll('[data-yt-title]',t)}$('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!i.p))}catch(e){}},1500)}
 const nyRun=c=>{try{NYT.run(c)}catch(e){}};
 function ytId(s){const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(s))return s;return null}
@@ -573,12 +583,13 @@ function launchDock(a){
   act(a.k);
 }
 function act(k){
+  if(k&&k.indexOf('box:')===0){boxSet(k.slice(4));return}
   switch(k){
     case 'themes':openThemes();break;
     case 'nav':if(!openPkgs(KNOWN.nav)&&APP)Android.openIntent('geo:0,0?q=')||toast('ما لقيت تطبيق خرائط');break;
     case 'yt':ytOv();break;
-    case 'ythome':NYT?NYT.home():ytOv();break;
-    case 'ytback':NYT?NYT.back():ytOv();break;
+    case 'ythome':curBr()?curBr().home():ytOv();break;
+    case 'ytback':curBr()?curBr().back():ytOv();break;
     case 'yt-10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
     case 'yt+10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
     case 'ytpp':if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
@@ -657,8 +668,9 @@ let ED=false;
 const edGet=()=>{const e=st.get('ed_'+S.theme,{});for(const k in e)if(typeof e[k]==='number')e[k]={x:0,y:0,s:e[k]};return e};
 const edSave=e=>st.set('ed_'+S.theme,e);
 const edEl=k=>{const it=(EDS[S.theme]||[]).find(x=>x[0]===k);return it&&$('screen').querySelector(it[2])};
-function edOne(k,v){const el=edEl(k);if(!el)return;if(!v||(!v.x&&!v.y&&(v.s||1)===1)){el.style.transform='';el.style.position='';el.style.zIndex='';return}
-  el.style.transformOrigin='center center';el.style.transform='translate('+(v.x||0)+'px,'+(v.y||0)+'px) scale('+(v.s||1)+')';el.style.position='relative';el.style.zIndex=k==='yt'?3:2}
+function edOne(k,v){const el=edEl(k);if(!el)return;if(!v||(!v.x&&!v.y&&(v.s||1)===1)){el.style.transform='';el.style.zIndex='';if(el.dataset.edpos){el.style.position='';delete el.dataset.edpos}return}
+  el.style.transformOrigin='center center';el.style.transform='translate('+(v.x||0)+'px,'+(v.y||0)+'px) scale('+(v.s||1)+')';
+  if(getComputedStyle(el).position==='static'){el.style.position='relative';el.dataset.edpos='1'}el.style.zIndex=k==='yt'?3:2}
 function edApply(){const L=EDS[S.theme];if(!L)return;const E=edGet();L.forEach(([k])=>edOne(k,E[k]));if(ED)setTimeout(edDraw,30);nyLast=''}
 function stageXY(){const st0=$('stage'),sr=st0.getBoundingClientRect();return{sr,fx:sr.width/st0.offsetWidth,fy:sr.height/st0.offsetHeight}}
 function edDraw(){const lay=$('edL');lay.innerHTML='';if(!ED)return;const L=EDS[S.theme];if(!L)return;const {sr,fx,fy}=stageXY(),E=edGet();
