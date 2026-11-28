@@ -53,6 +53,36 @@
   .note button{font:inherit;font-weight:800;margin-top:8px;border:0;border-radius:10px;padding:6px 12px;background:#ffb020;color:#2a1a00}
   #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#222a40;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;z-index:60}
   #toast.show{opacity:1;transform:translateX(-50%)}
+  .srch{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:0 14px;margin-bottom:10px;backdrop-filter:blur(var(--blur))}
+  .srch input{flex:1;border:0;background:none;color:var(--text);font:inherit;font-size:15px;padding:12px 0;outline:none}
+  .srch input::placeholder,.fi::placeholder{color:var(--soft)}
+  .none{display:none;text-align:center;color:var(--soft);padding:14px}
+  .stars{color:#ffb020;font-size:12px;font-weight:800}
+  .sec{background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:16px;margin-top:18px;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  .sec h3{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:baseline}
+  .sec h3 small{color:var(--soft);font-size:13px;font-weight:600}
+  .sec .sub{color:var(--soft);font-size:13.5px;margin:0 0 12px;line-height:1.6}
+  .grow{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:14px}
+  .grow .f{font-size:20px;width:26px;text-align:center}
+  .grow .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .grow .bar{flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+  .grow .bar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+  .grow .c{color:var(--soft);font-size:12px;min-width:58px;text-align:left;direction:ltr}
+  .more{font:inherit;font-size:13px;font-weight:700;background:none;border:0;color:var(--acc);padding:6px 0 0}
+  .soon{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:8px}
+  .soon i{font-style:normal;font-size:28px;width:40px;text-align:center}
+  .soon div{flex:1;min-width:0}.soon b{display:block;font-size:15.5px}.soon small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5}
+  .soon button{flex:none;font:inherit;font-size:13px;font-weight:800;border:0;border-radius:12px;padding:8px 10px;min-width:78px;background:var(--btn);color:var(--btnT)}
+  .soon button.done{background:rgba(52,199,89,.15);color:#34c759}
+  .soon button span{display:block;font-size:11px;font-weight:600;opacity:.85}
+  .kinds{display:flex;gap:8px;margin-bottom:10px}
+  .kinds button{flex:1;font:inherit;font-size:13.5px;font-weight:700;border:1px solid var(--line);background:none;color:var(--soft);border-radius:12px;padding:9px 4px}
+  .kinds button.on{background:var(--acc);color:var(--accT);border-color:transparent}
+  .fi{display:block;width:100%;font:inherit;font-size:15px;border:1px solid var(--line);background:none;color:var(--text);border-radius:12px;padding:11px 12px;margin-bottom:8px;outline:none}
+  select.fi option{color:#000}
+  textarea.fi{min-height:96px;resize:vertical}
+  .btn.wide{width:100%;padding:12px}
+  .cmsg{text-align:center;font-size:14px;min-height:20px;margin-top:8px}
   /* لوحة الأشكال */
   #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:40}
   #sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg2);color:var(--text);border-radius:26px 26px 0 0;padding:14px 18px 26px;transform:translateY(105%);transition:transform .3s;border-top:1px solid var(--line);box-shadow:0 -20px 50px rgba(0,0,0,.35)}
@@ -79,13 +109,30 @@
 <div class="note" id="permNote">أول مرة لازم تسمح لـ«تطبيقاتي» يثبّت تطبيقات. اضغط الزر، فعّل «السماح من هذا المصدر»، وارجع.<br><button id="permBtn">اسمح بالتثبيت</button></div>
 <div class="note" id="newNote"></div>
 
+<div class="srch"><span>🔍</span><input id="q" type="search" placeholder="دوّر على تطبيق… مثل: صلاة، سيارة"></div>
 <div class="tabs" id="tabs">
   <button data-c="all" class="on">الكل</button>
+  <button data-c="dl">⬇️ الأكثر تحميلاً</button>
+  <button data-c="top">⭐ الأعلى تقييماً</button>
   <button data-c="car">السيارة</button>
   <button data-c="tv">التلفزيون</button>
   <button data-c="phone">الجوال</button>
 </div>
 <div id="list"></div>
+<div class="none" id="none">ما لقيت تطبيق بهالاسم 🤔</div>
+
+<div class="sec" id="geoSec"><h3>🌍 زوار موقعي من وين؟ <small id="vTot"></small></h3><div id="geo">لحظة…</div></div>
+
+<div class="sec"><h3>🚧 قريبًا</h3><p class="sub">تطبيقات أشتغل عليها الحين. صوّت للي تبيه ينزل أول 👇</p><div id="soon"></div></div>
+
+<div class="sec"><h3>💬 تواصل معي</h3><p class="sub">عندك فكرة تطبيق، أو لقيت مشكلة؟ اكتب لي هنا وتوصلني على طول.</p>
+  <div class="kinds" id="kinds"><button data-k="idea" class="on">💡 اقتراح</button><button data-k="bug">🐞 مشكلة</button><button data-k="other">💬 شي ثاني</button></div>
+  <input class="fi" id="cName" maxlength="40" placeholder="اسمك (اختياري)">
+  <select class="fi" id="cApp"><option value="">عن أي تطبيق؟ (اختياري)</option></select>
+  <input class="fi" id="cReach" maxlength="80" placeholder="كيف أرد عليك؟ تيك توك أو إيميل (اختياري)">
+  <textarea class="fi" id="cBody" maxlength="1500" placeholder="اكتب رسالتك…"></textarea>
+  <button class="btn wide" id="cSend">أرسل الرسالة</button><div class="cmsg" id="cMsg"></div>
+</div>
 <div id="toast"></div>
 <div id="sheetBg"></div>
 <div id="sheet"><div class="grab"></div><h3>🎨 اختر شكل تطبيقاتي</h3>
@@ -116,13 +163,18 @@ function newer(a,b){const x=num(a),y=num(b);for(let i=0;i<3;i++){if((x[i]||0)!==
 
 function draw(){
   drawHero();const L=$('list');L.innerHTML='';
-  APPS.filter(a=>cat==='all'||a.c===cat).forEach(a=>{
+  const qq=norm(($('q')||{value:''}).value.trim());
+  let list=APPS.filter(a=>(['all','dl','top'].includes(cat)||a.c===cat)&&(!qq||norm(a.n+' '+a.d).includes(qq)));
+  if(cat==='dl')list=list.slice().sort((x,y)=>(DL[y.apk]||0)-(DL[x.apk]||0));
+  if(cat==='top')list=list.slice().sort((x,y)=>((RT[RID[y.id]||y.id]||{}).avg||0)-((RT[RID[x.id]||x.id]||{}).avg||0));
+  $('none').style.display=list.length?'none':'block';
+  list.forEach(a=>{
     const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
     // التطبيقات الأصلية القديمة لها أرقام نسخ خاصة فيها، فما نطلب تحديثها إلا لو كانت من بنائنا (1.0.x)
     const upd=inst&&LATEST&&/^1\.0\.\d+$/.test(iv)&&newer(LATEST,iv);
     const el=document.createElement('div');el.className='app';
     el.innerHTML='<img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
-      +(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
+      +(rt(a)?'<span class="stars">'+rt(a)+'</span> ':'')+(cat==='dl'&&DL[a.apk]?'<span class="v">⬇️ '+DL[a.apk]+' تحميل</span> ':'')+(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
     const b=document.createElement('button');
     if(upd){b.className='btn upd';b.textContent='حدّث';b.onclick=()=>install(a)}
     else if(inst){b.className='btn open';b.textContent='افتح';b.onclick=()=>Android.openApp(a.pkg)||toast('ما انفتح')}
@@ -152,6 +204,42 @@ function install(a){
   if(Android.installApk(url(a),a.apk+'.apk')) toast('يتحمّل '+a.n+'… أول ما يخلص يطلع لك زر التثبيت');
   else toast('ما بدأ التحميل، تأكد من النت');
 }
+
+/* ===== من الموقع: التقييمات، التحميلات، الزوار، التصويت، التواصل ===== */
+const SITE='https://tatbeeqati-app.pages.dev';
+const RID={tvlauncher:'tv',rawatib:'pay',monadhif:'cleaner'};
+let DL={},RT={};
+const norm=t=>String(t).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase();
+const rt=a=>{const r=RT[RID[a.id]||a.id];return r&&r.count?'★ '+r.avg+' ('+r.count+')':''};
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+fetch(SITE+'/api/reviews').then(r=>r.json()).then(d=>{if(d.apps){RT=d.apps;draw()}}).catch(()=>{});
+fetch('https://api.github.com/repos/'+REPO+'/releases?per_page=100').then(r=>r.json()).then(rel=>{if(!Array.isArray(rel))return;rel.forEach(x=>(x.assets||[]).forEach(f=>{const k=f.name.replace(/\.apk$/,'');DL[k]=(DL[k]||0)+f.download_count}));if(cat==='dl')draw()}).catch(()=>{});
+// الزوار
+const flag=c=>/^[A-Z]{2}$/.test(c)&&c!=='XX'?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌐';
+let DN=null;try{DN=new Intl.DisplayNames(['ar'],{type:'region'})}catch(e){}
+const cname=c=>{try{return c==='XX'?'غير معروف':(DN?DN.of(c):c)}catch(e){return c}};
+fetch(SITE+'/api/visit').then(r=>r.json()).then(d=>{if(!d.ok){$('geoSec').style.display='none';return}
+  $('vTot').textContent=Number(d.total).toLocaleString('en-US')+' زيارة · '+d.countries.length+' دولة';
+  const tot=d.countries.reduce((a,x)=>a+x.n,0)||1;let all=false;
+  const dr=()=>{$('geo').innerHTML=(all?d.countries:d.countries.slice(0,5)).map(x=>{const p=Math.round(x.n/tot*100);return '<div class="grow"><span class="f">'+flag(x.cc)+'</span><span class="n">'+cname(x.cc)+'</span><span class="bar"><i style="width:'+Math.max(p,3)+'%"></i></span><span class="c">'+x.n+' • '+p+'%</span></div>'}).join('')+(d.countries.length>5?'<button class="more" id="gm">'+(all?'عرض أقل':'عرض كل الدول ('+d.countries.length+')')+'</button>':'');const m=$('gm');if(m)m.onclick=()=>{all=!all;dr()}};dr()
+}).catch(()=>{$('geoSec').style.display='none'});
+// قريبًا
+const SOON=[['obd','🔧','فاحص السيارة','يقرأ أعطال السيارة وحساساتها من قطعة OBD2'],['phonelauncher','📱','لانشر الجوال','شاشة رئيسية لجوالك بأيقونات مثل الآيفون'],['stickers','🎨','ملصقات وخطوط واتساب','كتابة ملونة وملصقات ترسلها في الواتساب']];
+function soon(d){const c=(d&&d.counts)||{},mine=(d&&d.mine)||[];
+  $('soon').innerHTML=SOON.map(x=>{const v=mine.includes(x[0]);return '<div class="soon"><i>'+x[1]+'</i><div><b>'+x[2]+'</b><small>'+x[3]+'</small></div><button data-i="'+x[0]+'" class="'+(v?'done':'')+'">'+(v?'✓ صوّت':'👍 أبيه')+'<span>'+(c[x[0]]||0)+' صوت</span></button></div>'}).join('');
+  $('soon').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;b.disabled=true;fetch(SITE+'/api/votes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:b.dataset.i})}).then(r=>r.json()).then(soon).catch(()=>{b.disabled=false;toast('تأكد من النت')})})}
+soon(null);fetch(SITE+'/api/votes').then(r=>r.json()).then(soon).catch(()=>{});
+// تواصل
+let K='idea';
+$('kinds').querySelectorAll('button').forEach(b=>b.onclick=()=>{K=b.dataset.k;$('kinds').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+function fillApps(){const s=$('cApp'),v=s.value;s.innerHTML='<option value="">عن أي تطبيق؟ (اختياري)</option>'+APPS.map(a=>'<option>'+esc(a.n)+'</option>').join('')+'<option>تطبيقاتي</option>';s.value=v}
+fillApps();
+$('cSend').onclick=()=>{const t=$('cBody').value.trim();if(t.length<3){$('cMsg').textContent='اكتب رسالتك أول';return}
+  $('cSend').disabled=true;$('cMsg').textContent='جاري الإرسال…';
+  fetch(SITE+'/api/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:K,name:$('cName').value,app:$('cApp').value,reach:$('cReach').value,body:t})}).then(r=>r.json())
+    .then(d=>{if(d.ok){$('cMsg').textContent='وصلتني رسالتك، شكرًا لك 🌹';$('cBody').value=''}else $('cMsg').textContent=d.error==='slow'?'أرسلت كثير، جرّب بعد شوي':'صار خطأ، جرّب مرة ثانية'})
+    .catch(()=>{$('cMsg').textContent='تأكد من النت وجرّب مرة ثانية'}).finally(()=>{$('cSend').disabled=false})};
+$('q').addEventListener('input',()=>draw());
 $('permBtn').onclick=()=>APP&&Android.allowInstall();
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(APP&&Android.canInstall())$('permNote').classList.remove('show');draw()}});
