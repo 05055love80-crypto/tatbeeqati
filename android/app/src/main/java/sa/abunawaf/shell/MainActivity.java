@@ -97,7 +97,7 @@ public class MainActivity extends Activity {
         s.setUserAgentString(s.getUserAgentString() + " TatbeeqatiApp/" + BuildConfig.VERSION_NAME);
         android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
         s.setTextZoom(sp.getInt("textZoom", 100));
-        immersive = sp.getBoolean("immersive", false);
+        immersive = sp.getBoolean("immersive", defImmersive());
         if (immersive) setFull(true);
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
@@ -293,9 +293,14 @@ public class MainActivity extends Activity {
         return r != null && r.activityInfo != null && getPackageName().equals(r.activityInfo.packageName);
     }
 
+    // لانشراتي: الشريط اللي فوق مخفي من البداية عشان الواجهة تاخذ الشاشة كاملة وتطلع أوضح
+    private boolean defImmersive() { return "lanshrati".equals(BuildConfig.APK_NAME); }
+
     private void setFull(boolean on) {
         Window w = getWindow();
         View d = w.getDecorView();
+        if (on) w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        else w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (on) {
             d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
                     | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -478,7 +483,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public boolean getImmersive() { return getSharedPreferences("shell", MODE_PRIVATE).getBoolean("immersive", false); }
+        public boolean getImmersive() { return getSharedPreferences("shell", MODE_PRIVATE).getBoolean("immersive", defImmersive()); }
 
         @JavascriptInterface
         public boolean saveAs(String name, String text) {

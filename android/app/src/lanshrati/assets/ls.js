@@ -1,9 +1,11 @@
 /* إعدادات لانشراتي العامة: تشتغل على كل اللانشرات • برمجة أبو نواف */
 (function () {
   if (window.__ls) return; window.__ls = 1;
-  var DEF = { night: 'auto', nightLvl: 'mid', icon: 'mid', zoom: 'auto' };
+  var DEF = { night: 'off', nightLvl: 'low', icon: 'mid', zoom: 'auto' };
   function get() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('LS_set') || '{}')) } catch (e) { return Object.assign({}, DEF) } }
   window.LS_get = get;
+  // مرة وحدة: نطفي التخفيف الليلي عشان الشاشة تكون منوّرة (يقدر يرجّعه من الإعدادات)
+  try { if (!localStorage.getItem('LS_mig1')) { var m = get(); m.night = 'off'; m.nightLvl = 'low'; localStorage.setItem('LS_set', JSON.stringify(m)); localStorage.setItem('LS_mig1', '1') } } catch (e) {}
   window.LS_set = function (k, v) { var s = get(); s[k] = v; try { localStorage.setItem('LS_set', JSON.stringify(s)) } catch (e) {} apply(); };
 
   /* وقت الشروق والمغرب حسب مكانك */
@@ -62,7 +64,7 @@
     var s = get();
     // الوضع الليلي
     var on = s.night === 'on' || (s.night === 'auto' && isNight());
-    var lv = { low: 0.22, mid: 0.38, high: 0.55 }[s.nightLvl] || 0.38;
+    var lv = { low: 0.15, mid: 0.27, high: 0.42 }[s.nightLvl] || 0.15;
     dim.style.opacity = on ? lv : 0;
     document.documentElement.classList.toggle('lsNight', on);
     // تكبير الواجهة
