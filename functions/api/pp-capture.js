@@ -1,0 +1,22 @@
+import { json, CORS, cleanDev, enc, sig, dayToDate, secretOf } from '../../lib/lic.js';
+import { ppReady, pp, PRICE, CUR } from '../../lib/pp.js';
+const BASE = Date.UTC(2026, 0, 1);
+export const onRequestOptions = () => new Response(null, { headers: CORS });
+// يأكد الدفع من باي بال نفسه، وبعدها يطلّع كود سنة مربوط برقم الشاشة
+export async function onRequestPost({ request, env }) {
+  const secret = secretOf(env);
+  if (!ppReady(env) || !secret) return json({ ok: false, msg: 'الدفع للحين ما تجهّز' }, 503);
+  let b = {}; try { b = await request.json() } catch (e) {}
+  const id = String(b.id || '').replace(/[^A-Z0-9]/gi, ''); if (!id) return json({ ok: false, msg: 'رقم الطلب ناقص' }, 400);
+  let r = await pp(env, '/v2/checkout/orders/' + id + '/capture', 'POST');
+  if (r.j.status !== 'COMPLETED') r = await pp(env, '/v2/checkout/orders/' + id, 'GET');
+  const o = r.j, u = (o.purchase_units || [])[0] || {};
+  const cap = ((u.payments || {}).captures || []).find(c => c.status === 'COMPLETED');
+  if (o.status !== 'COMPLETED' || !cap) return json({ ok: false, msg: 'الدفع ما اكتمل' }, 402);
+  if (cap.amount.currency_code !== CUR || parseFloat(cap.amount.value) < parseFloat(PRICE)) return json({ ok: false, msg: 'المبلغ ناقص' }, 402);
+  const dev = cleanDev(u.custom_id || cap.custom_id); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
+  const paidDay = Math.floor((Date.parse(cap.create_time || o.create_time || Date.now()) - BASE) / 864e5);
+  const day = paidDay + 365;
+  const code = enc(day, 3) + await sig(secret, dev, day);
+  return json({ ok: true, code: code.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'), exp: dayToDate(day), dev });
+}

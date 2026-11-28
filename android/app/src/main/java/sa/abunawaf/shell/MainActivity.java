@@ -206,6 +206,11 @@ public class MainActivity extends Activity {
             String t = i.getStringExtra(Intent.EXTRA_TEXT);
             if (t != null) { sharedText = t; return true; }
         }
+        // رابط التفعيل بعد الدفع: lanshrati://activate?code=XXXX
+        if (i != null && Intent.ACTION_VIEW.equals(i.getAction()) && i.getData() != null) {
+            String c = i.getData().getQueryParameter("code");
+            if (c != null) { sharedText = "lic:" + c; return true; }
+        }
         return false;
     }
 

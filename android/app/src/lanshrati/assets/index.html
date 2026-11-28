@@ -141,10 +141,10 @@
 <div class="ov sub" id="subOv"><div class="card">
   <button class="ib x" id="subX" aria-label="إغلاق">✕</button>
   <div><div style="font-size:40px">🔓</div><h2 id="subT">اشترك في لانشراتي</h2><div id="subS" style="color:#b8c4d8;font-size:15px">كل الواجهات مفتوحة لك سنة كاملة</div>
-    <div class="pr">30 ريال في السنة</div>
-    <ol><li>ادفع 30 ريال من زر «ادفع» تحت</li><li>أرسل لنا «رقم شاشتك» من زر «أرسل الرقم»</li><li>يوصلك كود، اكتبه هنا واضغط «فعّل»</li></ol></div>
+    <div class="pr">30 ريال في السنة (8 دولار)</div>
+    <ol><li>اضغط «ادفع واشترك» وادفع بباي بال أو بطاقتك</li><li>بعد الدفع يرجع لك التطبيق ويتفعّل لحاله ✅</li><li>عندك كود؟ اكتبه تحت واضغط «فعّل»</li></ol></div>
   <div><div style="font-size:13px;color:#9fb0c8">رقم شاشتك</div><div class="dev" id="devId">----</div>
-    <div class="btns"><button id="payBtn">💳 ادفع</button><button id="sendBtn">✉️ أرسل الرقم</button><button id="cpBtn">📋 نسخ</button></div>
+    <div class="btns"><button id="payBtn">💳 ادفع واشترك</button><button id="sendBtn">✉️ أرسل الرقم</button><button id="cpBtn">📋 نسخ</button></div>
     <input class="code" id="codeIn" placeholder="XXXX-XXXX-XXXX" maxlength="16">
     <button class="act" id="actBtn">فعّل</button><div class="m" id="subM"></div>
     <div class="esc" id="subEsc"><button id="escApps">▦ كل التطبيقات</button><button id="escHome">🏠 شاشة رئيسية ثانية</button></div></div>
@@ -563,7 +563,7 @@ $('updGo').onclick=doUpd;
 $('updLater').onclick=()=>{st.set('skipV',NEWV);$('updBar').classList.remove('show')};
 if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),4000);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
 /* ===== الاشتراك: 14 يوم تجربة، بعدها 30 ريال في السنة ===== */
-const TRIAL_DAYS=14,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://paypal.me/AbuNawafApps/30',MAIL='05055love80@gmail.com';
+const TRIAL_DAYS=14,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://tatbeeqati-app.pages.dev/buy.html',MAIL='05055love80@gmail.com';
 const DEVID=APP&&Android.deviceId?Android.deviceId():'TESTSCREEN';
 const fmtDev=d=>d.replace(/(.{4})(.{4})(.*)/,'$1-$2-$3');
 function trialStart(){if(APP&&Android.trialStart)return Android.trialStart();let t=st.get('trial',0);if(!t){t=Date.now();st.set('trial',t)}return t}
@@ -582,7 +582,11 @@ function openSub(lock){const l=lic();$('devId').textContent=fmtDev(DEVID);$('sub
   $('subS').textContent=lock?'اشترك وترجع لك كل الواجهات سنة كاملة':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
   $('subX').style.display=lock?'none':'';$('subEsc').style.display=lock?'':'none';$('subOv').classList.add('show')}
 $('subX').onclick=()=>$('subOv').classList.remove('show');
-$('payBtn').onclick=()=>{APP?Android.openIntent(PAY):open(PAY)};
+$('payBtn').onclick=()=>{const u=PAY+'?dev='+DEVID;APP?Android.openIntent(u):open(u)};
+/* بعد الدفع يرجع العميل للتطبيق بالكود، ويتفعّل لحاله */
+function autoAct(c){openSub(false);$('codeIn').value=c;$('actBtn').click()}
+const _osh=window.onShared;window.onShared=t=>{if(String(t).startsWith('lic:'))autoAct(String(t).slice(4));else if(_osh)_osh(t)};
+try{const t0=APP?Android.sharedText():'';if(t0.startsWith('lic:'))setTimeout(()=>autoAct(t0.slice(4)),900)}catch(e){}
 $('sendBtn').onclick=()=>{const u='mailto:'+MAIL+'?subject='+encodeURIComponent('اشتراك لانشراتي')+'&body='+encodeURIComponent('هلا، دفعت اشتراك لانشراتي.\nرقم شاشتي: '+fmtDev(DEVID));APP?Android.openIntent(u)||toast('ما لقيت تطبيق إيميل، انسخ الرقم وأرسله'):location.href=u};
 $('cpBtn').onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(fmtDev(DEVID)):Promise.reject()).then(()=>toast('انسخ ✅')).catch(()=>toast('رقمك: '+fmtDev(DEVID)))};
 $('escApps').onclick=()=>{openApps();$('appsOv').style.zIndex=31};
