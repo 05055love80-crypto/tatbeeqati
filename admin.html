@@ -46,6 +46,7 @@
 </div>
 
 <div class="card"><b>آخر الأكواد</b><div class="log" id="log"></div></div>
+<div class="card"><b>📥 صندوق الرسائل</b> <button id="inGo" style="margin-top:10px">افتح الرسائل</button><div id="inbox" style="margin-top:10px"></div></div>
 
 <script>
 const $=id=>document.getElementById(id);
@@ -64,6 +65,22 @@ $('go').onclick=async()=>{$('msg').textContent='';const pass=$('pass').value.tri
 $('copy').onclick=()=>{navigator.clipboard.writeText($('code').textContent).then(()=>$('copy').textContent='✅ انسخ')};
 $('wa').onclick=()=>{const t='هلا 👋 هذا كود تفعيل «لانشراتي»:\n'+$('code').textContent+'\n'+$('exp').textContent+'\nافتح لانشراتي ← اكتب الكود ← تفعيل. برمجة أبو نواف';location.href='https://wa.me/?text='+encodeURIComponent(t)};
 drawLog();
+</script>
+<script>
+(function(){
+  const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثاني'};
+  const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const box=document.getElementById('inbox');
+  function load(){const pw=document.getElementById('pass').value;if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
+    box.textContent='لحظة…';
+    fetch('/api/messages',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
+      if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':'صندوق الرسائل يتجهز';return}
+      if(!d.items.length){box.textContent='ما فيه رسائل للحين';return}
+      box.innerHTML=d.items.map(m=>'<div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.8"><span>'+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+new Date(m.t).toLocaleString('ar-SA')+'</span></div><p style="margin:6px 0;white-space:pre-wrap;line-height:1.7">'+e(m.body)+'</p><div style="font-size:13px;opacity:.85">'+(e(m.name)||'بدون اسم')+(m.reach?' · للرد: '+e(m.reach):'')+(m.cc?' · '+e(m.cc):'')+'</div><button data-id="'+m.id+'" style="margin-top:8px;font-size:13px;padding:6px 12px">🗑️ احذف</button></div>').join('');
+      box.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(!confirm('تحذف الرسالة؟'))return;fetch('/api/messages?id='+b.dataset.id,{method:'DELETE',headers:{'X-Pass':pw}}).then(load)});
+    }).catch(()=>box.textContent='تأكد من الإنترنت')}
+  document.getElementById('inGo').onclick=load;
+})();
 </script>
 </body>
 </html>
