@@ -909,7 +909,8 @@ if(HASYT){
   ['cPlay','cBack','cFwd','cNext','cPrev','bHome'].forEach(id=>$(id).onclick=()=>toast('يوتيوب يشتغل داخل تطبيق الأندرويد'));
 }
 /* ===== الشريط اللي فوق ===== */
-let ST_ON=store.get('stbar','1');
+if(!store.get('lnNoTop','')){store.set('stbar','0');store.set('lnNoTop','1')}
+let ST_ON=store.get('stbar','0');
 document.body.classList.toggle('noSt',ST_ON!=='1');
 opts('stRow',[['1','ظاهر'],['0','مخفي']],ST_ON,v=>{ST_ON=v;store.set('stbar',v);document.body.classList.toggle('noSt',v!=='1');setTimeout(()=>dispatchEvent(new Event('resize')),50)});
 function stSet(id,on,cls){const e=$(id);e.classList.toggle('off',!on);e.classList.toggle('on',cls==='on')}

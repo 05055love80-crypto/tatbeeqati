@@ -305,7 +305,7 @@ const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="flex:1 1 aut
 const THEMES={
 mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء هادية، ويوتيوب جنبها وبيانات الرحلة',f:['ساعة كبيرة','يوتيوب','الرحلة'],pv:'linear-gradient(135deg,#0b3d63,#000)',c:'#6fd3ff',
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at 75% 0%,#0b3d63 0%,#02070d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;padding:18px 24px 10px;gap:14px">
-  <div style="display:flex;justify-content:space-between;align-items:center;height:36px"><div style="font-size:17px;color:#bfe5fb" data-wx-line></div>${themeBtn('#1d5a80','#9bdcff')}</div>
+  <div data-topbar style="display:flex;justify-content:space-between;align-items:center;height:36px"><div style="font-size:17px;color:#bfe5fb" data-wx-line></div>${themeBtn('#1d5a80','#9bdcff')}</div>
   <div data-row style="flex:1;display:flex;gap:18px;min-height:0">
    <div style="flex:1.1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px">
     <div class="ltr" data-bc style="font-size:120px;font-weight:300;line-height:1;text-align:center;text-shadow:0 0 30px rgba(80,190,255,.45)" data-time></div>
@@ -334,7 +334,7 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
   :`<div style="position:absolute;top:12px;right:12px;left:12px;display:flex;gap:6px">${[['analog','عقارب'],['digital','رقمية'],['big','كبيرة'],['ring','دائرية']].map(([k,l])=>'<button class="tap" data-bclock="'+k+'" style="flex:1;height:40px;border:0;border-radius:10px;background:'+(cs===k?'#1c69d4':'#1a2638')+';color:#eef2f8;font-size:15px">'+l+'</button>').join('')}</div>
    <div data-bc style="position:absolute;top:60px;bottom:70px;right:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">${clockSvg[cs]}<span style="font-size:18px;color:#e6ebf3" data-date></span><span style="font-size:16px;color:#cdd6e4" data-hijri></span></div>`;
  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;padding:18px 22px 10px;background:#05080e;color:#eef2f8;display:flex;flex-direction:column;gap:14px">
-  <div style="height:40px;display:flex;align-items:center;justify-content:space-between">
+  <div data-topbar style="height:40px;display:flex;align-items:center;justify-content:space-between">
    <div style="display:flex;align-items:baseline;gap:10px"><span class="ltr" style="font-size:30px;font-weight:300;letter-spacing:1px" data-time></span><span style="font-size:16px;color:#cdd6e4" data-date></span></div>
    <div style="display:flex;align-items:center;gap:14px;font-size:17px;color:#e6ebf3"><span data-wx-line></span>
     <button class="tap" data-act="bt" style="background:none;border:0">${ico(P.bt,'#c4cede',18)}</button>${themeBtn('#1a2638','#7fb2ff',10)}</div></div>
@@ -365,7 +365,7 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
 
 qiyadati:{n:'قيادتي',d:'عداد سرعة كبير في النص، وراديو الإنترنت وبيانات القيادة',f:['عداد السرعة','راديو','تنبيه السرعة'],pv:'radial-gradient(circle,#3a0d12,#05070c)',c:'#ff3b3b',
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(circle at 50% 55%,#1a0a0d 0%,#05070c 60%);color:#f2f4f8;display:flex;flex-direction:column;padding:14px 20px 10px;gap:10px">
-  <div style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+  <div data-topbar style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
    <div class="ltr" style="font-size:22px;font-weight:700" data-time></div><div style="font-size:16px;color:#bcc7d8" data-wx-line></div>${themeBtn('#4a2028','#ff9a9a')}</div>
   <div data-row style="flex:1;display:flex;align-items:center;gap:16px;min-height:0">
    <div style="width:240px;border-radius:16px;background:#0e1219;border:1px solid #1f2633;padding:16px;display:flex;flex-direction:column;gap:8px">
@@ -397,7 +397,7 @@ darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار ك
   <div style="position:absolute;left:512px;bottom:90px;width:0;height:0;margin-left:-300px;border-left:300px solid transparent;border-right:300px solid transparent;border-bottom:330px solid #102c26"></div>
   ${[[100,8,44,1],[180,6,32,.8],[248,4,22,.6],[296,3,14,.4]].map(([b,w,h,o])=>'<div style="position:absolute;left:'+(514-w/2)+'px;bottom:'+b+'px;width:'+w+'px;height:'+h+'px;background:#3fe0b5;border-radius:3px;opacity:'+o+'"></div>').join('')}
   <div style="position:absolute;top:0;right:0;bottom:0;left:0;padding:18px 24px 10px;display:flex;flex-direction:column;gap:12px">
-   <div style="height:36px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:17px;color:#8fd8c3" data-wx-line></div>${themeBtn('#1f5c4d','#3fe0b5')}</div>
+   <div data-topbar style="height:36px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:17px;color:#8fd8c3" data-wx-line></div>${themeBtn('#1f5c4d','#3fe0b5')}</div>
    <div data-row style="flex:1;display:flex;justify-content:space-between;align-items:flex-start;min-height:0">
     <div style="display:flex;flex-direction:column;gap:12px;width:270px">
      <div class="ltr" data-bc style="font-size:72px;font-weight:800;line-height:1;color:#3fe0b5;text-align:right" data-time></div>
@@ -416,7 +416,7 @@ darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار ك
 
 lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة ويوتيوب والسرعة والراديو',f:['بطاقات ملوّنة','راديو','بلوتوث وواي فاي'],pv:'linear-gradient(90deg,#6ff0c8,#c86bff,#5cc8ff,#ffd84d)',c:'#fff',
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#0d0f14;color:#fff;display:flex;flex-direction:column;padding:14px 20px 10px;gap:14px">
-  <div style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
+  <div data-topbar style="height:36px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center">
    <div style="display:flex;gap:10px;align-items:center"><div class="ltr" style="font-size:20px;font-weight:700" data-time></div>
     <button class="tap" data-act="bt" style="width:34px;height:34px;border-radius:17px;border:0;background:#1d212a">${ico(P.bt,'#9bd',16)}</button>
     <button class="tap" data-act="wifi" style="width:34px;height:34px;border-radius:17px;border:0;background:#1d212a">${ico(P.wifi,'#9bd',16)}</button></div>
@@ -833,6 +833,8 @@ if(location.hash==='#pick')setTimeout(openThemes,300);
 setTimeout(licGuard,800);
 if(!S.theme){S.theme='mercedes';st.set('theme','mercedes');setTimeout(openThemes,400)}
 </script>
+<style>[data-topbar]{display:none!important}</style>
+<script src="ln-dock.js"></script>
 <script src="ls.js"></script>
 </body>
 </html>

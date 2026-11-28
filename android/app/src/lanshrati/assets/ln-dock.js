@@ -3,8 +3,8 @@
   if (window.__lnDock) return; window.__lnDock = 1;
   var home = location.pathname.indexOf('/o/') >= 0 ? '../../index.html#pick' : 'index.html#pick';
   var LOGO = '<svg viewBox="0 0 200 200" width="26" height="26"><defs><linearGradient id="lnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#lnG)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>';
-  function go(e) { if (e) { e.preventDefault(); e.stopPropagation(); } location.href = home; }
-  function items(el) { return [].filter.call(el.children, function (c) { return c.tagName === 'BUTTON' || c.tagName === 'A' || c.getAttribute('onclick') || (c.dataset && (c.dataset.go || c.dataset.pg)); }); }
+  function go(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (typeof openThemes === 'function') { openThemes(); return; } location.href = home; }
+  function items(el) { return [].filter.call(el.children, function (c) { return c.tagName === 'BUTTON' || c.tagName === 'A' || c.getAttribute('onclick') || (c.dataset && (c.dataset.go || c.dataset.pg || c.dataset.dock !== undefined)); }); }
   function findDock() {
     var best = null, bn = 0, H = innerHeight, W = innerWidth;
     document.querySelectorAll('nav,div,footer').forEach(function (el) {

@@ -41,7 +41,8 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 /* ===== إضاءة المقصورة ===== */
 .amb{position:fixed;left:0;right:0;top:0;height:3px;z-index:6;background:linear-gradient(90deg,transparent,var(--ac2),var(--ac),var(--ac2),transparent);background-size:200% 100%;animation:ambM 9s linear infinite;box-shadow:0 0 22px var(--ac),0 0 60px color-mix(in srgb,var(--ac) 65%,transparent)}
 @keyframes ambM{to{background-position:200% 0}}
-.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:10px 18px 12px;gap:8px}
+.app>.top{display:none!important}
+.app{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto auto;padding:10px 18px 12px;gap:8px}
 /* ===== الشريط اللي فوق ===== */
 .top{display:flex;align-items:center;gap:16px;height:44px;padding:0 6px}
 .top .tm{font-size:28px;font-weight:300;letter-spacing:1px;direction:ltr;font-variant-numeric:tabular-nums}
@@ -508,6 +509,7 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
     <button data-go="phone"><svg class="i"><use href="#i-phone"/></svg>الهاتف</button>
     <button data-go="apps"><svg class="i"><use href="#i-grid"/></svg>التطبيقات</button>
     <button id="dkBlk"><svg class="i"><use href="#i-moon"/></svg>شاشة سودا</button>
+    <button id="dkSet" onclick="document.getElementById('setOv').classList.add('show')"><svg class="i"><use href="#i-set"/></svg>الإعدادات</button>
   </nav>
 </div>
 
