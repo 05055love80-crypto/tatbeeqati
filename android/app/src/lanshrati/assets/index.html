@@ -35,39 +35,50 @@
   .gal{padding:0!important;background:#05070d!important;overflow:hidden}
   .gal .bgBlur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.3) brightness(.45);transform:scale(1.1);transition:background-image .5s}
   .gal .bgShade{position:absolute;inset:0;background:radial-gradient(1200px 500px at 70% 0%,rgba(80,140,255,.18),transparent 60%),linear-gradient(180deg,rgba(5,7,13,.35),rgba(5,7,13,.92) 70%)}
-  .gal>.in{position:relative;height:100%;display:flex;flex-direction:column;padding:14px 22px 12px;gap:12px}
-  .gTop{display:flex;align-items:center;gap:12px}
-  .gTop .brand{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
-  .gTop .brand b{font-size:22px;letter-spacing:.3px}
-  .gTop .brand small{display:block;font-size:12.5px;color:#9fb0c8;font-weight:500}
-  .gTop .lic{font-size:13px;font-weight:800;padding:8px 14px;border-radius:20px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);cursor:pointer;white-space:nowrap}
-  .gTop .lic.tr{background:rgba(255,190,60,.14);border-color:rgba(255,190,60,.45);color:#ffd27a}
-  .gTop .lic.ok{background:rgba(60,220,150,.14);border-color:rgba(60,220,150,.45);color:#7ef0c0}
-  .gTop .ib{width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-size:19px;display:grid;place-items:center}
-  .hero{flex:1;min-height:0;display:flex;gap:22px;align-items:center;overflow:hidden}
-  .hImg{height:100%;max-width:58%;aspect-ratio:1024/600;flex:none;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;animation:hin .45s ease}
+  .tc{position:relative;height:100%;display:flex;gap:0}
+  .side{width:210px;flex:none;display:flex;flex-direction:column;gap:6px;padding:16px 12px;background:rgba(255,255,255,.04);border-inline-end:1px solid rgba(255,255,255,.08)}
+  .sBrand{display:flex;align-items:center;gap:9px;padding:2px 6px 12px}
+  .sBrand b{font-size:20px;display:block}.sBrand small{font-size:12px;color:#9fb0c8}
+  #sNav{display:flex;flex-direction:column;gap:4px;flex:1}
+  #sNav hr{border:0;border-top:1px solid rgba(255,255,255,.08);margin:6px 4px;width:auto}
+  #sNav button{display:flex;align-items:center;gap:10px;width:100%;text-align:right;font:inherit;font-size:15.5px;font-weight:700;color:#cdd7e6;background:none;border:0;border-radius:13px;padding:11px 12px;margin:0}
+  #sNav button i{font-style:normal;width:22px;text-align:center}
+  #sNav button.on{background:linear-gradient(90deg,rgba(47,140,255,.08),rgba(47,140,255,.32));color:#fff;box-shadow:inset -3px 0 0 #4da3ff}
+  .side .lic{font-size:12.5px;font-weight:800;padding:9px 10px;border-radius:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);text-align:center;line-height:1.5}
+  .side .lic.tr{background:rgba(255,190,60,.14);border-color:rgba(255,190,60,.45);color:#ffd27a}
+  .side .lic.ok{background:rgba(60,220,150,.14);border-color:rgba(60,220,150,.45);color:#7ef0c0}
+  .sVer{font-size:11.5px;color:#7f8ea6;text-align:center}
+  .mainA{flex:1;min-width:0;display:flex;flex-direction:column;padding:14px 20px 12px;position:relative}
+  .gHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .gHead h2{margin:0;font-size:24px}.gHead small{color:#9fb0c8;font-size:13px}
+  .ib{width:42px;height:42px;border-radius:21px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);color:#fff;font-size:19px;display:grid;place-items:center}
+  .grid3{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;align-content:start;grid-auto-rows:max-content;padding:4px 4px 10px;scrollbar-width:none}
+  .grid3::-webkit-scrollbar{display:none}
+  .grid3 .card{flex:none;height:auto;max-height:none;border:0;padding:0;margin:0;background:rgba(255,255,255,.05);border-radius:16px;overflow:hidden;color:#fff;text-align:right;font:inherit;display:flex;flex-direction:column;box-shadow:0 0 0 1px rgba(255,255,255,.08);transition:transform .2s,box-shadow .2s;animation:cin .35s ease both}
+  .grid3 .card:active{transform:scale(.97)}
+  .grid3 .card.cur{box-shadow:0 0 0 2px #3ddc97,0 10px 26px rgba(0,0,0,.4)}
+  @keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .grid3 .card i{display:block;flex:none;font-style:normal;aspect-ratio:1024/600;background-size:cover;background-position:center;position:relative}
+  .grid3 .card i em{position:absolute;top:8px;right:8px;font-style:normal;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:10px;background:rgba(0,0,0,.55);backdrop-filter:blur(6px)}
+  .grid3 .card i u{position:absolute;bottom:8px;left:8px;text-decoration:none;font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:10px;background:#3ddc97;color:#05210f}
+  .grid3 .card div{padding:9px 12px 11px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .grid3 .card b{font-size:16px}
+  .grid3 .card s{text-decoration:none;font-size:12px;color:#9fb0c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .det{position:absolute;inset:0;padding:14px 20px 14px;display:none;flex-direction:column;gap:12px;background:#070a12;z-index:3}
+  .det.show{display:flex;animation:hin .35s ease}
+  .det .back{align-self:flex-start;font:inherit;font-weight:700;font-size:15px;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 16px}
+  .detIn{flex:1;min-height:0;display:flex;gap:22px;align-items:center}
+  .hImg{width:60%;max-height:100%;aspect-ratio:1024/600;flex:none;border-radius:22px;background-size:cover;background-position:center;box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1);position:relative;overflow:hidden;animation:hin .45s ease}
   .hImg::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,rgba(255,255,255,.12),transparent 35%)}
   @keyframes hin{from{opacity:.2;transform:scale(.97)}to{opacity:1;transform:none}}
   .hInfo{flex:1;display:flex;flex-direction:column;justify-content:center;gap:9px;min-width:0;max-height:100%;overflow:hidden}
   .hInfo .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:5px 12px;border-radius:12px;background:rgba(255,255,255,.1)}
   .hInfo h3{margin:0;font-size:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.05;letter-spacing:-.5px}
-  .hInfo p{margin:0;color:#b8c4d8;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .hInfo p{margin:0;color:#b8c4d8;font-size:14px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
   .hInfo .chips{display:flex;flex-wrap:wrap;gap:7px;max-height:62px;overflow:hidden}
   .hInfo .chips span{font-size:12.5px;padding:6px 11px;border-radius:11px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
   .hInfo .use{margin-top:6px;font:inherit;font-weight:800;font-size:18px;border:0;border-radius:16px;padding:15px;color:#05121f;background:var(--hc,#7cb7ff);box-shadow:0 12px 30px rgba(0,0,0,.35)}
   .hInfo .use.cur{background:rgba(255,255,255,.12);color:#fff}
-  .strip{display:flex;gap:18px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none}
-  .strip::-webkit-scrollbar{display:none}
-  .strip .grp{display:flex;flex-direction:column;gap:6px;flex:none}
-  .strip .grp>b{font-size:12px;color:#8fa0bb;font-weight:700;padding-inline-start:4px}
-  .strip .tr{display:flex;gap:10px;margin:0}
-  .strip .th{flex:none;width:150px;border:0;padding:0;border-radius:0;font-size:13px;background:none;color:#fff;text-align:right;display:flex;flex-direction:column;gap:5px}
-  .th i{display:block;width:150px;height:88px;border-radius:13px;background-size:cover;background-position:center;outline:2px solid transparent;outline-offset:2px;transition:transform .2s,outline-color .2s;position:relative}
-  .th.f i{outline-color:#fff;transform:translateY(-3px)}
-  .th.cur i::after{content:"✓";position:absolute;top:6px;left:6px;width:22px;height:22px;border-radius:11px;background:#3ddc97;color:#05210f;font-style:normal;font-weight:900;font-size:13px;display:grid;place-items:center}
-  .th span{font-size:13px;font-weight:700;padding-inline-start:2px;opacity:.85}
-  .th.f span{opacity:1}
-  .th .lk{position:absolute;inset:0;border-radius:13px;background:rgba(0,0,0,.45);display:grid;place-items:center;font-style:normal;font-size:22px}
   /* ===== الاشتراك والقفل ===== */
   .sub{z-index:30!important;background:radial-gradient(800px 400px at 50% 0%,rgba(255,190,60,.16),transparent 60%),rgba(5,7,13,.97)!important;align-items:center;justify-content:center}
   .sub .card{width:min(860px,100%);display:grid;grid-template-columns:1fr 1fr;gap:22px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:26px;padding:24px;position:relative}
@@ -102,17 +113,30 @@
 <body>
 <div id="stage"><div id="screen"></div></div>
 
-<div class="ov gal" id="themeOv"><div class="bgBlur" id="gBg"></div><div class="bgShade"></div><div class="in">
-  <div class="gTop">
-    <div class="brand"><svg width="40" height="40" viewBox="0 0 200 200"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#lg1)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>
-      <div><b>لانشراتي</b><small>اختر واجهة سيارتك</small></div></div>
+<div class="ov gal" id="themeOv"><div class="bgBlur" id="gBg"></div><div class="bgShade"></div><div class="tc">
+  <aside class="side">
+    <div class="sBrand"><svg width="38" height="38" viewBox="0 0 200 200"><defs><linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#lg1)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg><div><b>لانشراتي</b><small>مركز الواجهات</small></div></div>
+    <nav id="sNav">
+      <button data-f="all" class="on"><i>🎨</i>كل الواجهات</button>
+      <button data-f="orig"><i>⭐</i>الأصلية</button>
+      <button data-f="new"><i>✨</i>الجديدة</button>
+      <button data-f="mine"><i>✔️</i>واجهتي</button>
+      <hr>
+      <button id="setBtn2"><i>⚙️</i>الإعدادات</button>
+      <button id="subBtn2"><i>🔓</i>الاشتراك</button>
+    </nav>
     <div class="lic" id="licBadge"></div>
-    <button class="ib" id="setBtn2" aria-label="الإعدادات">⚙️</button>
-    <button class="ib" data-close="themeOv" aria-label="إغلاق">✕</button>
-  </div>
-  <div class="hero"><div class="hImg" id="hImg"></div>
-    <div class="hInfo"><span class="tag" id="hTag"></span><h3 id="hName"></h3><p id="hDesc"></p><div class="chips" id="hChips"></div><button class="use" id="hUse">استخدم هذي الواجهة</button></div></div>
-  <div class="strip"><div class="grp"><b>الأصلية</b><div class="tr" id="gOrig"></div></div><div class="grp"><b>الجديدة</b><div class="tr" id="gNew"></div></div></div>
+    <div class="sVer" id="sVer"></div>
+  </aside>
+  <main class="mainA">
+    <div class="gHead"><div><h2 id="gTitle">كل الواجهات</h2><small id="gCount"></small></div><button class="ib" data-close="themeOv" aria-label="إغلاق">✕</button></div>
+    <div class="grid3" id="gGrid"></div>
+    <div class="det" id="gDet">
+      <button class="back" id="detBack">→ رجوع للواجهات</button>
+      <div class="detIn"><div class="hImg" id="hImg"></div>
+        <div class="hInfo"><span class="tag" id="hTag"></span><h3 id="hName"></h3><p id="hDesc"></p><div class="chips" id="hChips"></div><button class="use" id="hUse">استخدم هذي الواجهة</button></div></div>
+    </div>
+  </main>
 </div></div>
 <div class="ov sub" id="subOv"><div class="card">
   <button class="ib x" id="subX" aria-label="إغلاق">✕</button>
@@ -471,20 +495,27 @@ function pickFor(i){pickIdx=i;$('appsTitle').textContent='اختر بدل «'+S.
 $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
-const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null;
+const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة';
   $('hName').textContent=t.n;$('hDesc').textContent=t.d||'';$('hChips').innerHTML=(t.f||[]).map(x=>'<span>'+esc(x)+'</span>').join('');
-  const cur=k===S.theme&&location.hash!=='#pick'||k===S.theme&&!t.page;$('hUse').textContent=k===S.theme?'✓ هذي واجهتك الحين — رجوع لها':'استخدم هذي الواجهة';
+  $('hUse').textContent=k===S.theme?'✓ هذي واجهتك الحين — رجوع لها':'استخدم هذي الواجهة';
   $('hUse').className='use'+(k===S.theme?' cur':'');$('hUse').style.setProperty('--hc',t.c||'#7cb7ff');
-  document.querySelectorAll('.th').forEach(b=>b.classList.toggle('f',b.dataset.k===k))}
+  $('gDet').classList.add('show')}
 function applyTheme(k){const t=THEMES[k];if(lic().state==='locked'){openSub(true);return}
   S.theme=k;st.set('theme',k);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق واجهة '+t.n)}
-function openThemes(){const mk=(id,list)=>{const R=$(id);R.innerHTML='';list.forEach(k=>{const t=THEMES[k];if(!t)return;const b=document.createElement('button');b.className='th'+(k===S.theme?' cur':'');b.dataset.k=k;
-    b.innerHTML='<i style="background-image:url(pv/'+k+'.jpg),'+t.pv+'"></i><span>'+esc(t.n)+'</span>';
-    b.onclick=()=>{if(FOC===k)applyTheme(k);else focusTheme(k)};R.appendChild(b)})};
-  mk('gOrig',ORIG);mk('gNew',NEW);focusTheme(THEMES[S.theme]?S.theme:'mercedes');licBadge();$('themeOv').classList.add('show')}
+const GT={all:'كل الواجهات',orig:'الواجهات الأصلية',new:'الواجهات الجديدة',mine:'واجهتي'};
+function drawGrid(){const list=GF==='orig'?ORIG:GF==='new'?NEW:GF==='mine'?[S.theme].filter(k=>THEMES[k]):ORIG.concat(NEW);
+  $('gTitle').textContent=GT[GF];$('gCount').textContent=list.length+(list.length>2?' واجهات':' واجهة');
+  const R=$('gGrid');R.innerHTML='';list.forEach((k,i)=>{const t=THEMES[k];const b=document.createElement('button');b.className='card'+(k===S.theme?' cur':'');b.dataset.k=k;b.style.animationDelay=(i*40)+'ms';
+    b.innerHTML='<i style="background-image:url(pv/'+k+'.jpg),'+t.pv+'"><em>'+(ORIG.includes(k)?'⭐ أصلية':'✨ جديدة')+'</em>'+(k===S.theme?'<u>✓ قيد الاستخدام</u>':'')+'</i><div><b>'+esc(t.n)+'</b><s>'+esc((t.f||[]).slice(0,2).join(' · '))+'</s></div>';
+    b.onclick=()=>focusTheme(k);R.appendChild(b)});
+  document.querySelectorAll('#sNav [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===GF))}
+document.querySelectorAll('#sNav [data-f]').forEach(x=>x.onclick=()=>{GF=x.dataset.f;$('gDet').classList.remove('show');drawGrid()});
+$('detBack').onclick=()=>$('gDet').classList.remove('show');
+function openThemes(){GF='all';$('gDet').classList.remove('show');drawGrid();const k=THEMES[S.theme]?S.theme:'mercedes';$('gBg').style.backgroundImage='url(pv/'+k+'.jpg)';
+  $('sVer').textContent='برمجة أبو نواف · v'+VER;licBadge();$('themeOv').classList.add('show')}
 $('hUse').onclick=()=>{if(FOC===S.theme&&!THEMES[FOC].page&&location.hash!=='#pick'){$('themeOv').classList.remove('show');return}applyTheme(FOC)};
 function rowOpts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
 function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
@@ -580,6 +611,7 @@ $('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new File
   localStorage.clear();Object.entries(j.ls).forEach(([k,v])=>localStorage.setItem(k,v));
   if(APP){Android.setTextZoom(j.font||100);Android.setImmersive(!!j.imm)}
   toast('رجعت إعداداتك ✅');setTimeout(()=>location.replace('index.html'),800)}catch(x){toast('هذا الملف مو نسخة لانشراتي')}};r.readAsText(f);e.target.value=''};
+$('subBtn2').onclick=()=>openSub(false);
 $('setBtn2').onclick=()=>{$('themeOv').classList.remove('show');openSet()};
 $('homeBtn').onclick=()=>{APP?(Android.openIntent('intent:#Intent;action=android.settings.HOME_SETTINGS;end')||Android.openSettings('android.settings.SETTINGS')):toast('يشتغل في السيارة')};
 $('fsBtn').onclick=()=>{APP?Android.toggleFullscreen():toast('يشتغل في السيارة')};
