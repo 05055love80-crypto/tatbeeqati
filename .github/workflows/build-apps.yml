@@ -69,6 +69,8 @@ jobs:
             esac
             cp "$f" "out/$n.apk"
           done
+          # النسخ الأصلية من التطبيقات القديمة (مثل ما كانت بالضبط)
+          cp original-apks/*.apk out/
           ls -la out
 
       - name: نشر الإصدار
