@@ -196,6 +196,85 @@ public class MainActivity extends Activity {
 
         readShare(getIntent());
         web.loadUrl(HOME);
+        new android.os.Handler(getMainLooper()).postDelayed(() -> checkUpdate(false), 8000);
+    }
+
+    /* ================= التحديث التلقائي ================= */
+    private static final String UPD_BASE = "https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/";
+    private boolean updBusy = false;
+
+    private String fetchText(String url) {
+        java.net.HttpURLConnection c = null;
+        try {
+            c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+            c.setInstanceFollowRedirects(true);
+            c.setConnectTimeout(15000); c.setReadTimeout(20000);
+            c.setRequestProperty("Cache-Control", "no-cache");
+            java.io.InputStream in = c.getInputStream();
+            ByteArrayOutputStream o = new ByteArrayOutputStream();
+            byte[] b = new byte[8192]; int n;
+            while ((n = in.read(b)) > 0 && o.size() < 500_000) o.write(b, 0, n);
+            in.close();
+            return o.toString("UTF-8");
+        } catch (Exception e) {
+            return null;
+        } finally { if (c != null) c.disconnect(); }
+    }
+
+    /** manual = المستخدم ضغط بنفسه (نعلمه بالنتيجة حتى لو ما فيه تحديث) */
+    void checkUpdate(final boolean manual) {
+        final android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
+        long last = sp.getLong("updLast", 0);
+        if (!manual && System.currentTimeMillis() - last < 3 * 3600_000L) return;
+        if (updBusy) return;
+        updBusy = true;
+        if (manual) toast("أتحقق من التحديث...");
+        new Thread(() -> {
+            try {
+                String txt = fetchText(UPD_BASE + "versions.json");
+                if (txt == null) { if (manual) toast("ما قدرت أتحقق، تأكد من الإنترنت"); return; }
+                sp.edit().putLong("updLast", System.currentTimeMillis()).apply();
+                JSONObject all = new JSONObject(txt);
+                JSONObject me = all.optJSONObject(BuildConfig.APK_NAME);
+                if (me == null) { if (manual) toast("تطبيقك على آخر نسخة ✅"); return; }
+                String hash = me.optString("hash"), ver = all.optString("version");
+                if (hash.isEmpty() || hash.equals(BuildConfig.SRC_HASH)) { if (manual) toast("تطبيقك على آخر نسخة ✅ (v" + BuildConfig.VERSION_NAME + ")"); return; }
+                runOnUiThread(() -> startUpdate(ver, manual));
+            } catch (Exception e) {
+                if (manual) toast("ما قدرت أتحقق من التحديث");
+            } finally { updBusy = false; }
+        }).start();
+    }
+
+    private void startUpdate(String ver, boolean manual) {
+        if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
+            new android.app.AlertDialog.Builder(this)
+                .setTitle("فيه تحديث جديد 🎉")
+                .setMessage("نسخة جديدة v" + ver + " جاهزة.\nعشان يتحدث التطبيق لحاله، اسمح له مرة وحدة بتثبيت التحديثات.")
+                .setPositiveButton("اسمح", (d, w) -> {
+                    Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    try { startActivity(i); } catch (Exception ignored) {}
+                    getSharedPreferences("shell", MODE_PRIVATE).edit().putLong("updLast", 0).apply();
+                })
+                .setNegativeButton("بعدين", null).show();
+            return;
+        }
+        if (pendingInstallId != -1) return;
+        toast("ينزل التحديث v" + ver + " ⬇️");
+        try {
+            String name = BuildConfig.APK_NAME + "-update.apk";
+            File f = new File(getExternalFilesDir(null), name);
+            if (f.exists()) f.delete();
+            DownloadManager.Request r = new DownloadManager.Request(Uri.parse(UPD_BASE + BuildConfig.APK_NAME + ".apk"));
+            r.setTitle(getString(R.string.app_name) + " — تحديث v" + ver);
+            r.setMimeType("application/vnd.android.package-archive");
+            r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+            r.setDestinationUri(Uri.fromFile(f));
+            pendingInstallId = ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
+        } catch (Exception e) {
+            toast("ما قدرت أنزّل التحديث");
+        }
     }
 
     @Override
@@ -224,6 +303,12 @@ public class MainActivity extends Activity {
         try { unregisterReceiver(dlReceiver); } catch (Exception ignored) {}
         if (compat != null) compat.destroy();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (web != null) checkUpdate(false);
     }
 
     @Override
@@ -358,7 +443,8 @@ public class MainActivity extends Activity {
                 + "var d=document.createElement('div');d.id='abuCredit';"
                 + "d.textContent='برمجة أبو نواف · v" + v + "';"
                 + "d.style.cssText='position:fixed;left:8px;bottom:6px;z-index:2147483000;font:600 11px sans-serif;"
-                + "color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:10px;pointer-events:none;direction:rtl';"
+                + "color:rgba(255,255,255,.75);background:rgba(0,0,0,.35);padding:3px 8px;border-radius:10px;direction:rtl';"
+                + "d.onclick=function(){try{Android.checkUpdateNow()}catch(e){}};"
                 + "document.body.appendChild(d);})()";
     }
 
@@ -566,6 +652,12 @@ public class MainActivity extends Activity {
                 return false;
             }
         }
+
+        @JavascriptInterface
+        public void checkUpdateNow() { runOnUiThread(() -> checkUpdate(true)); }
+
+        @JavascriptInterface
+        public String srcHash() { return BuildConfig.SRC_HASH; }
 
         @JavascriptInterface
         public boolean canInstall() {

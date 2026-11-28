@@ -15,6 +15,22 @@ def APPS = [
     lanshrati : ['sa.abunawaf.lanshrati', 'لانشراتي',     'lanshrati'],
 ]
 
+// بصمة لكل تطبيق: تتغير بس إذا تغيّرت ملفاته، عشان التحديث يطلع للتطبيق اللي تغيّر فعلًا
+def srcHash = { String flavor ->
+    def md = java.security.MessageDigest.getInstance('MD5')
+    ["src/main", "src/${flavor}", "build.gradle"].each { d ->
+        def f0 = file(d)
+        def list = f0.isDirectory() ? fileTree(f0).files.sort { it.path } : (f0.exists() ? [f0] : [])
+        list.each { f -> md.update(f.path.substring(projectDir.path.length()).getBytes('UTF-8')); md.update(f.bytes) }
+    }
+    md.digest().encodeHex().toString().substring(0, 16)
+}
+def HASHES = [:]
+APPS.each { k, v -> HASHES[k] = srcHash(k) }
+def vj = new File(buildDir, 'versions.json')
+vj.parentFile.mkdirs()
+vj.text = groovy.json.JsonOutput.toJson([version: "1.0.${runNo}"] + APPS.collectEntries { k, v -> [(v[2]): [hash: HASHES[k]]] })
+
 android {
     namespace 'sa.abunawaf.shell'
     compileSdk 34
@@ -55,6 +71,7 @@ android {
                 applicationId v[0]
                 resValue 'string', 'app_name', v[1]
                 buildConfigField 'String', 'APK_NAME', "\"${v[2]}\""
+                buildConfigField 'String', 'SRC_HASH', "\"${HASHES[key]}\""
             }
         }
     }
