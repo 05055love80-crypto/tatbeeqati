@@ -210,7 +210,9 @@
 <div class="ov" id="ytOv"><h2>يوتيوب <button data-close="ytOv">✕</button></h2><div class="body">
   <input id="ytIn" placeholder="الصق رابط مقطع يوتيوب، أو اكتب كلمة للبحث">
   <div class="row"><button id="ytPlay" class="on">▶ شغّل هنا</button><button id="ytSearch">🔍 ابحث في يوتيوب</button><button id="ytStop">⏹ وقّف</button></div>
-  <p class="l">آخر المقاطع</p><div class="list" id="ytHist"></div></div></div>
+  <div id="ytNat" style="display:none"><p class="l">نسخة يوتيوب داخل الشاشة</p><div class="row" id="yvRow"></div>
+  <p class="l">التحكم</p><div class="row"><button id="ytHome">🏠 الرئيسية</button><button id="ytBack">→ رجوع</button></div></div>
+  <div id="ytOld"><p class="l">آخر المقاطع</p><div class="list" id="ytHist"></div></div></div></div>
 <div class="ov" id="radioOv"><h2>محطات الراديو <button data-close="radioOv">✕</button></h2><div class="body"><div class="list" id="radioList"></div></div></div>
 <div class="ov" id="appsOv"><h2><span id="appsTitle">كل التطبيقات</span> <button data-close="appsOv">✕</button></h2><input id="appsS" placeholder="ابحث…"><div class="body"><div class="grid" id="appsGrid"></div></div></div>
 <div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
@@ -499,10 +501,28 @@ function radioList(){const L=$('radioList');L.innerHTML=STATIONS.length?'':'<p s
 /* يوتيوب */
 let player=null,apiReady=false,YTID=st.get('ytLast',null),YTTITLE=st.get('ytTitle','—'),host=null;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;placePlayer()};
-(function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
+/* يوتيوب داخل المربع نفسه، بنفس طريقة فخامة (موقع يوتيوب الحقيقي داخل الشاشة) */
+const NYT=(APP&&window.YTN&&typeof YTN.show!=='undefined')?window.YTN:null;
+const UA_PC='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+const YVS=[['m','يوتيوب','https://m.youtube.com/',''],['pc','يوتيوب الكبير','https://www.youtube.com/',UA_PC],['music','يوتيوب ميوزك','https://music.youtube.com/',''],['kids','يوتيوب كيدز','https://www.youtubekids.com/','']];
+function yvSet(k,load){const v=YVS.find(x=>x[0]===k)||YVS[0];st.set('yv',v[0]);if(NYT&&NYT.setMode)NYT.setMode(load?v[2]:'',v[3])}
+if(NYT){const k0=st.get('yv','m');if(k0!=='m')yvSet(k0,true)}
+else (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
+let nyLast='';
+function nySync(){if(!NYT)return;const h=$('screen').querySelector('.ytHost');
+  const show=h&&!document.querySelector('.ov.show')&&!document.hidden;
+  if(!show){if(nyLast!=='off'){try{NYT.hide()}catch(e){}nyLast='off'}return}
+  const r=h.getBoundingClientRect(),v=window.visualViewport,d=(window.devicePixelRatio||1)*((v&&v.scale)||1),ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
+  if(r.width<20)return;
+  const key=[r.left-ox,r.top-oy,r.width,r.height].map(x=>Math.round(x*d)).join(',');if(key===nyLast)return;nyLast=key;
+  const k=key.split(',').map(Number);NYT.show(k[0],k[1],k[2],k[3])}
+if(NYT){setInterval(nySync,400);document.addEventListener('visibilitychange',nySync);addEventListener('resize',()=>{nyLast='';nySync()});
+  setInterval(()=>{try{const i=JSON.parse(window.X&&X.ytInfo?X.ytInfo()||'{}':'{}');const t=i.t||'يوتيوب';if(t!==YTTITLE){YTTITLE=t;setAll('[data-yt-title]',t)}$('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!i.p))}catch(e){}},1500)}
+const nyRun=c=>{try{NYT.run(c)}catch(e){}};
 function ytId(s){const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(s))return s;return null}
 function placePlayer(){
   host=$('screen').querySelector('.ytHost');setAll('[data-yt-title]',YTTITLE);
+  if(NYT){if(host){const e=host.querySelector('.ytEmpty span');if(e)e.textContent='جاري فتح يوتيوب…'}nyLast='';setTimeout(nySync,50);return}
   if(!host||!YTID||!apiReady)return;
   if(player){try{player.destroy()}catch(e){}player=null}
   const d=document.createElement('div');host.appendChild(d);
@@ -510,9 +530,13 @@ function placePlayer(){
     onStateChange:e=>{const on=e.data===1;st.set('ytPlaying',on);$('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!on));if(on&&!AU.paused)AU.pause();try{const t=player.getVideoData().title;if(t){YTTITLE=t;st.set('ytTitle',t);setAll('[data-yt-title]',t)}}catch(x){}}}});
 }
 function playYt(id){YTID=id;st.set('ytLast',id);st.set('ytPlaying',true);const h=st.get('ytHist',[]).filter(x=>x!==id);h.unshift(id);st.set('ytHist',h.slice(0,10));placePlayer()}
-function pauseYt(){try{player&&player.pauseVideo()}catch(e){}}
-function ytOv(){$('ytIn').value='';const H=$('ytHist');H.innerHTML='';st.get('ytHist',[]).forEach(id=>{const b=document.createElement('button');b.textContent='▶ youtu.be/'+id;b.className='ltr';b.onclick=()=>{playYt(id);$('ytOv').classList.remove('show')};H.appendChild(b)});$('ytOv').classList.add('show')}
-$('ytPlay').onclick=()=>{const v=$('ytIn').value.trim(),id=ytId(v);if(id){playYt(id);$('ytOv').classList.remove('show')}else if(v)ytSearch(v);else toast('الصق رابط يوتيوب')};
+function pauseYt(){if(NYT){nyRun("var v=document.querySelector('video');if(v)v.pause()");return}try{player&&player.pauseVideo()}catch(e){}}
+function ytOv(){$('ytNat').style.display=NYT?'':'none';$('ytOld').style.display=NYT?'none':'';$('ytStop').style.display=NYT?'none':'';$('ytPlay').textContent=NYT?'▶ شغّل في المربع':'▶ شغّل هنا';
+  if(NYT){const cur=st.get('yv','m');$('yvRow').innerHTML=YVS.map(v=>'<button data-v="'+v[0]+'" class="'+(v[0]===cur?'on':'')+'">'+v[1]+'</button>').join('');$('yvRow').querySelectorAll('button').forEach(b=>b.onclick=()=>{yvSet(b.dataset.v,true);$('ytOv').classList.remove('show');toast('فتحت '+b.textContent)})}
+  $('ytIn').value='';const H=$('ytHist');H.innerHTML='';st.get('ytHist',[]).forEach(id=>{const b=document.createElement('button');b.textContent='▶ youtu.be/'+id;b.className='ltr';b.onclick=()=>{playYt(id);$('ytOv').classList.remove('show')};H.appendChild(b)});$('ytOv').classList.add('show')}
+$('ytHome').onclick=()=>{try{NYT.home()}catch(e){}$('ytOv').classList.remove('show')};
+$('ytBack').onclick=()=>{try{NYT.back()}catch(e){}$('ytOv').classList.remove('show')};
+$('ytPlay').onclick=()=>{const v=$('ytIn').value.trim(),id=ytId(v);if(NYT){if(id)NYT.load('https://m.youtube.com/watch?v='+id);else if(v)NYT.load('https://m.youtube.com/results?search_query='+encodeURIComponent(v));else{toast('اكتب وش تبي أو الصق رابط');return}$('ytOv').classList.remove('show');return}if(id){playYt(id);$('ytOv').classList.remove('show')}else if(v)ytSearch(v);else toast('الصق رابط يوتيوب')};
 function ytSearch(v){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(v);APP?Android.openIntent(u):open(u)}
 $('ytSearch').onclick=()=>{const v=$('ytIn').value.trim();v?ytSearch(v):toast('اكتب وش تبي تدوّر')};
 $('ytStop').onclick=()=>{pauseYt();YTID=null;st.set('ytLast',null);YTTITLE='—';st.set('ytTitle','—');if(player){try{player.destroy()}catch(e){}player=null}render();$('ytOv').classList.remove('show')};
@@ -529,9 +553,9 @@ function act(k){
     case 'themes':openThemes();break;
     case 'nav':if(!openPkgs(KNOWN.nav)&&APP)Android.openIntent('geo:0,0?q=')||toast('ما لقيت تطبيق خرائط');break;
     case 'yt':ytOv();break;
-    case 'yt-10':try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
-    case 'yt+10':try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
-    case 'ytpp':try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
+    case 'yt-10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
+    case 'yt+10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
+    case 'ytpp':if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
     case 'radio':AU.paused?(AU.src?AU.play():playStation(rIdx)):AU.pause();break;
     case 'radioList':radioList();break;
     case 'rPlay':AU.paused?(AU.src?AU.play().catch(()=>{}):playStation(rIdx)):AU.pause();break;
