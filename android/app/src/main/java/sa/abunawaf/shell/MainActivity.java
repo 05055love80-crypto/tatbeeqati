@@ -529,6 +529,44 @@ public class MainActivity extends Activity {
             }
         }
 
+        /* يجيب صفحة أو بيانات من الإنترنت (يستخدمه «حمّل» عشان يعرف رابط المقطع) */
+        @JavascriptInterface
+        public String httpGet(String url) {
+            java.net.HttpURLConnection c = null;
+            try {
+                c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(20000);
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36");
+                c.setRequestProperty("Accept", "application/json,text/plain,*/*");
+                java.io.InputStream in = c.getResponseCode() >= 400 ? c.getErrorStream() : c.getInputStream();
+                if (in == null) return "";
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                byte[] b = new byte[8192]; int n;
+                while ((n = in.read(b)) > 0 && o.size() < 3_000_000) o.write(b, 0, n);
+                in.close();
+                return o.toString("UTF-8");
+            } catch (Exception e) {
+                return "";
+            } finally { if (c != null) c.disconnect(); }
+        }
+
+        /* تحميل مع «هوية متصفح» عشان بعض المواقع ترفض بدونها */
+        @JavascriptInterface
+        public boolean downloadWeb(String url, String name, String referer) {
+            try {
+                DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
+                r.addRequestHeader("User-Agent", "Mozilla/5.0 (Linux; Android 12) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36");
+                if (referer != null && !referer.isEmpty()) r.addRequestHeader("Referer", referer);
+                r.setTitle(name);
+                r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                r.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "حمّل/" + name);
+                ((DownloadManager) getSystemService(DOWNLOAD_SERVICE)).enqueue(r);
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public boolean canInstall() {
             return Build.VERSION.SDK_INT < 26 || getPackageManager().canRequestPackageInstalls();
