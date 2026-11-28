@@ -52,7 +52,7 @@
 <script>
 const REPO='05055love80-crypto/tatbeeqati';
 const APP=typeof window.Android!=='undefined';
-const APPS=[
+let APPS=[
   {id:'lanshrati', pkg:'sa.abunawaf.lanshrati', apk:'lanshrati',  n:'لانشراتي',     d:'كل لانشرات السيارة في تطبيق واحد: 9 لانشرات', c:'car'},
   {id:'tvlauncher',pkg:'sa.abunawaf.shashati',  apk:'tv-launcher',n:'شاشتي',        d:'لانشر للتلفزيون بمشاهد ومواقيت الصلاة',   c:'tv'},
   {id:'seasons',   pkg:'com.mawasim.app',   apk:'seasons',    n:'فصول السنة',   d:'المواسم السهيلية بعدّ تنازلي',            c:'phone'},
@@ -75,7 +75,7 @@ function draw(){
     const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
     const upd=inst&&LATEST&&newer(LATEST,iv);
     const el=document.createElement('div');el.className='app';
-    el.innerHTML='<img src="icons/'+a.id+'.png" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
+    el.innerHTML='<img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
       +(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
     const b=document.createElement('button');
     if(upd){b.className='btn upd';b.textContent='حدّث';b.onclick=()=>install(a)}
@@ -94,6 +94,9 @@ $('permBtn').onclick=()=>APP&&Android.allowInstall();
 $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;$('tabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(APP&&Android.canInstall())$('permNote').classList.remove('show');draw()}});
 
+/* قائمة التطبيقات تجي من الموقع، فأي تغيير في الموقع يوصل هنا على طول */
+try{const c=JSON.parse(localStorage.getItem('apps')||'null');if(c&&c.length)APPS=c}catch(e){}
+fetch('https://tatbeeqati-app.pages.dev/apps.json?t='+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.apps&&j.apps.length){APPS=j.apps;try{localStorage.setItem('apps',JSON.stringify(APPS))}catch(e){}draw()}}).catch(()=>{});
 fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(r=>r.json()).then(j=>{
   LATEST=(j.tag_name||'').replace(/^v/,'');
   if(APP&&LATEST&&newer(LATEST,Android.version())){

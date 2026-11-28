@@ -1,0 +1,68 @@
+{
+ "apps": [
+  {
+   "id": "lanshrati",
+   "pkg": "sa.abunawaf.lanshrati",
+   "apk": "lanshrati",
+   "n": "لانشراتي",
+   "d": "كل لانشرات السيارة في تطبيق واحد: 9 لانشرات",
+   "c": "car"
+  },
+  {
+   "id": "tvlauncher",
+   "pkg": "sa.abunawaf.shashati",
+   "apk": "tv-launcher",
+   "n": "شاشتي",
+   "d": "لانشر للتلفزيون بمشاهد ومواقيت الصلاة",
+   "c": "tv"
+  },
+  {
+   "id": "seasons",
+   "pkg": "com.mawasim.app",
+   "apk": "seasons",
+   "n": "فصول السنة",
+   "d": "المواسم السهيلية بعدّ تنازلي",
+   "c": "phone"
+  },
+  {
+   "id": "rawatib",
+   "pkg": "com.rawatib.app",
+   "apk": "rawatib",
+   "n": "مواعيد الصرف",
+   "d": "الراتب وحساب المواطن والضمان",
+   "c": "phone"
+  },
+  {
+   "id": "salati",
+   "pkg": "com.salati.app",
+   "apk": "salati",
+   "n": "صلاتي",
+   "d": "مواقيت الصلاة والأذان والقبلة",
+   "c": "phone"
+  },
+  {
+   "id": "widgety",
+   "pkg": "com.widgety.app",
+   "apk": "widgety",
+   "n": "ويدجتي",
+   "d": "ويدجت الساعة والطقس والموسيقى",
+   "c": "phone"
+  },
+  {
+   "id": "hammil",
+   "pkg": "sa.abunawaf.hammil",
+   "apk": "hammil",
+   "n": "حمّل",
+   "d": "تحميل الملفات من أي رابط",
+   "c": "phone"
+  },
+  {
+   "id": "monadhif",
+   "pkg": "com.monadhif.app",
+   "apk": "monadhif",
+   "n": "منظّف",
+   "d": "شوف وش ماخذ المساحة ونظّف",
+   "c": "phone"
+  }
+ ]
+}
