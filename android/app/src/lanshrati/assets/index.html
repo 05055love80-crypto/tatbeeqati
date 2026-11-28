@@ -272,7 +272,7 @@ const dockTpl=(cls,itemFn)=>'<div class="dock '+cls+'">'+S.dock.map((a,i)=>itemF
 const dIcon=(a,c)=>a.img?'<img src="'+a.img+'" style="width:28px;height:28px">':ico(P[a.k]||P.apps,c,28);
 const credit=c=>'<div style="height:18px;flex-shrink:0;text-align:center;font-size:13.5px;opacity:.9;color:'+c+'">برمجة أبو نواف · الإصدار '+VER+'</div>';
 const themeBtn=(bd,col,rad)=>'<button class="tap" data-act="themes" style="height:34px;display:flex;align-items:center;padding:0 14px;border-radius:'+(rad||17)+'px;border:1px solid '+bd+';background:transparent;color:'+col+';font-size:16px;font-weight:700">الثيمات</button>';
-const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
+const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
 
 const THEMES={
 mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء هادية، ويوتيوب جنبها وبيانات الرحلة',f:['ساعة كبيرة','يوتيوب','الرحلة'],pv:'linear-gradient(135deg,#0b3d63,#000)',c:'#6fd3ff',
@@ -382,7 +382,7 @@ darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار ك
       <div style="display:flex;align-items:center;gap:10px;margin-top:6px">${ico('M8 20V10h10 M14 6l4 4-4 4','#3fe0b5',34)}
        <div><div style="font-size:22px;font-weight:800"><span data-speed>0</span> كم/س</div><div style="font-size:15px;color:#d6f5ec;white-space:nowrap">الرحلة: <span data-trip>0</span> كم</div></div></div></div></div>
     <div style="width:330px;border-radius:16px;background:rgba(10,40,34,.85);border:1px solid #1f5c4d;padding:14px;display:flex;flex-direction:column;gap:10px">
-     <div style="font-size:15px;color:#8fd8c3">يوتيوب</div>${ytBox(170,'linear-gradient(135deg,#134338,#071a16)','#3fe0b5')}
+     <div style="font-size:15px;color:#8fd8c3">يوتيوب</div>${ytBox(250,'linear-gradient(135deg,#134338,#071a16)','#3fe0b5')}
      <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>
      <div class="ltr" style="display:flex;gap:8px;justify-content:center">${['-10','pp','+10'].map(k=>'<button class="tap" data-act="yt'+k+'" style="flex:1;height:38px;border-radius:19px;border:1px solid #1f5c4d;background:transparent;color:#3fe0b5;font-size:18px;font-weight:700">'+(k==='pp'?'⏯':k==='-10'?'⏪ 10':'10 ⏩')+'</button>').join('')}</div></div>
    </div>
