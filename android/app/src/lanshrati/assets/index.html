@@ -27,6 +27,12 @@
   .ov h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
   .ov h2 button{background:none;border:0;color:#fff;font-size:24px}
   .ov .body{flex:1;overflow-y:auto}
+  .wpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;margin-bottom:6px}
+  .wpg button{border:2px solid transparent;border-radius:14px;padding:0;overflow:hidden;background:#111;color:#fff;font:inherit;font-size:12.5px;font-weight:700;text-align:center;cursor:pointer}
+  .wpg button i{display:block;aspect-ratio:16/9;background-size:cover;background-position:center}
+  .wpg button span{display:block;padding:5px 4px}
+  .wpg button.on{border-color:#2f8cff;box-shadow:0 0 0 3px rgba(47,140,255,.3)}
+
   #updBar{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:40;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-radius:18px;background:rgba(14,24,42,.96);border:1px solid rgba(111,211,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff;font-weight:700;font-size:15px;transition:transform .4s;white-space:nowrap}
   #updBar.show{transform:translate(-50%,0)}
   #updBar button{font:inherit;font-size:14px;border:0;border-radius:12px;padding:9px 14px;color:#fff;background:rgba(255,255,255,.1)}
@@ -161,6 +167,9 @@
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
   <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
   <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
+  <p class="l">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div>
+  <input type="file" id="wpFile" accept="image/*" hidden>
+  <p class="l">وضوح الخلفية</p><div class="row" id="wpDimRow"></div>
   <p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div>
   <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
   <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
@@ -368,6 +377,7 @@ function render(){
   let th=THEMES[S.theme]||THEMES.mercedes;
   if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.mercedes}
   $('screen').innerHTML=th.html();
+  applyWp();
   bind();refreshAll();placePlayer();
 }
 function bind(){
@@ -520,6 +530,19 @@ function openThemes(){GF='all';$('gDet').classList.remove('show');drawGrid();con
   $('sVer').textContent='برمجة أبو نواف · v'+VER;licBadge();$('themeOv').classList.add('show')}
 $('hUse').onclick=()=>{if(FOC===S.theme&&!THEMES[FOC].page&&location.hash!=='#pick'){$('themeOv').classList.remove('show');return}applyTheme(FOC)};
 function rowOpts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
+/* ===== خلفيات الواجهة ===== */
+const WPS=[['none','الأصلية'],['desert','ليل الصحراء'],['sunset','غروب'],['aurora','شفق'],['city','مدينة الليل'],['sea','بحر'],['galaxy','مجرّة'],['mountains','جبال'],['waves','أمواج'],['palms','نخيل'],['custom','📷 من جهازك']];
+const wpUrl=k=>k==='custom'?st.get('wpCustom',''):'wp/'+k+'.jpg';
+function applyWp(){const r=$('screen').firstElementChild;if(!r)return;const k=st.get('wp','none');
+  if(k==='none'||(k==='custom'&&!st.get('wpCustom','')))return;
+  const d=st.get('wpDim',.25);r.style.background='linear-gradient(rgba(0,0,0,'+d+'),rgba(0,0,0,'+d+')),url("'+wpUrl(k)+'") center/cover no-repeat'}
+function drawWpGrid(){const cur=st.get('wp','none');
+  $('wpGrid').innerHTML=WPS.map(w=>{const bg=w[0]==='none'?'linear-gradient(135deg,#0b3d63,#000)':w[0]==='custom'?(st.get('wpCustom','')?'url("'+st.get('wpCustom','')+'")':'linear-gradient(135deg,#333,#111)'):'url(wp/'+w[0]+'.jpg)';
+    return '<button data-w="'+w[0]+'" class="'+(w[0]===cur?'on':'')+'"><i style=\'background-image:'+bg+'\'></i><span>'+w[1]+'</span></button>'}).join('');
+  $('wpGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(k==='custom'){$('wpFile').click();return}st.set('wp',k);drawWpGrid();render();toast(k==='none'?'رجعت الخلفية الأصلية':'تم تغيير الخلفية ✅')})}
+$('wpFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();const u=URL.createObjectURL(f);
+  img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1280/img.width);c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    try{st.set('wpCustom',c.toDataURL('image/jpeg',.82));st.set('wp','custom');drawWpGrid();render();toast('تم وضع صورتك خلفية ✅')}catch(x){toast('الصورة كبيرة، جرّب صورة ثانية')}URL.revokeObjectURL(u)};img.src=u;e.target.value=''};
 function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
   rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
@@ -531,6 +554,7 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,zv()-5));zs()};
   $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,zv()+5));zs()};
   $('zVal').onclick=()=>{LS_set('zoom','auto');zs()};
+  drawWpGrid();rowOpts('wpDimRow',[[.1,'واضحة جدًا'],[.25,'واضحة'],[.45,'هادية']],st.get('wpDim',.25),v=>{st.set('wpDim',v);render()});
   rowOpts('updRow',[[true,'تلقائي'],[false,'يدوي']],st.get('autoUpd',true),v=>{st.set('autoUpd',v);if(v)checkUpd(false)});
   $('updMsg').textContent='نسختك الحالية: v'+VER;
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
