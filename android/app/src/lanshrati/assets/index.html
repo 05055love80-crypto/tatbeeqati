@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لانشراتي</title>
 <style>
+  @font-face{font-family:NoirF;src:url(o/sayarati/fonts/tajawal-400.ttf);font-weight:100 500}
+  @font-face{font-family:NoirF;src:url(o/sayarati/fonts/tajawal-700.ttf);font-weight:600 900}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
   html,body{margin:0;height:100%;overflow:hidden;background:#000}
   body{font-family:'Tajawal',system-ui,'Noto Sans Arabic',sans-serif}
@@ -441,6 +443,51 @@ lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة �
   </div>
   ${dockTpl('',a=>`<div class="tap" data-dock style="display:flex;flex-direction:column;align-items:center;gap:4px">${dIcon(a,'#fff')}<div style="font-size:15px;color:#eef1f6">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:70px;flex-shrink:0;display:flex;justify-content:space-around;align-items:center;direction:ltr;border-radius:16px;background:#151922"')}
   ${credit('#5d6470')}</div>`},
+noir:{n:'الأسود الاحترافي',d:'خريطة كبيرة بالاتجاهات، وساعة ويوتيوب في بطاقات أنيقة، وأيقونات ملوّنة',f:['خريطة كبيرة','ساعة ويوتيوب','أيقونات ملوّنة'],pv:'linear-gradient(135deg,#14161c,#07080b 60%,#2f7bff)',c:'#2f7bff',
+ html:()=>{const DC={nav:'#2f7bff',yt:'#ff3b30',radio:'#5e5ce6',phone:'#30d158',music:'#ff9f0a',apps:'#8e8e93'};
+ const card='border-radius:18px;background:linear-gradient(180deg,#14161c,#0e1015);box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 0 0 1px rgba(255,255,255,.04)';
+ const glass='background:rgba(10,12,16,.84);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)';
+ let roads='';for(let i=-1;i<12;i++){const x=i*76+(i*37%13);roads+='<line x1="'+x+'" y1="-20" x2="'+(x+40)+'" y2="430" stroke="'+(i%4==1?'#1f2736':'#161b25')+'" stroke-width="'+(i%4==1?8:2.5)+'"/>'}
+ for(let j=-1;j<10;j++){const y=j*58+(j*29%11);roads+='<line x1="-20" y1="'+y+'" x2="700" y2="'+(y-30)+'" stroke="'+(j%4==2?'#1f2736':'#161b25')+'" stroke-width="'+(j%4==2?8:2.5)+'"/>'}
+ const rp='M287 300 L301 230 L506 210 L527 50';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#07080b;color:#f2f3f5;display:flex;flex-direction:column;padding:8px 16px 4px;gap:10px;font-family:NoirF,Tajawal,system-ui,sans-serif">
+  <div data-topbar style="height:34px;flex-shrink:0;display:flex;justify-content:space-between;align-items:center;padding:0 6px">
+   <div style="display:flex;align-items:center;gap:8px">
+    <button class="tap" data-act="bt" style="width:34px;height:34px;border-radius:17px;border:0;background:#14161c">${ico(P.bt,'#9aa0ab',16)}</button>
+    <button class="tap" data-act="wifi" style="width:34px;height:34px;border-radius:17px;border:0;background:#14161c">${ico(P.wifi,'#9aa0ab',16)}</button>
+    <span style="font-size:15px;color:#9aa0ab;margin-right:6px" data-wx-line></span></div>
+   ${themeBtn('#262a33','#c8ccd3',17)}</div>
+  <div data-grid style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,var(--ytwfr,1fr)) minmax(0,2.25fr);gap:12px">
+   <div style="display:flex;flex-direction:column;gap:12px;min-height:0">
+    <div style="${card};padding:16px 20px;flex-shrink:0">
+     <div class="ltr" data-bc style="font-size:64px;font-weight:300;line-height:1;text-align:right;letter-spacing:-1px" data-time></div>
+     <div style="font-size:16px;color:#9aa0ab;margin-top:8px" data-date></div>
+     <div style="height:1px;background:rgba(255,255,255,.07);margin:12px 0 10px"></div>
+     <div style="font-size:15px;color:#c8ccd3" data-hijri></div></div>
+    <div data-ytp style="${card};padding:12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
+     ${ytBox(70,'linear-gradient(135deg,#2a1a22,#0e1015)','#ff6b5e')}
+     <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>—</div>
+     ${ytCtl('#f2f3f5','#262a33','#1b1e25',1)}</div></div>
+   <div class="tap" data-act="nav" style="${card};position:relative;overflow:hidden">
+    <svg width="100%" height="100%" viewBox="0 0 680 410" preserveAspectRatio="xMidYMid slice" style="position:absolute;top:0;left:0">
+     <rect width="680" height="410" fill="#0c0f15"/><path d="M370 410 Q470 300 680 290 L680 410Z" fill="#0b1626"/>
+     <rect x="55" y="40" width="150" height="58" rx="10" fill="#0f1e18"/><rect x="410" y="130" width="110" height="42" rx="10" fill="#0f1e18"/>
+     ${roads}<path d="${rp}" stroke="#2f7bff" stroke-opacity=".25" stroke-width="16" fill="none" stroke-linejoin="round"/>
+     <path d="${rp}" stroke="#2f7bff" stroke-width="7" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+     <circle cx="527" cy="50" r="8" fill="#fff" stroke="#2f7bff" stroke-width="4"/>
+     <g transform="translate(287 300)"><circle r="22" fill="#2f7bff" opacity=".2"/><path d="M0 -12 L9 10 L0 5 L-9 10Z" fill="#fff" stroke="#2f7bff" stroke-width="2"/></g></svg>
+    <div style="position:absolute;top:14px;right:14px;display:flex;align-items:center;gap:12px;padding:12px 16px;${glass}">
+     <span style="width:44px;height:44px;border-radius:12px;background:#2f7bff;display:flex;align-items:center;justify-content:center">${ico('M6 20v-6a4 4 0 0 1 4-4h9 M15 6l4 4-4 4','#fff',26)}</span>
+     <div><div style="font-size:19px;font-weight:700">الملاحة</div><div style="font-size:14px;color:#9aa0ab;margin-top:2px">اضغط وافتح الخرائط</div></div></div>
+    <div style="position:absolute;bottom:84px;left:14px;width:92px;height:92px;border-radius:50%;background:rgba(10,12,16,.88);border:3px solid #2f7bff;display:flex;flex-direction:column;align-items:center;justify-content:center">
+     <span style="font-size:32px;font-weight:300;line-height:1" data-speed>0</span><span style="font-size:12px;color:#9aa0ab;margin-top:2px">كم/س</span></div>
+    <div style="position:absolute;bottom:14px;left:14px;right:14px;height:58px;display:flex;justify-content:space-around;align-items:center;${glass}">
+     <div style="text-align:center"><div style="font-size:21px;font-weight:300"><span data-trip>0</span></div><div style="font-size:12px;color:#9aa0ab">كم مقطوعة</div></div>
+     <div style="text-align:center"><div style="font-size:21px;font-weight:300" data-dur>0:00</div><div style="font-size:12px;color:#9aa0ab">مدة القيادة</div></div>
+     <div style="text-align:center"><div style="font-size:21px;font-weight:300" data-avg>0</div><div style="font-size:12px;color:#9aa0ab">متوسط كم/س</div></div></div></div>
+  </div>
+  ${dockTpl('',a=>{const c=DC[a.k]||'#5e5ce6';return `<div class="tap" data-dock style="flex:1;border-radius:16px;${card};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px"><span style="width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,${c},${c}bb);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px ${c}40">${dIcon(a,'#fff')}</span><span style="font-size:14px;color:#c8ccd3">${esc(a.n)}</span></div>`}).replace('class="dock "','class="dock" style="height:104px;flex-shrink:0;display:flex;gap:10px;direction:ltr"')}
+  ${credit('#4b505a')}</div>`}},
 hadi:{n:'ثيم هادي',d:'الواجهة الهادية بكل خياراتها، موسيقى ويوتيوب وأزرار كبيرة',f:['هادي ومريح','موسيقى','أزرار كبيرة'],pv:'linear-gradient(135deg,#0f1f24,#1c3a3f)',c:'#8fd3c1',page:'hadi.html'},
 mushaghli:{n:'مشغّلي',d:'المشغّل الكبير ويوتيوب في الواجهة، مع الأوامر الصوتية وقطعة الفحص',f:['يوتيوب','أوامر صوتية','قطعة الفحص'],pv:'linear-gradient(135deg,#1c2b57,#3a1630)',c:'#7cb7ff',page:'o/mushaghli/index.html'},
 fakhama:{n:'فخامة',d:'الأرض تدور خلف الواجهة، إضاءة حيّة ومساعد صوتي وبطاقات قيادة',f:['الأرض تدور','إضاءة حيّة','مساعد صوتي'],pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',page:'o/fakhama/index.html'},
@@ -619,7 +666,7 @@ function pickFor(i){pickIdx=i;$('appsTitle').textContent='اختر بدل «'+S.
 $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
-const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
+const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
@@ -662,8 +709,9 @@ const EDS={
  bmw:[['c1','الساعة والخريطة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-grid]>:nth-child(2)'],['trip','الرحلة','[data-grid]>:nth-child(3)'],['dock','الأزرار','.dock']],
  qiyadati:[['radio','الراديو','[data-row]>:nth-child(1)'],['gauge','العدّاد','[data-row]>:nth-child(2)'],['stats','بيانات القيادة','[data-row]>:nth-child(3)'],['dock','الأزرار','.dock']],
  darbi:[['clock','الساعة والسرعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ noir:[['c1','الساعة واليوتيوب','[data-grid]>:nth-child(1)'],['map','الخريطة','[data-grid]>:nth-child(2)'],['dock','الأزرار','.dock']],
  lanshari:[['c1','الساعة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-grid]>:nth-child(2)'],['c3','السرعة','[data-grid]>:nth-child(3)'],['c4','الراديو','[data-grid]>:nth-child(4)'],['dock','الأزرار','.dock']]};
-const GRIDB={bmw:[1.35,1,.9],lanshari:[1,1,1,1]};
+const GRIDB={noir:[1,2.25],bmw:[1.35,1,.9],lanshari:[1,1,1,1]};
 let ED=false;
 /* مقاسات ومكان كل جزء: {x,y,s} بالبكسل داخل الشاشة */
 const edGet=()=>{const e=st.get('ed_'+S.theme,{});for(const k in e)if(typeof e[k]==='number')e[k]={x:0,y:0,s:e[k]};return e};
