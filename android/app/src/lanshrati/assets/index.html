@@ -65,7 +65,7 @@
   <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
   <p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div>
   <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
-  <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
+  <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
   <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -87,8 +87,12 @@ let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show
 const VER=APP?Android.version():'1.0';
 
 /* تكبير الشاشة على أي مقاس */
-let UZ=1;window.__lsOwnZoom=z=>{UZ=z;fit()};
-function fit(){const s=Math.min(innerWidth/1024,innerHeight/600)*UZ;$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+let UZ=1,AUTO=true;window.__lsOwnZoom=(z,a)=>{UZ=z;AUTO=!!a;fit()};
+/* تلقائي: الواجهة تملأ الشاشة بالضبط مهما كان مقاسها */
+function fit(){const st=$('stage');
+  if(AUTO){const w=Math.max(820,Math.min(1400,Math.round(600*innerWidth/innerHeight)));st.style.width=w+'px';st.style.height='600px';
+    st.style.transform='translate(-50%,-50%) scale('+(innerWidth/w)+','+(innerHeight/600)+')'}
+  else{st.style.width='1024px';st.style.height='600px';st.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1024,innerHeight/600)*UZ+')'}}
 addEventListener('resize',fit);fit();
 
 /* الأيقونات */
@@ -400,10 +404,12 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
   rowOpts('fontRow',[[90,'صغير'],[100,'وسط'],[120,'كبير']],APP?Android.getTextZoom():100,v=>{APP?Android.setTextZoom(v):toast('يشتغل في السيارة')});
   rowOpts('iconRow',[['small','صغير'],['mid','وسط'],['big','كبير']],L.icon,v=>LS_set('icon',v));
-  const zs=()=>{$('zVal').textContent=(LS_get().zoom||100)+'%'};zs();
-  $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,(LS_get().zoom||100)-5));zs()};
-  $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,(LS_get().zoom||100)+5));zs()};
-  $('zVal').onclick=()=>{LS_set('zoom',100);zs()};
+  const zv=()=>{const z=LS_get().zoom;return z==='auto'||!z?100:+z};
+  const zs=()=>{const a=LS_get().zoom==='auto'||!LS_get().zoom;$('zVal').textContent=a?'ملء الشاشة':zv()+'%';$('zAuto').classList.toggle('on',a)};zs();
+  $('zAuto').onclick=()=>{LS_set('zoom','auto');zs();toast('الواجهة تملأ شاشتك تلقائي ✅')};
+  $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,zv()-5));zs()};
+  $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,zv()+5));zs()};
+  $('zVal').onclick=()=>{LS_set('zoom','auto');zs()};
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});

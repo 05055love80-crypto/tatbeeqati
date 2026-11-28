@@ -1,7 +1,7 @@
 /* إعدادات لانشراتي العامة: تشتغل على كل اللانشرات • برمجة أبو نواف */
 (function () {
   if (window.__ls) return; window.__ls = 1;
-  var DEF = { night: 'auto', nightLvl: 'mid', icon: 'mid', zoom: 100 };
+  var DEF = { night: 'auto', nightLvl: 'mid', icon: 'mid', zoom: 'auto' };
   function get() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('LS_set') || '{}')) } catch (e) { return Object.assign({}, DEF) } }
   window.LS_get = get;
   window.LS_set = function (k, v) { var s = get(); s[k] = v; try { localStorage.setItem('LS_set', JSON.stringify(s)) } catch (e) {} apply(); };
@@ -65,9 +65,10 @@
     dim.style.opacity = on ? lv : 0;
     document.documentElement.classList.toggle('lsNight', on);
     // تكبير الواجهة
-    var z = Math.max(70, Math.min(130, +s.zoom || 100)) / 100;
+    var auto = s.zoom === 'auto' || !s.zoom;
+    var z = auto ? 1 : Math.max(70, Math.min(130, +s.zoom || 100)) / 100;
     document.documentElement.style.zoom = window.__lsOwnZoom ? '' : (z === 1 ? '' : z);
-    if (window.__lsOwnZoom) window.__lsOwnZoom(z);
+    if (window.__lsOwnZoom) window.__lsOwnZoom(z, auto);
     // الأيقونات
     scaleIcons(ICON[s.icon] || 1);
   }
