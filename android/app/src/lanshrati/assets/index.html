@@ -27,10 +27,10 @@
   .ov h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
   .ov h2 button{background:none;border:0;color:#fff;font-size:24px}
   .ov .body{flex:1;overflow-y:auto}
-  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
   .themes button{border:3px solid transparent;border-radius:16px;padding:0;overflow:hidden;background:#111;color:#fff;text-align:right}
   .themes button.on{border-color:#2f8cff}
-  .themes .pv{height:110px;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800}
+  .themes .pv{aspect-ratio:1024/600;width:100%}
   .themes b{display:block;padding:8px 12px 0;font-size:17px}
   .themes span{display:block;padding:0 12px 10px;font-size:12px;opacity:.7}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:14px}
@@ -383,7 +383,7 @@ $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
 function openThemes(){const L=$('themeList');L.innerHTML='';Object.entries(THEMES).forEach(([k,t])=>{const b=document.createElement('button');if(k===S.theme)b.className='on';
-  b.innerHTML='<div class="pv" style="background:'+t.pv+';color:'+t.c+'">12:45</div><b>'+t.n+'</b><span>'+t.d+(k===S.theme?' · الحالي':'')+'</span>';
+  b.innerHTML='<div class="pv" style="background:url(pv/'+k+'.jpg) center/cover,'+t.pv+'"></div><b>'+t.n+(k===S.theme?' ✓':'')+'</b><span>'+t.d+'</span>';
   b.onclick=()=>{S.theme=k;st.set('theme',k);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق ثيم '+t.n)};L.appendChild(b)});$('themeOv').classList.add('show')}
 function rowOpts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
 function openSet(){rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
