@@ -27,6 +27,10 @@
   .ov h2{margin:0 0 12px;font-size:22px;display:flex;justify-content:space-between;align-items:center}
   .ov h2 button{background:none;border:0;color:#fff;font-size:24px}
   .ov .body{flex:1;overflow-y:auto}
+  #updBar{position:fixed;top:14px;left:50%;transform:translate(-50%,-140%);z-index:40;display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-radius:18px;background:rgba(14,24,42,.96);border:1px solid rgba(111,211,255,.35);box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff;font-weight:700;font-size:15px;transition:transform .4s;white-space:nowrap}
+  #updBar.show{transform:translate(-50%,0)}
+  #updBar button{font:inherit;font-size:14px;border:0;border-radius:12px;padding:9px 14px;color:#fff;background:rgba(255,255,255,.1)}
+  #updBar #updGo{background:#2f8cff}
   /* ===== معرض الواجهات ===== */
   .gal{padding:0!important;background:#05070d!important;overflow:hidden}
   .gal .bgBlur{position:absolute;inset:-40px;background-size:cover;background-position:center;filter:blur(38px) saturate(1.3) brightness(.45);transform:scale(1.1);transition:background-image .5s}
@@ -138,6 +142,8 @@
   <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <p class="l">⬆️ التحديثات</p><div class="row" id="updRow"></div>
+  <div class="row"><button id="updChk">🔄 تحقق من التحديث</button></div><div id="updMsg" style="font-size:14px;opacity:.85;margin:-4px 0 8px"></div>
   <p class="l">التطبيقات اللي تحت</p><div style="opacity:.75;font-size:14px">اضغط مطوّل على أي زر تحت وتقدر تبدّله بأي تطبيق في الشاشة.</div>
   <button class="big" id="homeBtn">🏠 خلّه الشاشة الرئيسية للسيارة</button>
   <button class="big" id="fsBtn" style="background:rgba(255,255,255,.1)">⛶ ملء الشاشة</button>
@@ -145,6 +151,7 @@
   <p style="text-align:center;opacity:.6;font-size:13px;margin-top:18px" id="about"></p>
 </div></div>
 <div id="toast"></div>
+<div id="updBar"><span id="updTx"></span><button id="updGo">حدّث الحين</button><button id="updLater">لاحقًا</button></div>
 <audio id="radio" preload="none"></audio>
 
 <script>
@@ -491,10 +498,39 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,zv()-5));zs()};
   $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,zv()+5));zs()};
   $('zVal').onclick=()=>{LS_set('zoom','auto');zs()};
+  rowOpts('updRow',[[true,'تلقائي'],[false,'يدوي']],st.get('autoUpd',true),v=>{st.set('autoUpd',v);if(v)checkUpd(false)});
+  $('updMsg').textContent='نسختك الحالية: v'+VER;
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});
   $('about').textContent='لانشراتي · برمجة أبو نواف · الإصدار '+VER;$('setOv').classList.add('show')}
+/* ===== التحديث التلقائي: يتحقق من آخر نسخة وينزّلها ===== */
+const REL='https://api.github.com/repos/05055love80-crypto/tatbeeqati/releases/latest';
+const APK='https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/lanshrati.apk';
+const vNum=v=>String(v||'').replace(/^v/,'').split('.').map(n=>+n||0);
+const newer=(a,b)=>{a=vNum(a);b=vNum(b);for(let i=0;i<3;i++){if((a[i]||0)!==(b[i]||0))return (a[i]||0)>(b[i]||0)}return false};
+let NEWV='';
+function doUpd(){
+  $('updBar').classList.remove('show');
+  if(!APP){toast('التحديث يشتغل في السيارة');return}
+  if(!Android.canInstall()){toast('اسمح للانشراتي بتثبيت التحديثات، وارجع اضغط «حدّث» مرة ثانية');Android.allowInstall();return}
+  if(Android.installApk(APK,'lanshrati.apk'))toast('يتحمّل التحديث v'+NEWV+'… أول ما يخلص اضغط «تحديث»');
+}
+function checkUpd(manual){
+  const m=$('updMsg');if(manual&&m)m.textContent='جاري التحقق…';
+  fetch(REL+'?t='+Date.now()).then(r=>r.json()).then(j=>{
+    const L=(j.tag_name||'').replace(/^v/,'');st.set('updAt',Date.now());
+    if(L&&newer(L,VER)){NEWV=L;
+      if(m)m.innerHTML='فيه نسخة جديدة v'+L+' (نسختك v'+VER+') <button id="updNow" style="margin-inline-start:8px;font:inherit;font-weight:700;border:0;border-radius:10px;padding:7px 12px;background:#2f8cff;color:#fff">⬇️ حدّث الحين</button>';
+      const b=$('updNow');if(b)b.onclick=doUpd;
+      if(manual)doUpd();else if(st.get('skipV','')!==L){$('updTx').textContent='⬆️ فيه تحديث جديد للانشراتي v'+L;$('updBar').classList.add('show')}
+    }else if(m)m.textContent='✅ عندك آخر نسخة v'+VER;
+  }).catch(()=>{if(manual&&m)m.textContent='ما قدرت أتحقق، تأكد من الإنترنت وجرّب مرة ثانية'});
+}
+$('updChk').onclick=()=>checkUpd(true);
+$('updGo').onclick=doUpd;
+$('updLater').onclick=()=>{st.set('skipV',NEWV);$('updBar').classList.remove('show')};
+if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),4000);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
 /* ===== الاشتراك: 14 يوم تجربة، بعدها 30 ريال في السنة ===== */
 const TRIAL_DAYS=14,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://paypal.me/AbuNawafApps/30',MAIL='05055love80@gmail.com';
 const DEVID=APP&&Android.deviceId?Android.deviceId():'TESTSCREEN';
