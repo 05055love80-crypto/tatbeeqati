@@ -5,11 +5,15 @@ export async function onRequestPost({ request, env }) {
   if (!ppReady(env)) return json({ ok: false, msg: 'الدفع للحين ما تجهّز' }, 503);
   let b = {}; try { b = await request.json() } catch (e) {}
   const dev = cleanDev(b.dev); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
-  const r = await pp(env, '/v2/checkout/orders', 'POST', {
+  let r;
+  try { r = await pp(env, '/v2/checkout/orders', 'POST', {
     intent: 'CAPTURE',
     purchase_units: [{ custom_id: dev, description: 'اشتراك لانشراتي سنة - ' + dev, amount: { currency_code: CUR, value: PRICE } }],
     application_context: { brand_name: 'لانشراتي', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' }
-  });
-  if (!r.j.id) return json({ ok: false, msg: 'ما قدرت أبدأ الدفع، جرّب مرة ثانية' }, 502);
+  }); } catch (e) {
+    const auth = String(e.message).startsWith('AUTH');
+    return json({ ok: false, msg: auth ? 'مفاتيح باي بال غلط أو ناقصة (رمز 1)' : 'ما قدرت أكلم باي بال (رمز 2)', detail: String(e.message).slice(0, 200) }, 502);
+  }
+  if (!r.j.id) return json({ ok: false, msg: 'باي بال رفض بدء الدفع (رمز 3)', detail: ((r.j.name || '') + ' ' + (r.j.message || '') + ' ' + JSON.stringify(r.j.details || '')).slice(0, 300) }, 502);
   return json({ ok: true, id: r.j.id });
 }
