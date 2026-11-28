@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* لانشراتي: تحويل مكان مربع اليوتيوب والخرائط لبكسلات الشاشة الحقيقية، حسب التكبير الفعلي للصفحة */
+window.__vd=function(){var v=window.visualViewport;return (window.devicePixelRatio||1)*((v&&v.scale)||1)};
+window.__vr=function(r){var v=window.visualViewport,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;return {left:r.left-ox,top:r.top-oy,width:r.width,height:r.height}};
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <script>
@@ -842,7 +848,7 @@ function ytApps(){return apps().filter(a=>/youtube|يوتيوب|tube|vanced|newp
 $('bVer').onclick=()=>{const L=$('verApps');L.innerHTML='';const list=NATIVE?ytApps():[];
   if(!list.length)L.innerHTML='<p class="hint">ما لقيت تطبيقات يوتيوب مثبتة</p>';
   list.forEach(a=>{const b=tileEl(a);b.onclick=()=>{$('verOv').classList.remove('show');
-    const r=$('box').getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);
+    const r=__vr($('box').getBoundingClientRect()),d=__vd();
     if(Native.openInBox&&Native.openInBox(a.pkg,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d)))toast('يفتح '+a.n+'…');
     else if(Native.openSide&&Native.openSide(a.pkg))toast('يفتح '+a.n+'…');else openApp(a)};L.appendChild(b)});
   $('verOv').classList.add('show')};
@@ -867,10 +873,10 @@ $('stage').classList.toggle('swap',SWAP);
     if(dy<-25)setSplit(true);else if(dy>25)setSplit(false);else setSplit(!SPLIT)});})();
 function mapPkgs(){return apps().filter(a=>/com\.google\.android\.apps\.maps|com\.waze|here\.app|sygic|osmand|maps\.me|yandex.*navi/i.test(a.pkg))}
 $('bMapApp').onclick=()=>{const list=NATIVE?mapPkgs():[];if(!list.length){toast('ما لقيت تطبيق خرائط مثبت');return}
-  const a=list[0],r=$('mbox').getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);
+  const a=list[0],r=__vr($('mbox').getBoundingClientRect()),d=__vd();
   if(Native.openInBox&&Native.openInBox(a.pkg,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d)))toast('يفتح '+a.n+'… (لو طلع كامل الشاشة، فعّل النوافذ الحرة من خيارات المطوّر)');else openApp(a)};
 let mpLast='';
-function mpSync(){if(!HASMP)return;const r=$('mbox').getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);
+function mpSync(){if(!HASMP)return;const r=__vr($('mbox').getBoundingClientRect()),d=__vd();
   const show=SPLIT&&!document.querySelector('.ov.show')&&r.width>20&&!document.hidden;
   const key=show?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*d)).join(','):'off';
   if(key===mpLast)return;mpLast=key;if(show){const[x,y,w,h]=key.split(',').map(Number);MP.show(x,y,w,h)}else MP.hide()}
@@ -885,7 +891,7 @@ if(HASYT){
   $('ph').innerHTML='<div class="big"></div><b>جاري فتح يوتيوب…</b>';
   if(YT.setMode)YT.setMode(VER.u,VER.ua);
   const box=$('box');let last='';
-  function sync(){const r=box.getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);
+  function sync(){const r=__vr(box.getBoundingClientRect()),d=__vd();
     const show=!document.querySelector('.ov.show')&&r.width>20&&!document.hidden;
     const key=show?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*d)).join(','):'off';
     if(key===last)return;last=key;if(show){const[x,y,w,h]=key.split(',').map(Number);YT.show(x,y,w,h)}else YT.hide()}

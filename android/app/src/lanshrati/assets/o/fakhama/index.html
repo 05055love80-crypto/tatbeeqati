@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>
+/* لانشراتي: تحويل مكان مربع اليوتيوب والخرائط لبكسلات الشاشة الحقيقية، حسب التكبير الفعلي للصفحة */
+window.__vd=function(){var v=window.visualViewport;return (window.devicePixelRatio||1)*((v&&v.scale)||1)};
+window.__vr=function(r){var v=window.visualViewport,ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;return {left:r.left-ox,top:r.top-oy,width:r.width,height:r.height}};
+</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <script>
@@ -962,7 +968,7 @@ function openYtApp(a){closeO();EXT=a;$('mv').classList.add('show');$('mvVerT').t
   ph.querySelector('button').textContent='▶️ افتح '+a.n;ph.querySelector('button').onclick=()=>{if(NATIVE)Native.open(a.pkg)};
   ph.querySelector('small').textContent='💡 عشان يفتح داخل هالمربع: شغّل «وضع النوافذ» من «🔄 اختر نسخة يوتيوب»';
   mvLast='';mvSync();
-  setTimeout(()=>{const r=$('mvBox').getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);let ok=false;
+  setTimeout(()=>{const r=__vr($('mvBox').getBoundingClientRect()),d=__vd();let ok=false;
     if(NATIVE&&Native.openInBox)ok=Native.openInBox(a.pkg,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d));
     else if(NATIVE)ok=Native.open(a.pkg);
     toast(ok?'يفتح '+a.n+'…':'ما قدرت أفتح '+a.n);
@@ -979,7 +985,7 @@ function yvOpen(){yvDraw();$('yvOv').classList.add('show')}
 function mvOpen(v){if(EXT){EXT=null;$('mvBox').querySelector('.ph').innerHTML='▶️<span>يوتيوب يطلع هنا داخل التطبيق على الشاشة</span>'}if(v&&v!==MV){MV=v;store.set('yv',v);if(HASYT)YT.setMode(UV[v][0],UV[v][1])}if(typeof yvLabels==='function')yvLabels();$('mv').classList.add('show');document.querySelectorAll('[data-yv]').forEach(b=>b.classList.toggle('on',b.dataset.yv===MV));if(HASYT&&!mvLast)YT.setMode(UV[MV][0],UV[MV][1]);mvSync()}
 function mvClose(){$('mv').classList.remove('show');if(EXT){EXT=null;$('mvBox').querySelector('.ph').innerHTML='▶️<span>يوتيوب يطلع هنا داخل التطبيق على الشاشة</span>';yvLabels()}mvSync()}
 function mvSync(){if(!HASYT)return;const show=!EXT&&$('mv').classList.contains('show')&&!document.querySelector('.ov.show')&&!$('cp').classList.contains('show')&&!document.hidden;
-  const r=$('mvBox').getBoundingClientRect(),d=(window.devicePixelRatio||1)*(window.FIT||1);const key=show?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*d)).join(','):'off';
+  const r=__vr($('mvBox').getBoundingClientRect()),d=__vd();const key=show?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*d)).join(','):'off';
   if(key===mvLast)return;mvLast=key;if(show){const[x,y,w,h]=key.split(',').map(Number);YT.show(x,y,w,h)}else YT.hide()}
 setInterval(mvSync,600);addEventListener('resize',mvSync);document.addEventListener('visibilitychange',mvSync);
 new MutationObserver(mvSync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
