@@ -61,6 +61,14 @@
 <div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
   <p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div>
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
+  <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
+  <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
+  <p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div>
+  <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
+  <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
+  <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
+  <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
+  <input type="file" id="bkFile" accept=".json,application/json" hidden>
   <p class="l">التطبيقات اللي تحت</p><div style="opacity:.75;font-size:14px">اضغط مطوّل على أي زر تحت وتقدر تبدّله بأي تطبيق في الشاشة.</div>
   <button class="big" id="homeBtn">🏠 خلّه الشاشة الرئيسية للسيارة</button>
   <button class="big" id="fsBtn" style="background:rgba(255,255,255,.1)">⛶ ملء الشاشة</button>
@@ -79,7 +87,8 @@ let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show
 const VER=APP?Android.version():'1.0';
 
 /* تكبير الشاشة على أي مقاس */
-function fit(){const s=Math.min(innerWidth/1024,innerHeight/600);$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
+let UZ=1;window.__lsOwnZoom=z=>{UZ=z;fit()};
+function fit(){const s=Math.min(innerWidth/1024,innerHeight/600)*UZ;$('stage').style.transform='translate(-50%,-50%) scale('+s+')'}
 addEventListener('resize',fit);fit();
 
 /* الأيقونات */
@@ -386,9 +395,32 @@ function openThemes(){const L=$('themeList');L.innerHTML='';Object.entries(THEME
   b.innerHTML='<div class="pv" style="background:url(pv/'+k+'.jpg) center/cover,'+t.pv+'"></div><b>'+t.n+(k===S.theme?' ✓':'')+'</b><span>'+t.d+'</span>';
   b.onclick=()=>{S.theme=k;st.set('theme',k);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق ثيم '+t.n)};L.appendChild(b)});$('themeOv').classList.add('show')}
 function rowOpts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
-function openSet(){rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
+function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
+  rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
+  rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
+  rowOpts('fontRow',[[90,'صغير'],[100,'وسط'],[120,'كبير']],APP?Android.getTextZoom():100,v=>{APP?Android.setTextZoom(v):toast('يشتغل في السيارة')});
+  rowOpts('iconRow',[['small','صغير'],['mid','وسط'],['big','كبير']],L.icon,v=>LS_set('icon',v));
+  const zs=()=>{$('zVal').textContent=(LS_get().zoom||100)+'%'};zs();
+  $('zMinus').onclick=()=>{LS_set('zoom',Math.max(70,(LS_get().zoom||100)-5));zs()};
+  $('zPlus').onclick=()=>{LS_set('zoom',Math.min(130,(LS_get().zoom||100)+5));zs()};
+  $('zVal').onclick=()=>{LS_set('zoom',100);zs()};
+  rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
+rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});
   $('about').textContent='لانشراتي · برمجة أبو نواف · الإصدار '+VER;$('setOv').classList.add('show')}
+/* النسخة الاحتياطية */
+function bkData(){const ls={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k)}
+  return JSON.stringify({app:'lanshrati',v:1,at:new Date().toISOString(),font:APP?Android.getTextZoom():100,imm:APP?Android.getImmersive():false,ls})}
+$('bkSave').onclick=()=>{const name='lanshrati-backup-'+new Date().toISOString().slice(0,10)+'.json',d=bkData();
+  if(APP){if(!Android.saveAs(name,d))toast('ما قدرت أحفظ');return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([d],{type:'application/json'}));a.download=name;a.click();toast('انحفظت ✅')};
+window.onSaved=ok=>toast(ok?'انحفظت النسخة ✅ احتفظ بالملف':'ما انحفظت النسخة');
+$('bkLoad').onclick=()=>$('bkFile').click();
+$('bkFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);if(j.app!=='lanshrati'||!j.ls)throw 0;
+  if(!confirm('أرجّع النسخة؟ بتنمسح إعداداتك الحالية وتصير مثل النسخة'))return;
+  localStorage.clear();Object.entries(j.ls).forEach(([k,v])=>localStorage.setItem(k,v));
+  if(APP){Android.setTextZoom(j.font||100);Android.setImmersive(!!j.imm)}
+  toast('رجعت إعداداتك ✅');setTimeout(()=>location.replace('index.html'),800)}catch(x){toast('هذا الملف مو نسخة لانشراتي')}};r.readAsText(f);e.target.value=''};
 $('setBtn2').onclick=()=>{$('themeOv').classList.remove('show');openSet()};
 $('homeBtn').onclick=()=>{APP?(Android.openIntent('intent:#Intent;action=android.settings.HOME_SETTINGS;end')||Android.openSettings('android.settings.SETTINGS')):toast('يشتغل في السيارة')};
 $('fsBtn').onclick=()=>{APP?Android.toggleFullscreen():toast('يشتغل في السيارة')};
@@ -404,5 +436,6 @@ render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIO
 if(location.hash==='#pick')setTimeout(openThemes,300);
 if(!S.theme){S.theme='mercedes';st.set('theme','mercedes');setTimeout(openThemes,400)}
 </script>
+<script src="ls.js"></script>
 </body>
 </html>

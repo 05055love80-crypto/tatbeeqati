@@ -1,0 +1,86 @@
+/* إعدادات لانشراتي العامة: تشتغل على كل اللانشرات • برمجة أبو نواف */
+(function () {
+  if (window.__ls) return; window.__ls = 1;
+  var DEF = { night: 'auto', nightLvl: 'mid', icon: 'mid', zoom: 100 };
+  function get() { try { return Object.assign({}, DEF, JSON.parse(localStorage.getItem('LS_set') || '{}')) } catch (e) { return Object.assign({}, DEF) } }
+  window.LS_get = get;
+  window.LS_set = function (k, v) { var s = get(); s[k] = v; try { localStorage.setItem('LS_set', JSON.stringify(s)) } catch (e) {} apply(); };
+
+  /* وقت الشروق والمغرب حسب مكانك */
+  function sunTimes(d, lat, lon) {
+    var rad = Math.PI / 180, day = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5);
+    var g = 2 * Math.PI / 365 * (day - 1);
+    var eq = 229.18 * (0.000075 + 0.001868 * Math.cos(g) - 0.032077 * Math.sin(g) - 0.014615 * Math.cos(2 * g) - 0.040849 * Math.sin(2 * g));
+    var dec = 0.006918 - 0.399912 * Math.cos(g) + 0.070257 * Math.sin(g) - 0.006758 * Math.cos(2 * g) + 0.000907 * Math.sin(2 * g) - 0.002697 * Math.cos(3 * g) + 0.00148 * Math.sin(3 * g);
+    var ha = Math.acos(Math.cos(90.833 * rad) / (Math.cos(lat * rad) * Math.cos(dec)) - Math.tan(lat * rad) * Math.tan(dec)) / rad;
+    var tz = -d.getTimezoneOffset();
+    return { rise: 720 - 4 * (lon + ha) - eq + tz, set: 720 - 4 * (lon - ha) - eq + tz };
+  }
+  function loc() {
+    var l = null;
+    try { l = JSON.parse(localStorage.getItem('L_loc') || 'null') } catch (e) {}
+    return l ? [+l[0], +l[1]] : [24.71, 46.68];
+  }
+  function isNight() {
+    var d = new Date(), l = loc(), t = sunTimes(d, l[0], l[1]), m = d.getHours() * 60 + d.getMinutes();
+    return m >= t.set || m < t.rise;
+  }
+
+  var dim, styleEl, obs, busy = false;
+  function ensure() {
+    if (!document.body) return false;
+    if (!dim) {
+      dim = document.createElement('div');
+      dim.id = 'lsDim';
+      dim.style.cssText = 'position:fixed;inset:0;background:#000;pointer-events:none;z-index:2147483000;opacity:0;transition:opacity 1.5s';
+      document.body.appendChild(dim);
+    }
+    if (!styleEl) { styleEl = document.createElement('style'); styleEl.id = 'lsStyle'; document.head.appendChild(styleEl); }
+    return true;
+  }
+
+  /* حجم الأيقونات: نكبّر الأيقونات والصور الصغيرة بدون ما نخرّب ترتيب الشاشة */
+  var ICON = { small: 0.85, mid: 1, big: 1.22 };
+  function scaleIcons(f) {
+    if (busy) return; busy = true;
+    var els = document.querySelectorAll('svg,img,.ic,i');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i];
+      if (e.closest && (e.closest('#lnSwitch') || e.closest('.ov') || e.closest('.ytHost') || e.closest('iframe'))) continue;
+      var r = e.getBoundingClientRect();
+      if (!r.width || r.width > 90 || r.height > 90) continue; // الأيقونات بس، مو الصور الكبيرة
+      if (f === 1) { if (e.dataset.lsI) { e.style.transform = e.dataset.lsT || ''; delete e.dataset.lsI } continue }
+      if (!e.dataset.lsI) { e.dataset.lsI = '1'; e.dataset.lsT = e.style.transform || '' }
+      e.style.transform = (e.dataset.lsT ? e.dataset.lsT + ' ' : '') + 'scale(' + f + ')';
+    }
+    setTimeout(function () { busy = false }, 50);
+  }
+
+  function apply() {
+    if (!ensure()) return;
+    var s = get();
+    // الوضع الليلي
+    var on = s.night === 'on' || (s.night === 'auto' && isNight());
+    var lv = { low: 0.22, mid: 0.38, high: 0.55 }[s.nightLvl] || 0.38;
+    dim.style.opacity = on ? lv : 0;
+    document.documentElement.classList.toggle('lsNight', on);
+    // تكبير الواجهة
+    var z = Math.max(70, Math.min(130, +s.zoom || 100)) / 100;
+    document.documentElement.style.zoom = window.__lsOwnZoom ? '' : (z === 1 ? '' : z);
+    if (window.__lsOwnZoom) window.__lsOwnZoom(z);
+    // الأيقونات
+    scaleIcons(ICON[s.icon] || 1);
+  }
+  window.LS_apply = apply;
+
+  function start() {
+    apply();
+    setInterval(apply, 60000);
+    if (window.MutationObserver) {
+      var t; obs = new MutationObserver(function () { if (busy) return; clearTimeout(t); t = setTimeout(function () { scaleIcons(ICON[get().icon] || 1) }, 400) });
+      obs.observe(document.body, { childList: true, subtree: true });
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) apply() });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();

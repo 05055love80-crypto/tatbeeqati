@@ -57,6 +57,9 @@ public class MainActivity extends Activity {
     private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
     private static final int REQ_FILE = 11;
     private static final int REQ_PERM = 12;
+    private static final int REQ_SAVE = 13;
+    private String pendingSave = null;
+    private boolean immersive = false;
 
     private WebView web;
     private FrameLayout root;
@@ -92,6 +95,10 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setMixedContentMode(WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE);
         s.setUserAgentString(s.getUserAgentString() + " TatbeeqatiApp/" + BuildConfig.VERSION_NAME);
+        android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
+        s.setTextZoom(sp.getInt("textZoom", 100));
+        immersive = sp.getBoolean("immersive", false);
+        if (immersive) setFull(true);
 
         final WebViewAssetLoader loader = new WebViewAssetLoader.Builder()
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
@@ -210,6 +217,12 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && (immersive || fullscreen) && customView == null) setFull(true);
+    }
+
+    @Override
     public void onRequestPermissionsResult(int req, String[] p, int[] g) {
         super.onRequestPermissionsResult(req, p, g);
         if (compat != null) compat.onPerms(p, g);
@@ -218,6 +231,18 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int req, int res, Intent data) {
         if (compat != null && compat.onResult(req, res, data)) return;
+        if (req == REQ_SAVE) {
+            boolean ok = false;
+            if (res == RESULT_OK && data != null && data.getData() != null && pendingSave != null) {
+                try (java.io.OutputStream o = getContentResolver().openOutputStream(data.getData())) {
+                    o.write(pendingSave.getBytes("UTF-8"));
+                    ok = true;
+                } catch (Exception ignored) {}
+            }
+            pendingSave = null;
+            web.evaluateJavascript("window.onSaved&&window.onSaved(" + ok + ")", null);
+            return;
+        }
         if (req == REQ_FILE && fileCb != null) {
             Uri[] out = null;
             if (res == RESULT_OK && data != null) {
@@ -403,6 +428,40 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void toast(String m) { MainActivity.this.toast(m); }
+
+        @JavascriptInterface
+        public void setTextZoom(final int z) {
+            getSharedPreferences("shell", MODE_PRIVATE).edit().putInt("textZoom", z).apply();
+            runOnUiThread(() -> web.getSettings().setTextZoom(z));
+        }
+
+        @JavascriptInterface
+        public int getTextZoom() { return getSharedPreferences("shell", MODE_PRIVATE).getInt("textZoom", 100); }
+
+        @JavascriptInterface
+        public void setImmersive(final boolean on) {
+            getSharedPreferences("shell", MODE_PRIVATE).edit().putBoolean("immersive", on).apply();
+            runOnUiThread(() -> { immersive = on; fullscreen = on; setFull(on); });
+        }
+
+        @JavascriptInterface
+        public boolean getImmersive() { return getSharedPreferences("shell", MODE_PRIVATE).getBoolean("immersive", false); }
+
+        @JavascriptInterface
+        public boolean saveAs(String name, String text) {
+            try {
+                pendingSave = text;
+                Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                i.addCategory(Intent.CATEGORY_OPENABLE);
+                i.setType("application/json");
+                i.putExtra(Intent.EXTRA_TITLE, name);
+                startActivityForResult(i, REQ_SAVE);
+                return true;
+            } catch (Exception e) {
+                pendingSave = null;
+                return false;
+            }
+        }
 
         @JavascriptInterface
         public String sharedText() { return sharedText; }
