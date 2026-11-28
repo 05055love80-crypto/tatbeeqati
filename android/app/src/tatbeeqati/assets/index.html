@@ -118,7 +118,8 @@ function draw(){
   drawHero();const L=$('list');L.innerHTML='';
   APPS.filter(a=>cat==='all'||a.c===cat).forEach(a=>{
     const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
-    const upd=inst&&LATEST&&newer(LATEST,iv);
+    // التطبيقات الأصلية القديمة لها أرقام نسخ خاصة فيها، فما نطلب تحديثها إلا لو كانت من بنائنا (1.0.x)
+    const upd=inst&&LATEST&&/^1\.0\.\d+$/.test(iv)&&newer(LATEST,iv);
     const el=document.createElement('div');el.className='app';
     el.innerHTML='<img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
       +(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
