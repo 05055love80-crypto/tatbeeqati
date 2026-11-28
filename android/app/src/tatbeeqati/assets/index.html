@@ -5,37 +5,76 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>تطبيقاتي</title>
 <style>
-  :root{--bg:#0b1020;--card:#151b2e;--line:rgba(255,255,255,.08);--text:#eef2fa;--soft:#97a3bd;--acc:#5bc0be;--blue:#3d7bff}
+  :root{--bg:#0b1020;--bg2:#0b1020;--card:#151b2e;--line:rgba(255,255,255,.08);--text:#eef2fa;--soft:#97a3bd;--acc:#5bc0be;--accT:#06221f;--btn:#3d7bff;--btnT:#fff;--g1:rgba(91,192,190,.22);--g2:rgba(61,123,255,.18);--hero:linear-gradient(135deg,#1d4ed8,#7c3aed);--rad:20px;--blur:0px}
+  body.s-glass{--bg:#140c2c;--bg2:#06243a;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--text:#fff;--soft:#c9c3e6;--acc:#ff7ad9;--accT:#2a0620;--btn:linear-gradient(135deg,#ff7ad9,#7c5cff);--g1:rgba(255,90,200,.45);--g2:rgba(60,180,255,.4);--hero:linear-gradient(135deg,rgba(255,122,217,.55),rgba(124,92,255,.55));--blur:18px;--rad:24px}
+  body.s-light{--bg:#f2f3f7;--bg2:#f2f3f7;--card:#fff;--line:rgba(0,0,0,.06);--text:#111827;--soft:#6b7280;--acc:#0a84ff;--accT:#fff;--btn:#0a84ff;--g1:rgba(10,132,255,.10);--g2:rgba(255,149,0,.08);--hero:linear-gradient(135deg,#0a84ff,#5e5ce6)}
+  body.s-gold{--bg:#0a0907;--bg2:#14110b;--card:#17140e;--line:rgba(212,175,95,.18);--text:#f6eedb;--soft:#b8a986;--acc:#d4af5f;--accT:#1a1305;--btn:linear-gradient(135deg,#f3d98b,#b8892f);--btnT:#1a1305;--g1:rgba(212,175,95,.18);--g2:rgba(120,80,20,.15);--hero:linear-gradient(135deg,#3a2c10,#0e0b06);--rad:16px}
+  body.s-neon{--bg:#05030f;--bg2:#0a0420;--card:rgba(20,12,48,.85);--line:rgba(0,255,224,.22);--text:#e9fbff;--soft:#9aa7d6;--acc:#00ffe0;--accT:#00201c;--btn:#ff2bd6;--g1:rgba(255,43,214,.3);--g2:rgba(0,255,224,.22);--hero:linear-gradient(135deg,#ff2bd6,#3b0aff 60%,#00ffe0);--rad:18px}
+  body.s-sand{--bg:#f5efe4;--bg2:#efe4d1;--card:#fffaf1;--line:rgba(120,80,30,.12);--text:#3a2a17;--soft:#8a7458;--acc:#c2703d;--accT:#fff;--btn:#c2703d;--g1:rgba(194,112,61,.16);--g2:rgba(90,140,110,.14);--hero:linear-gradient(135deg,#c2703d,#8f4a25)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:radial-gradient(700px 400px at 100% -10%,rgba(91,192,190,.22),transparent 60%),radial-gradient(600px 400px at 0% 20%,rgba(61,123,255,.18),transparent 60%),var(--bg);color:var(--text);min-height:100vh;padding:18px 16px 60px}
-  header{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
-  header img{width:52px;height:52px}
-  header b{font-size:24px;display:block}
+  body{margin:0;min-height:100vh;font-family:system-ui,'Noto Sans Arabic',sans-serif;color:var(--text);background:radial-gradient(700px 420px at 100% -10%,var(--g1),transparent 60%),radial-gradient(600px 420px at 0% 30%,var(--g2),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));background-attachment:fixed;padding:18px 16px 90px;transition:background .4s,color .4s}
+  header{display:flex;align-items:center;gap:12px;margin:6px 0 16px}
+  header .t{flex:1}
+  header b{font-size:25px;display:block;letter-spacing:-.3px}
   header span{color:var(--soft);font-size:13px}
-  .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto}
-  .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:20px;padding:8px 16px}
-  .tabs button.on{background:var(--acc);color:#06221f;border-color:transparent}
-  .app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:12px;margin-bottom:10px}
-  .app img{width:58px;height:58px;flex:none}
+  .ib{width:44px;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--text);font-size:20px;display:grid;place-items:center;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur))}
+  .hero{position:relative;overflow:hidden;border-radius:calc(var(--rad) + 6px);padding:18px;margin-bottom:16px;background:var(--hero);color:#fff;display:flex;align-items:center;gap:14px;box-shadow:0 18px 40px rgba(0,0,0,.25);border:1px solid var(--line)}
+  .hero::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.12);left:-60px;top:-90px}
+  .hero img{width:72px;height:72px;border-radius:20px;flex:none;position:relative;z-index:1;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+  .hero .ht{flex:1;min-width:0;position:relative;z-index:1}
+  .hero em{font-style:normal;font-size:11.5px;font-weight:800;background:rgba(255,255,255,.2);padding:3px 9px;border-radius:9px}
+  .hero b{display:block;font-size:22px;margin:6px 0 2px}
+  .hero small{display:block;font-size:13px;opacity:.9;line-height:1.5}
+  .hero .btn{position:relative;z-index:1;background:#fff;color:#111}
+  .tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{flex:none;font:inherit;font-size:14px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--soft);border-radius:20px;padding:8px 16px;backdrop-filter:blur(var(--blur))}
+  .tabs button.on{background:var(--acc);color:var(--accT);border-color:transparent}
+  #list.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+  .app{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--rad);padding:12px;margin-bottom:10px;backdrop-filter:blur(var(--blur));-webkit-backdrop-filter:blur(var(--blur));animation:in .35s ease both}
+  @keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  body.s-light .app,body.s-sand .app{box-shadow:0 4px 16px rgba(0,0,0,.05)}
+  body.s-neon .app{box-shadow:0 0 0 1px rgba(255,43,214,.15),0 0 18px rgba(0,255,224,.08)}
+  .app img{width:58px;height:58px;flex:none;border-radius:16px}
   .app .t{flex:1;min-width:0}
   .app b{display:block;font-size:17px}
   .app small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5}
   .app .v{color:var(--acc);font-size:11.5px;font-weight:700}
-  .btn{flex:none;font:inherit;font-size:14px;font-weight:800;border:0;border-radius:14px;padding:9px 16px;background:var(--blue);color:#fff}
+  #list.grid .app{flex-direction:column;text-align:center;margin:0;padding:16px 12px}
+  #list.grid .app img{width:70px;height:70px;border-radius:20px}
+  #list.grid .app small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  #list.grid .btn{width:100%}
+  .btn{flex:none;font:inherit;font-size:14px;font-weight:800;border:0;border-radius:14px;padding:9px 16px;background:var(--btn);color:var(--btnT)}
   .btn.open{background:transparent;border:1px solid var(--line);color:var(--text)}
   .btn.upd{background:#ffb020;color:#2a1a00}
-  .note{background:rgba(255,176,32,.1);border:1px solid rgba(255,176,32,.3);color:#ffd27a;border-radius:16px;padding:12px;font-size:13.5px;line-height:1.7;margin-bottom:14px;display:none}
+  .note{background:rgba(255,176,32,.12);border:1px solid rgba(255,176,32,.35);color:#d89400;border-radius:16px;padding:12px;font-size:13.5px;line-height:1.7;margin-bottom:14px;display:none}
+  body:not(.s-light):not(.s-sand) .note{color:#ffd27a}
   .note.show{display:block}
   .note button{font:inherit;font-weight:800;margin-top:8px;border:0;border-radius:10px;padding:6px 12px;background:#ffb020;color:#2a1a00}
-  #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#222a40;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+  #toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(20px);background:#222a40;color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90%;z-index:60}
   #toast.show{opacity:1;transform:translateX(-50%)}
+  /* لوحة الأشكال */
+  #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:40}
+  #sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;background:var(--bg2);color:var(--text);border-radius:26px 26px 0 0;padding:14px 18px 26px;transform:translateY(105%);transition:transform .3s;border-top:1px solid var(--line);box-shadow:0 -20px 50px rgba(0,0,0,.35)}
+  body.sh #sheetBg{opacity:1;pointer-events:auto}body.sh #sheet{transform:none}
+  #sheet .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px}
+  #sheet h3{margin:0 0 12px;font-size:18px}
+  .sw{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .sw button{font:inherit;font-size:13px;font-weight:700;border:2px solid transparent;border-radius:16px;padding:0 0 8px;background:var(--card);color:var(--text);overflow:hidden}
+  .sw button i{display:block;height:58px;margin-bottom:6px}
+  .sw button.on{border-color:var(--acc)}
+  .lay{display:flex;gap:10px}
+  .lay button{flex:1;font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--card);color:var(--text)}
+  .lay button.on{background:var(--acc);color:var(--accT);border-color:transparent}
 </style>
 </head>
 <body>
 <header>
   <svg width="52" height="52" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#g)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>
-  <div><b>تطبيقاتي</b><span>كل تطبيقات أبو نواف في مكان واحد</span></div>
+  <div class="t"><b>تطبيقاتي</b><span>كل تطبيقات أبو نواف في مكان واحد</span></div>
+  <button class="ib" id="skinBtn" aria-label="الشكل">🎨</button>
 </header>
+<div id="hero"></div>
 
 <div class="note" id="permNote">أول مرة لازم تسمح لـ«تطبيقاتي» يثبّت تطبيقات. اضغط الزر، فعّل «السماح من هذا المصدر»، وارجع.<br><button id="permBtn">اسمح بالتثبيت</button></div>
 <div class="note" id="newNote"></div>
@@ -48,6 +87,12 @@
 </div>
 <div id="list"></div>
 <div id="toast"></div>
+<div id="sheetBg"></div>
+<div id="sheet"><div class="grab"></div><h3>🎨 اختر شكل تطبيقاتي</h3>
+  <div class="sw" id="skins"></div>
+  <h3>طريقة العرض</h3>
+  <div class="lay"><button data-l="list">☰ قائمة</button><button data-l="grid">▦ مربعات</button></div>
+</div>
 
 <script>
 const REPO='05055love80-crypto/tatbeeqati';
@@ -70,7 +115,7 @@ const num=v=>(v||'').replace(/^v/,'').split('.').map(x=>+x||0);
 function newer(a,b){const x=num(a),y=num(b);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 
 function draw(){
-  const L=$('list');L.innerHTML='';
+  drawHero();const L=$('list');L.innerHTML='';
   APPS.filter(a=>cat==='all'||a.c===cat).forEach(a=>{
     const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
     const upd=inst&&LATEST&&newer(LATEST,iv);
@@ -84,6 +129,22 @@ function draw(){
     el.appendChild(b);L.appendChild(el);
   });
 }
+
+/* الأشكال */
+const SKINS=[['dark','ليلي','linear-gradient(135deg,#0b1020,#1d4ed8)'],['glass','زجاجي','linear-gradient(135deg,#ff7ad9,#7c5cff,#3cb4ff)'],['light','فاتح','linear-gradient(135deg,#ffffff,#dfe7f5)'],['gold','ذهبي','linear-gradient(135deg,#0a0907,#d4af5f)'],['neon','نيون','linear-gradient(135deg,#ff2bd6,#3b0aff,#00ffe0)'],['sand','رملي','linear-gradient(135deg,#f5efe4,#c2703d)']];
+let SK=localStorage.getItem('skin')||'dark',LAY=localStorage.getItem('lay')||'list';
+function applySkin(){document.body.className=document.body.className.replace(/\bs-\w+/g,'').trim();if(SK!=='dark')document.body.classList.add('s-'+SK);
+  $('list').classList.toggle('grid',LAY==='grid');
+  $('skins').innerHTML=SKINS.map(k=>'<button data-s="'+k[0]+'" class="'+(k[0]===SK?'on':'')+'"><i style="background:'+k[2]+'"></i>'+k[1]+'</button>').join('');
+  $('skins').querySelectorAll('button').forEach(b=>b.onclick=()=>{SK=b.dataset.s;localStorage.setItem('skin',SK);applySkin()});
+  document.querySelectorAll('.lay button').forEach(b=>{b.classList.toggle('on',b.dataset.l===LAY);b.onclick=()=>{LAY=b.dataset.l;localStorage.setItem('lay',LAY);applySkin()}})}
+$('skinBtn').onclick=()=>document.body.classList.add('sh');
+$('sheetBg').onclick=()=>document.body.classList.remove('sh');
+function drawHero(){const a=APPS.find(x=>x.id==='lanshrati')||APPS[0];if(!a){$('hero').innerHTML='';return}
+  const inst=APP&&Android.isInstalled(a.pkg);
+  $('hero').innerHTML='<div class="hero"><img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="ht"><em>⭐ تطبيق مميّز</em><b>'+a.n+'</b><small>'+a.d+'</small></div><button class="btn" id="heroBtn">'+(inst?'افتح':'ثبّت')+'</button></div>';
+  $('heroBtn').onclick=()=>inst?(Android.openApp(a.pkg)||toast('ما انفتح')):install(a)}
+applySkin();
 function install(a){
   if(!APP){location.href=url(a);return}
   if(!Android.canInstall()){ $('permNote').classList.add('show'); Android.allowInstall(); return }
