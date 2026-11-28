@@ -2022,5 +2022,16 @@ function blackOn(){
 <button id="lnSwitch" style="position:fixed;left:0;top:50%;transform:translateY(-50%);z-index:2147483001;font:700 13px sans-serif;color:#fff;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.3);border-left:0;border-radius:0 14px 14px 0;padding:14px 6px;writing-mode:vertical-rl">⇄ لانشراتي</button>
 <script>document.getElementById('lnSwitch').onclick=function(){location.href='../../index.html#pick'};</script>
 <script src="../../ls.js"></script>
+<script>
+/* لانشراتي: يتابع مكان مربع اليوتيوب والخريطة باستمرار، عشان لو تغيّر ترتيب الشاشة يلحقه المربع */
+(function(){if(typeof place!=='function'||typeof syncYT!=='function')return;var last=new Map();
+  place=function(br,b){if(!br)return;
+    var a=b&&b.querySelector('.ytarea');var r=a&&a.getBoundingClientRect();
+    if(!b||!r||r.width<20){if(last.get(br)!=='off'){br.hide();last.set(br,'off')}return}
+    var v=window.visualViewport,d=(window.devicePixelRatio||1)*((v&&v.scale)||1),ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;
+    var k=[r.left-ox,r.top-oy,r.width,r.height].map(function(x){return Math.round(x*d)});
+    var key=k.join(',');if(last.get(br)===key)return;last.set(br,key);br.show(k[0],k[1],k[2],k[3])};
+  setInterval(function(){try{syncYT()}catch(e){}},500)})();
+</script>
 </body>
 </html>
