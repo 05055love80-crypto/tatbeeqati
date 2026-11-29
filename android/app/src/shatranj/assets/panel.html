@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>مساعد الشطرنج</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;background:#16181d;color:#eef0f3;font-family:system-ui,"Segoe UI",Tahoma,sans-serif}
+  body{display:flex;flex-direction:column;padding:6px;gap:6px;overflow:hidden}
+  #tip{background:#22262e;border-radius:12px;padding:8px 10px;font-size:14px;line-height:1.45;min-height:44px;display:flex;align-items:center;gap:8px}
+  #tip b{color:#7ee787}
+  #tip .ic{font-size:20px}
+  #tip.wait b{color:#ffd166}
+  #tip.over b{color:#ff7b72}
+  #wrap{flex-shrink:0;position:relative;width:100%;max-width:min(100%, calc(100vh - 128px));margin:0 auto;aspect-ratio:1/1}
+  #board{position:absolute;inset:0;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:8px;overflow:hidden;direction:ltr}
+  .sq{position:relative;display:flex;align-items:center;justify-content:center}
+  .l{background:#eeeed2}.d{background:#769656}
+  .sq img{width:92%;height:92%;pointer-events:none}
+  .sq.sel{box-shadow:inset 0 0 0 100px rgba(255,214,0,.45)}
+  .sq.last{box-shadow:inset 0 0 0 100px rgba(255,235,59,.32)}
+  .sq.chk{background:radial-gradient(circle,#ff3b30 0,#ff3b3080 40%,transparent 75%)}
+  .sq .dot{position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(0,0,0,.25)}
+  .sq .ring{position:absolute;inset:4%;border-radius:50%;border:4px solid rgba(0,0,0,.25)}
+  .co{position:absolute;font:700 9px sans-serif;opacity:.7}
+  .co.f{right:2px;bottom:1px}.co.r{left:2px;top:1px}
+  .l .co{color:#769656}.d .co{color:#eeeed2}
+  #arrows{position:absolute;inset:0;pointer-events:none}
+  #bar{flex-shrink:0;direction:ltr;height:6px;border-radius:3px;background:#333;overflow:hidden}
+  #bar i{display:block;height:100%;width:50%;background:#e8e8e8;transition:width .4s}
+  #btns{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  button{border:0;border-radius:10px;background:#2b3039;color:#eef0f3;font:600 12px system-ui,sans-serif;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  button span{font-size:17px}
+  button:active{background:#3a404c}
+  button.go{background:#2f7d3a}
+  #promo{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;gap:6px;border-radius:8px}
+  #promo img{width:22%;background:#eeeed2;border-radius:10px;padding:4px}
+  #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
+</style>
+</head>
+<body>
+<div id="tip"><span class="ic">♞</span><div id="tipTxt">...</div></div>
+<div id="wrap">
+  <div id="board"></div>
+  <svg id="arrows" viewBox="0 0 8 8"></svg>
+  <div id="promo"></div>
+</div>
+<div id="bar"><i></i></div>
+<div id="btns">
+  <button id="bPlay" class="go"><span>✔</span>لعبتها</button>
+  <button id="bUndo"><span>↩</span>تراجع</button>
+  <button id="bColor"><span>♔</span>لوني</button>
+  <button id="bPower"><span>⚡</span>عادي</button>
+  <button id="bNew"><span>⟳</span>جديد</button>
+</div>
+<div id="toast"></div>
+
+<script src="pieces.js"></script>
+<script src="engine.js"></script>
+<script>
+(function(){
+  var E = window.Engine;
+  var NAMES = {1:'البيدق',2:'الحصان',3:'الفيل',4:'الطابية',5:'الوزير',6:'الملك'};
+  var POWER = [{n:'سريع',ms:500},{n:'عادي',ms:1500},{n:'قوي',ms:4000}];
+  var KEY = 'chessHelper.v1';
+  var st = load();
+  var pos, sel = -1, targets = [], hint = null, thinkId = 0, worker = null, pendingPromo = null;
+
+  function load(){
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.moves) return s; } catch(e){}
+    return { moves: [], me: 'w', power: 1 };
+  }
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
+
+  function rebuild(){
+    pos = new E.Pos().load(E.START);
+    var ok = [];
+    for (var i = 0; i < st.moves.length; i++) {
+      var m = find(st.moves[i]); if (!m) break;
+      pos.make(m); ok.push(st.moves[i]);
+    }
+    st.moves = ok;
+  }
+  function find(u){ var lg = pos.legal(); for (var i=0;i<lg.length;i++) if (E.uci(lg[i])===u) return lg[i]; return 0; }
+
+  // ====== المحرك (في الخلفية) ======
+  try {
+    worker = new Worker('engine.js');
+    worker.onmessage = function(e){ var d=e.data; if (d.id!==thinkId) return; onResult(d); };
+    worker.onerror = function(){ worker = null; };
+  } catch(e){ worker = null; }
+
+  function ask(){
+    hint = null; thinkId++;
+    var id = thinkId, ms = POWER[st.power].ms;
+    if (worker) {
+      worker.postMessage({ id:id, fen:E.START, moves:st.moves, ms:ms });
+    } else {
+      setTimeout(function(){
+        if (id !== thinkId) return;
+        var p = new E.Pos().load(pos.fen());
+        var r = E.think(p, ms);
+        onResult({ id:id, done:true, move:r&&E.uci(r.move), score:r?r.score:0, depth:r?r.depth:0, mate:r&&r.mate });
+      }, 30);
+    }
+  }
+
+  function onResult(d){
+    if (!d.move) return;
+    hint = d;
+    if (d.done) { drawArrow(); tipHint(d); evalBar(d); }
+    else if (d.depth >= 4) { drawArrow(); tipHint(d, true); evalBar(d); }
+  }
+
+  function myTurn(){ return (pos.side === 1 ? 'w' : 'b') === st.me; }
+
+  function update(){
+    render(); drawArrow();
+    var lg = pos.legal();
+    if (!lg.length) {
+      var mate = pos.inCheck();
+      var meLost = mate && myTurn();
+      tip(mate ? (meLost ? '<b>كش مات</b> — خسرت هالمرة، جرّب جديد' : '<b>كش مات! 🏆</b> فزت على الكمبيوتر') : '<b>تعادل</b> (ما فيه نقلات)', 'over', mate ? '🏁' : '🤝');
+      return;
+    }
+    if (myTurn()) {
+      tip('أفكر في أفضل نقلة لك…', 'wait', '🤔');
+      ask();
+    } else {
+      thinkId++; hint = null; drawArrow();
+      tip('دور الكمبيوتر: <b>حرّك هنا النقلة اللي سواها</b>', 'wait', '👆');
+    }
+  }
+
+  function tipHint(d, partial){
+    var m = find(d.move); if (!m) return;
+    var from = E.mF(m), to = E.mT(m), pc = Math.abs(pos.b[from]);
+    var txt = '<b>' + NAMES[pc] + ' من ' + E.sqName(from) + ' إلى ' + E.sqName(to) + '</b>';
+    if (E.mFl(m) === 2) txt = '<b>تبييت ' + (to > from ? 'قصير' : 'طويل') + '</b>';
+    if (E.mP(m)) txt += ' وترقيه ' + NAMES[E.mP(m)];
+    var extra = '';
+    if (d.mate > 0) extra = ' — كش مات بعد ' + d.mate + ' 🔥';
+    else if (d.mate < 0) extra = ' — وضعك صعب';
+    tip('أفضل نقلة: ' + txt + extra + (partial ? ' …' : ''), '', '✅');
+  }
+
+  function evalBar(d){
+    var s = d.mate ? (d.mate > 0 ? 1000 : -1000) : d.score; // من منظوري (دوري)
+    var pct = 50 + 50 * Math.tanh(s / 500);
+    document.querySelector('#bar i').style.width = pct + '%';
+  }
+
+  function tip(html, cls, ic){
+    var t = document.getElementById('tip');
+    t.className = cls || ''; document.getElementById('tipTxt').innerHTML = html;
+    t.querySelector('.ic').textContent = ic || '♞';
+  }
+
+  // ====== اللوحة ======
+  var boardEl = document.getElementById('board');
+  function sqAt(r, c){ // r,c على الشاشة -> مربع 0x88
+    var rank = st.me === 'w' ? 7 - r : r, file = st.me === 'w' ? c : 7 - c;
+    return rank * 16 + file;
+  }
+  function screenOf(s){ var rank = s >> 4, file = s & 7;
+    return st.me === 'w' ? { r: 7 - rank, c: file } : { r: rank, c: 7 - file }; }
+
+  function render(){
+    var last = st.moves.length ? st.moves[st.moves.length-1] : null;
+    var lf = last ? E.sqOf(last.slice(0,2)) : -1, lt = last ? E.sqOf(last.slice(2,4)) : -1;
+    var chk = pos.inCheck() ? (pos.side === 1 ? pos.kw : pos.kb) : -1;
+    var h = '';
+    for (var r = 0; r < 8; r++) for (var c = 0; c < 8; c++) {
+      var s = sqAt(r, c), v = pos.b[s], light = ((s >> 4) + (s & 7)) % 2 === 1;
+      var cls = 'sq ' + (light ? 'l' : 'd');
+      if (s === sel) cls += ' sel'; else if (s === lf || s === lt) cls += ' last';
+      if (s === chk) cls += ' chk';
+      h += '<div class="' + cls + '" data-s="' + s + '">';
+      if (c === 7) h += '<span class="co r">' + ((s >> 4) + 1) + '</span>';
+      if (r === 7) h += '<span class="co f">' + 'abcdefgh'[s & 7] + '</span>';
+      if (v) h += '<img src="' + PIECES[(v > 0 ? 'w' : 'b') + ' PNBRQK'[Math.abs(v)]] + '">';
+      if (targets.indexOf(s) >= 0) h += v ? '<i class="ring"></i>' : '<i class="dot"></i>';
+      h += '</div>';
+    }
+    boardEl.innerHTML = h;
+  }
+
+  function drawArrow(){
+    var svg = document.getElementById('arrows');
+    if (!hint || !hint.move || !myTurn()) { svg.innerHTML = ''; return; }
+    var a = screenOf(E.sqOf(hint.move.slice(0,2))), b = screenOf(E.sqOf(hint.move.slice(2,4)));
+    var x1 = a.c + .5, y1 = a.r + .5, x2 = b.c + .5, y2 = b.r + .5;
+    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+    var ex = x2 - ux * .32, ey = y2 - uy * .32;
+    svg.innerHTML =
+      '<defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.4" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="#1fb34a"/></marker></defs>' +
+      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + ex + '" y2="' + ey + '" stroke="#1fb34a" stroke-opacity=".85" stroke-width=".2" stroke-linecap="round" marker-end="url(#ah)"/>';
+  }
+
+  boardEl.addEventListener('click', function(e){
+    var el = e.target.closest('.sq'); if (!el || pendingPromo) return;
+    var s = +el.dataset.s, v = pos.b[s];
+    if (sel >= 0 && targets.indexOf(s) >= 0) { tryMove(sel, s); return; }
+    if (v && (v > 0 ? 1 : -1) === pos.side) {
+      sel = s; targets = pos.legal().filter(function(m){ return E.mF(m) === s; }).map(E.mT);
+    } else { sel = -1; targets = []; }
+    render(); drawArrow();
+  });
+
+  function tryMove(f, t){
+    var cands = pos.legal().filter(function(m){ return E.mF(m) === f && E.mT(m) === t; });
+    sel = -1; targets = [];
+    if (!cands.length) { render(); return; }
+    if (cands.length > 1) { askPromo(cands); return; }
+    play(E.uci(cands[0]));
+  }
+
+  function askPromo(cands){
+    var box = document.getElementById('promo'), c = pos.side === 1 ? 'w' : 'b';
+    pendingPromo = cands;
+    box.innerHTML = [5,4,3,2].map(function(p){ return '<img data-p="' + p + '" src="' + PIECES[c + ' PNBRQK'[p]] + '">'; }).join('');
+    box.style.display = 'flex';
+    box.onclick = function(e){
+      var p = +(e.target.dataset.p || 0); if (!p) return;
+      var m = pendingPromo.filter(function(x){ return E.mP(x) === p; })[0];
+      box.style.display = 'none'; pendingPromo = null;
+      if (m) play(E.uci(m)); else render();
+    };
+  }
+
+  function play(u){
+    var m = find(u); if (!m) return;
+    pos.make(m); st.moves.push(u); save(); update();
+  }
+
+  // ====== الأزرار ======
+  function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.style.opacity = 1;
+    clearTimeout(toast.t); toast.t = setTimeout(function(){ el.style.opacity = 0; }, 1800); }
+
+  document.getElementById('bPlay').onclick = function(){
+    if (hint && hint.move && myTurn()) play(hint.move);
+    else toast(myTurn() ? 'انتظر شوي، أفكر…' : 'حرّك نقلة الكمبيوتر أول');
+  };
+  document.getElementById('bUndo').onclick = function(){
+    if (!st.moves.length) return;
+    st.moves.pop(); save(); rebuild(); sel = -1; targets = []; update();
+  };
+  document.getElementById('bNew').onclick = function(){
+    st.moves = []; save(); rebuild(); sel = -1; targets = []; update(); toast('لعبة جديدة ♟');
+  };
+  document.getElementById('bColor').onclick = function(){
+    st.me = st.me === 'w' ? 'b' : 'w'; save(); paintBtns(); sel = -1; targets = []; update();
+    toast(st.me === 'w' ? 'أنت تلعب بالأبيض' : 'أنت تلعب بالأسود');
+  };
+  document.getElementById('bPower').onclick = function(){
+    st.power = (st.power + 1) % POWER.length; save(); paintBtns(); toast('قوة التفكير: ' + POWER[st.power].n);
+    if (myTurn()) update();
+  };
+  function paintBtns(){
+    document.querySelector('#bColor span').textContent = st.me === 'w' ? '♔' : '♚';
+    document.querySelector('#bPower').innerHTML = '<span>⚡</span>' + POWER[st.power].n;
+  }
+
+  // لما تتغير اللعبة من نافذة ثانية (التطبيق ↔ الفقاعة)
+  window.addEventListener('storage', function(e){ if (e.key === KEY) { st = load(); rebuild(); paintBtns(); update(); } });
+  window.reloadGame = function(){ st = load(); rebuild(); paintBtns(); update(); };
+
+  rebuild(); paintBtns(); update();
+})();
+</script>
+</body>
+</html>
