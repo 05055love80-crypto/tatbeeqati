@@ -18,6 +18,11 @@
   .steps b{color:#7ee787}
   .steps ol{margin:4px 0 0;padding-inline-start:20px}
   h2{font-size:16px;margin:18px 0 8px;color:#c9d1d9}
+  .stat{background:#1a1d23;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:14px;line-height:1.8}
+  .stat .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .stat button{border:0;border-radius:10px;background:#2f7d3a;color:#fff;font:700 13px system-ui,sans-serif;padding:6px 12px}
+  .stat .err{color:#ff7b72;font-size:12px;direction:ltr;text-align:left;word-break:break-all}
+  .stat .tiny{color:#9aa3ad;font-size:12px}
   iframe{width:100%;height:min(560px, calc(100vw + 120px));border:0;border-radius:16px;background:#16181d;display:block}
 </style>
 </head>
@@ -27,6 +32,8 @@
 
   <button class="big" id="start">🟢 شغّل المساعد فوق التطبيقات</button>
   <button class="big stop" id="stop">إيقاف الفقاعة</button>
+
+  <div class="stat" id="stat"></div>
 
   <div class="steps">
     <b>طريقة الاستخدام:</b>
@@ -46,7 +53,20 @@
   document.getElementById('start').onclick = function(){
     if (has()) Chess.startBubble(); else alert('هذا الزر يشتغل داخل التطبيق');
   };
-  document.getElementById('stop').onclick = function(){ if (has()) Chess.stopBubble(); };
+  document.getElementById('stop').onclick = function(){ if (has()) Chess.stopBubble(); setTimeout(onChessStatus, 300); };
+  window.onChessStatus = function(){
+    var el = document.getElementById('stat');
+    if (!has()) { el.style.display = 'none'; return; }
+    var s = {}; try { s = JSON.parse(Chess.status()); } catch(e){}
+    var h = '<div class="row"><span>' + (s.perm ? '✅ الظهور فوق التطبيقات: مسموح' : '❌ الظهور فوق التطبيقات: مو مسموح') + '</span>'
+          + (s.perm ? '' : '<button onclick="Chess.openPermission()">اسمح</button>') + '</div>'
+          + '<div>' + (s.on ? '🟢 الفقاعة ظاهرة الحين' : '⚪ الفقاعة مطفية') + '</div>';
+    if (s.xiaomi) h += '<div class="row"><span>📱 جوالك شاومي: فعّل «عرض النوافذ المنبثقة أثناء العمل في الخلفية»</span><button onclick="Chess.openXiaomi()">افتح</button></div>';
+    if (s.err) h += '<div class="err">' + s.err.replace(/</g,'&lt;') + '</div>';
+    h += '<div class="tiny">' + (s.phone || '') + '</div>';
+    el.innerHTML = h;
+  };
+  onChessStatus(); setInterval(onChessStatus, 2000);
   // لما ترجع للتطبيق: حمّل آخر حالة للعبة (لو تغيّرت من الفقاعة)
   document.addEventListener('visibilitychange', function(){
     if (document.hidden) return;
