@@ -29,11 +29,16 @@
   #arrows{position:absolute;inset:0;pointer-events:none}
   #bar{flex-shrink:0;direction:ltr;height:6px;border-radius:3px;background:#333;overflow:hidden}
   #bar i{display:block;height:100%;width:50%;background:#e8e8e8;transition:width .4s}
-  #btns{flex-shrink:0;display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+  #btns{flex-shrink:0;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
   button{border:0;border-radius:10px;background:#2b3039;color:#eef0f3;font:600 12px system-ui,sans-serif;padding:8px 2px;display:flex;flex-direction:column;align-items:center;gap:2px}
   button span{font-size:17px}
   button:active{background:#3a404c}
   button.go{background:#2f7d3a}
+  button.on{background:#1f6feb}
+  /* الوضع المصغّر وقت الربط: بس سطر النصيحة */
+  body.compact{padding:4px}
+  body.compact #wrap,body.compact #bar,body.compact #btns{display:none}
+  body.compact #tip{min-height:0;height:100%;font-size:15px;padding:6px 10px}
   #promo{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;gap:6px;border-radius:8px}
   #promo img{width:22%;background:#eeeed2;border-radius:10px;padding:4px}
   #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
@@ -48,6 +53,7 @@
 </div>
 <div id="bar"><i></i></div>
 <div id="btns">
+  <button id="bLink"><span>🔗</span>ربط</button>
   <button id="bPlay" class="go"><span>✔</span>لعبتها</button>
   <button id="bUndo"><span>↩</span>تراجع</button>
   <button id="bColor"><span>♔</span>لوني</button>
@@ -85,16 +91,22 @@
   function find(u){ var lg = pos.legal(); for (var i=0;i<lg.length;i++) if (E.uci(lg[i])===u) return lg[i]; return 0; }
 
   // ====== المحرك (في الخلفية) ======
-  try {
-    worker = new Worker('engine.js');
-    worker.onmessage = function(e){ var d=e.data; if (d.id!==thinkId) return; onResult(d); };
-    worker.onerror = function(){ worker = null; };
-  } catch(e){ worker = null; }
+  var busy = false;
+  function newWorker(){
+    try {
+      worker = new Worker('engine.js');
+      worker.onmessage = function(e){ var d=e.data; if (d.done) busy = false; if (d.id!==thinkId) return; onResult(d); };
+      worker.onerror = function(){ worker = null; };
+    } catch(e){ worker = null; }
+  }
+  newWorker();
 
   function ask(){
     hint = null; thinkId++;
     var id = thinkId, ms = POWER[st.power].ms;
+    if (worker && busy) { try { worker.terminate(); } catch(e){} newWorker(); } // نلغي التفكير القديم
     if (worker) {
+      busy = true;
       worker.postMessage({ id:id, fen:E.START, moves:st.moves, ms:ms });
     } else {
       setTimeout(function(){
@@ -265,6 +277,88 @@
   // لما تتغير اللعبة من نافذة ثانية (التطبيق ↔ الفقاعة)
   window.addEventListener('storage', function(e){ if (e.key === KEY) { st = load(); rebuild(); paintBtns(); update(); } });
   window.reloadGame = function(){ st = load(); rebuild(); paintBtns(); update(); };
+
+  // ====== الربط التلقائي مع تطبيق الشطرنج (قراءة الشاشة) ======
+  var HAS_LINK = typeof window.Link !== 'undefined';
+  var link = { on:false, last:'', done:'', miss:0, base:null };
+  if (!HAS_LINK) document.getElementById('bLink').style.display = 'none', document.getElementById('btns').style.gridTemplateColumns = 'repeat(5,1fr)';
+
+  document.getElementById('bLink').onclick = function(){
+    if (!HAS_LINK) return;
+    if (link.on) { Link.stop(); setLinked(false); toast('وقفت الربط'); }
+    else { Link.start(); tip('اختار <b>الشاشة كاملة</b> أو تطبيق الشطرنج، وخلّ اللوحة ظاهرة…', 'wait', '🔗'); }
+  };
+  function setLinked(on){
+    link.on = on; link.last = link.done = ''; link.miss = 0; link.base = null;
+    document.getElementById('bLink').className = on ? 'on' : '';
+    document.querySelector('#bLink').innerHTML = '<span>🔗</span>' + (on ? 'مربوط' : 'ربط');
+    if (!on && HAS_LINK) try { Link.mark(-1, -1); } catch(e){}
+  }
+  window.onLinkState = function(on, msg){ setLinked(!!on); if (msg) tip(msg, on ? '' : 'over', on ? '🔗' : '⚠️'); if (on) update(); };
+  window.setCompact = function(c){ document.body.classList.toggle('compact', !!c); };
+  document.getElementById('tip').onclick = function(){ if (HAS_LINK && document.body.classList.contains('compact')) Link.expand(); };
+
+  // مربع اللعبة -> رقمه على الشاشة (0 = فوق يسار)
+  function scr(sq){ var r = sq >> 4, f = sq & 7; return st.me === 'w' ? (7 - r) * 8 + f : r * 8 + (7 - f); }
+  function occOf(p){ var o = new Array(64).fill(0); for (var s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; } if (p.b[s]) o[scr(s)] = 1; } return o; }
+  function same(a, b, ex){ for (var i = 0; i < 64; i++) if (!ex[i] && a[i] !== b[i]) return false; return true; }
+  var START_OCC = (function(){ var o = []; for (var i = 0; i < 64; i++) o.push(i < 16 || i >= 48 ? 1 : 0); return o; })();
+
+  function occFromStd(std){
+    var v = std.slice().sort(function(a,b){ return a - b; }), best = -1, th = 12;
+    for (var k = 1; k < 64; k++) {
+      var a = v.slice(0, k), b = v.slice(k);
+      var ma = a.reduce(function(x,y){return x+y;},0) / a.length, mb = b.reduce(function(x,y){return x+y;},0) / b.length;
+      var bc = a.length * b.length * (ma - mb) * (ma - mb);
+      if (bc > best) { best = bc; th = (v[k-1] + v[k]) / 2; }
+    }
+    th = Math.max(th, 10);
+    return std.map(function(x){ return x > th ? 1 : 0; });
+  }
+  function rgbDiff(d, i){ if (!link.base) return 0; var s = 0; for (var k = 0; k < 3; k++) s += Math.abs(d.rgb[i*3+k] - link.base[i*3+k]); return s; }
+
+  window.onScan = function(d){
+    if (!link.on) return;
+    var det = occFromStd(d.std), ex = d.ex || new Array(64).fill(0), key = det.join('');
+    if (key !== link.last) { link.last = key; return; } // ننتظر لين تثبت الصورة (الحركة تخلص)
+    if (key === link.done) return;
+    // بداية لعبة: نعرف لونك من القطع اللي تحت (الأبيض أفتح)
+    if (same(det, START_OCC, ex)) {
+      var top = 0, bot = 0; for (var i = 0; i < 16; i++) { top += d.lum[i]; bot += d.lum[48 + i]; }
+      var me = bot > top ? 'w' : 'b';
+      if (me !== st.me || st.moves.length) { st.me = me; st.moves = []; save(); rebuild(); paintBtns(); link.done = key; link.base = d.rgb; update(); toast(me === 'w' ? 'لعبة جديدة: أنت بالأبيض ♔' : 'لعبة جديدة: أنت بالأسود ♚'); return; }
+    }
+    var exp = occOf(pos);
+    if (same(det, exp, ex)) { link.done = key; link.base = d.rgb; link.miss = 0; return; }
+    // نقلة وحدة؟
+    var lg = pos.legal(), c = [];
+    for (var j = 0; j < lg.length; j++) { pos.make(lg[j]); if (same(occOf(pos), det, ex)) c.push(lg[j]); pos.unmake(); }
+    if (c.length) {
+      c.sort(function(a, b){ return (rgbDiff(d, scr(E.mT(b))) - rgbDiff(d, scr(E.mT(a)))) || ((E.mP(b) === 5) - (E.mP(a) === 5)); });
+      link.done = key; link.base = d.rgb; link.miss = 0; play(E.uci(c[0])); return;
+    }
+    // نقلتين ورا بعض (لو فاتنا وحدة)؟
+    for (j = 0; j < lg.length; j++) {
+      pos.make(lg[j]); var lg2 = pos.legal();
+      for (var k2 = 0; k2 < lg2.length; k2++) {
+        pos.make(lg2[k2]); var ok = same(occOf(pos), det, ex); pos.unmake();
+        if (ok) { var u1 = E.uci(lg[j]), u2 = E.uci(lg2[k2]); pos.unmake(); link.done = key; link.base = d.rgb; st.moves.push(u1); rebuild(); play(u2); return; }
+      }
+      pos.unmake();
+    }
+    if (++link.miss === 3) tip('اللوحة في اللعبة <b>مو نفس</b> اللوحة عندي. إذا بديت لعبة جديدة رجّع القطع لمكانها أو اضغط جديد', 'over', '⚠️');
+  };
+
+  // نرسم إطار أخضر على المربعين في لوحة اللعبة الحقيقية
+  var _drawArrow = drawArrow;
+  drawArrow = function(){
+    _drawArrow();
+    if (!HAS_LINK || !link.on) return;
+    try {
+      if (hint && hint.move && myTurn()) Link.mark(scr(E.sqOf(hint.move.slice(0,2))), scr(E.sqOf(hint.move.slice(2,4))));
+      else Link.mark(-1, -1);
+    } catch(e){}
+  };
 
   rebuild(); paintBtns(); update();
 })();

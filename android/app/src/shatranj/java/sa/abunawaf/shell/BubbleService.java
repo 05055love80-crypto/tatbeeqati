@@ -13,6 +13,7 @@ import android.os.IBinder;
 /** خدمة بسيطة تبقي الفقاعة شغّالة وأنت في تطبيق ثاني */
 public class BubbleService extends Service {
     static volatile boolean running = false;
+    private Notification notif;
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -26,7 +27,16 @@ public class BubbleService extends Service {
 
     @Override
     public int onStartCommand(Intent i, int f, int id) {
-        if (i != null && "stop".equals(i.getAction())) { Bubble.hide(); stopSelf(); }
+        if (i != null && "stop".equals(i.getAction())) { Link.stop(null); Bubble.hide(); stopSelf(); }
+        if (i != null && "proj".equals(i.getAction())) {
+            // لازم نعلن إننا نصوّر الشاشة قبل ما نبدأ (أندرويد 10 وفوق)
+            try {
+                if (Build.VERSION.SDK_INT >= 34) startForeground(7, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+                else if (Build.VERSION.SDK_INT >= 29) startForeground(7, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+            } catch (Throwable e) { Bubble.lastError = "تصوير الشاشة: " + e; }
+            Intent data = i.getParcelableExtra("data");
+            if (data != null) Link.begin(this, i.getIntExtra("code", 0), data);
+        }
         return START_NOT_STICKY;
     }
 
@@ -49,6 +59,7 @@ public class BubbleService extends Service {
                 .setOngoing(true)
                 .addAction(0, "إيقاف", stop);
         Notification n = b.build();
+        notif = n;
         if (Build.VERSION.SDK_INT >= 34) startForeground(7, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
         else startForeground(7, n);
     }
@@ -56,6 +67,7 @@ public class BubbleService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        Link.stop(null);
         Bubble.hide();
         super.onDestroy();
     }

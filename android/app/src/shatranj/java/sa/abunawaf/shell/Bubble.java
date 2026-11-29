@@ -43,6 +43,9 @@ public class Bubble {
     private WebView web;
     private WindowManager.LayoutParams bp, pp;
     private boolean panelShown = false;
+    boolean compact = false;
+    private int fullW, fullH, fullX, fullY;
+    private final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
 
     private int dp(float v) { return Math.round(v * ctx.getResources().getDisplayMetrics().density); }
     private android.content.SharedPreferences sp() { return ctx.getSharedPreferences("chess", 0); }
@@ -75,6 +78,7 @@ public class Bubble {
 
     static synchronized void hide() {
         Bubble x = current; current = null;
+        Marks.hide();
         if (x == null) return;
         try { if (x.panelShown) x.wm.removeView(x.panel); else x.wm.removeView(x.bubble); } catch (Exception ignored) {}
         try { if (x.web != null) x.web.destroy(); } catch (Exception ignored) {}
@@ -117,6 +121,7 @@ public class Bubble {
         DisplayMetrics m = ctx.getResources().getDisplayMetrics();
         int w = Math.min(m.widthPixels - dp(12), dp(360));
         int h = Math.min(m.heightPixels - dp(60), w + dp(150));
+        fullW = w; fullH = h;
 
         panel = new LinearLayout(ctx);
         panel.setOrientation(LinearLayout.VERTICAL);
@@ -141,8 +146,8 @@ public class Bubble {
         title.setSingleLine(true);
         head.addView(title, new LinearLayout.LayoutParams(0, -1, 1f));
         title.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        head.addView(headBtn("—", v -> hidePanel()), new LinearLayout.LayoutParams(dp(40), -1));
-        head.addView(headBtn("✕", v -> close()), new LinearLayout.LayoutParams(dp(40), -1));
+        head.addView(headBtn("—", v -> { if (Link.active()) setCompact(!compact); else hidePanel(); }), new LinearLayout.LayoutParams(dp(40), -1));
+        head.addView(headBtn("✕", v -> { Link.stop(null); close(); }), new LinearLayout.LayoutParams(dp(40), -1));
         panel.addView(head, new LinearLayout.LayoutParams(-1, dp(38)));
 
         web = new WebView(ctx);
@@ -159,16 +164,68 @@ public class Bubble {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) { return true; }
         });
         web.setBackgroundColor(Color.parseColor("#16181d"));
+        web.addJavascriptInterface(new LinkJs(), "Link");
         web.loadUrl("https://appassets.androidplatform.net/assets/panel.html");
         panel.addView(web, new LinearLayout.LayoutParams(-1, 0, 1f));
 
         pp = new WindowManager.LayoutParams(w, h, overlayType(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE, PixelFormat.TRANSLUCENT);
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
         pp.gravity = Gravity.TOP | Gravity.START;
         pp.x = (m.widthPixels - w) / 2;
         pp.y = sp().getInt("py", dp(70));
         head.setOnTouchListener(new Dragger(pp, false, null));
     }
+
+    /** أوامر الربط اللي تجي من اللوحة (window.Link) */
+    class LinkJs {
+        @android.webkit.JavascriptInterface public void start() {
+            main.post(() -> {
+                try {
+                    Intent i = new Intent(ctx, CaptureActivity.class);
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+                    ctx.startActivity(i);
+                } catch (Exception e) { js("onLinkState(false," + org.json.JSONObject.quote("ما قدرت أطلب مشاركة الشاشة: " + e.getMessage()) + ")"); }
+            });
+        }
+        @android.webkit.JavascriptInterface public void stop() { main.post(() -> { Link.stop(null); setCompact(false); }); }
+        @android.webkit.JavascriptInterface public void expand() { main.post(() -> setCompact(false)); }
+        @android.webkit.JavascriptInterface public void mark(int a, int b) { main.post(() -> Marks.set(ctx, a, b)); }
+    }
+
+    /** نرسل أمر للوحة (JavaScript) */
+    static void js(final String code) {
+        final Bubble x = current;
+        if (x == null || x.web == null) return;
+        x.main.post(() -> { try { x.web.evaluateJavascript(code, null); } catch (Exception ignored) {} });
+    }
+
+    /** الوضع المصغّر: سطر النصيحة بس، بعيد عن اللوحة */
+    void setCompact(boolean c) {
+        if (!panelShown) showPanel();
+        if (c == compact) return;
+        compact = c;
+        DisplayMetrics m = ctx.getResources().getDisplayMetrics();
+        if (c) {
+            fullX = pp.x; fullY = pp.y;
+            pp.width = m.widthPixels - dp(16); pp.height = dp(96); pp.x = dp(8);
+            pp.y = Link.compactY(this, dp(96), dp(30));
+        } else {
+            pp.width = fullW; pp.height = fullH; pp.x = fullX; pp.y = fullY;
+        }
+        try { wm.updateViewLayout(panel, pp); } catch (Exception ignored) {}
+        js("window.setCompact&&setCompact(" + c + ")");
+    }
+
+    /** مكان نوافذنا على الشاشة (عشان نتجاهل المربعات اللي تحتها وقت القراءة) */
+    android.graphics.Rect visibleRect() {
+        View v = panelShown ? panel : bubble;
+        int[] loc = new int[2];
+        try { v.getLocationOnScreen(loc); } catch (Exception e) { return null; }
+        if (v.getWidth() == 0) return null;
+        return new android.graphics.Rect(loc[0], loc[1], loc[0] + v.getWidth(), loc[1] + v.getHeight());
+    }
+
+    int dpx(float v) { return dp(v); }
 
     private TextView headBtn(String txt, View.OnClickListener l) {
         TextView b = new TextView(ctx);
