@@ -13,6 +13,7 @@ def APPS = [
     monadhif  : ['sa.abunawaf.monadhif',  'منظّف',         'monadhif'],
     tatbeeqati: ['sa.abunawaf.tatbeeqati','تطبيقاتي',     'tatbeeqati'],
     lanshrati : ['sa.abunawaf.lanshrati', 'لانشراتي',     'lanshrati'],
+    widgety   : ['sa.abunawaf.widgety',   'ويدجتي',       'widgety'],
 ]
 
 // بصمة لكل تطبيق: تتغير بس إذا تغيّرت ملفاته، عشان التحديث يطلع للتطبيق اللي تغيّر فعلًا

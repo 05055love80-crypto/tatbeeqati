@@ -179,6 +179,12 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         compat = new Compat(this, root, web);
         compat.attach();
+        // إضافات خاصة ببعض التطبيقات (مثل ويدجتي): كلاس Extra موجود بس في التطبيق اللي يحتاجه
+        try {
+            Class.forName("sa.abunawaf.shell.Extra")
+                .getMethod("attach", Activity.class, WebView.class)
+                .invoke(null, this, web);
+        } catch (Throwable ignored) {}
 
         dlReceiver = new BroadcastReceiver() {
             @Override
