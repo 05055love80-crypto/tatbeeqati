@@ -45,7 +45,7 @@ public class Bubble {
     private boolean panelShown = false;
 
     private int dp(float v) { return Math.round(v * ctx.getResources().getDisplayMetrics().density); }
-    private android.content.SharedPreferences sp() { return ctx.sp(); }
+    private android.content.SharedPreferences sp() { return ctx.getSharedPreferences("chess", 0); }
 
     private int overlayType() {
         return Build.VERSION.SDK_INT >= 26 ? WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
