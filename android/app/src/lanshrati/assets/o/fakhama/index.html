@@ -378,6 +378,24 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 .bgx .silk i:nth-child(4){background:radial-gradient(circle,#ffd27a 0,transparent 62%);left:5vw;top:-40vh;animation-duration:40s;animation-direction:reverse;opacity:.3}
 @keyframes slk{to{transform:rotate(360deg)}}
 .bg-paused *,.bg-paused *::before,.bg-paused *::after{animation-play-state:paused!important}
+
+/* ===== بطاقة الساعة ===== */
+.ck{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
+.ck>div{display:none}.ck[data-s=dig] .ckD,.ck[data-s=neon] .ckD,.ck[data-s=ana] .ckA,.ck[data-s=cls] .ckA{display:flex}
+.ckD{flex-direction:column;align-items:center;gap:6px}
+.ckD .t{direction:ltr;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.ckD .t b{font-size:clamp(64px,17vh,120px);font-weight:200;line-height:1;letter-spacing:-2px}
+.ckD .t i{font-style:normal;font-size:clamp(18px,4vh,26px);color:var(--soft);font-weight:700}
+.ckD .t u{text-decoration:none;font-size:clamp(22px,5vh,34px);color:var(--ac);font-weight:600;min-width:1.4em}
+.ckD .c{animation:ckb 1s steps(1) infinite}@keyframes ckb{50%{opacity:.2}}
+.ck[data-s=neon] .ckD .t b{font-weight:600;color:#fff;text-shadow:0 0 6px var(--ac),0 0 18px var(--ac),0 0 40px var(--ac)}
+.ck[data-s=neon] .ckD .t u{text-shadow:0 0 10px var(--ac)}
+.ckA{position:absolute;inset:0;align-items:center;justify-content:center}.ckA svg{height:100%;max-height:36vh;width:auto;aspect-ratio:1;max-width:100%}
+.ckA .hd{transition:transform .5s cubic-bezier(.4,2.2,.6,1)}
+.ckDt{text-align:center;color:var(--soft);font-size:16px;font-weight:600;line-height:1.5}
+.ckDt b{color:var(--txt);font-weight:700}
+.ckR{justify-content:center}.ckR .pill{padding:8px 13px;font-size:14px}
+body.day .ckA .face{fill:rgba(20,45,90,.06)}
 </style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <script>
@@ -425,6 +443,16 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
       </div>
       <div class="carn" id="carN"></div>
       <div class="sub" id="drvSub" style="text-align:center">رحلة سعيدة</div>
+    </section>
+
+    <section class="cd" data-k="clock">
+      <h2 data-ic="clock">الساعة</h2>
+      <div class="ck" id="ck" data-s="dig">
+        <div class="ckD"><div class="t"><b id="ckT">--:--</b><div style="display:flex;flex-direction:column;align-items:flex-start"><u id="ckS">00</u><i id="ckP"></i></div></div></div>
+        <div class="ckA"><svg viewBox="0 0 200 200" id="ckSvg"></svg></div>
+      </div>
+      <div class="ckDt"><b id="ckDay"></b><br><span id="ckHij"></span></div>
+      <div class="row ckR" id="ckR"></div>
     </section>
 
     <section class="cd" data-k="nav">
@@ -532,6 +560,7 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
     <h4 style="margin-top:14px">〰️ موجة الصوت تحت الأغنية</h4><p>أعمدة تتحرك مع الصوت وأنت تسمع. تقدر تشغّلها أو تطفيها</p><div class="row" id="vzR"></div>
     <h4 style="margin-top:14px">شكل الموجة</h4><div class="row" id="vzS"></div></div>
   <div class="grp" data-t="amb"><h4>🔍 حجم الأيقونات في الواجهة</h4><p>أيقونات الشريط اللي تحت، والأيقونات اللي فوق، وأيقونات التطبيقات والوسائط</p><div class="row" id="icsR"></div></div>
+  <div class="grp" data-t="amb"><h4>🕰️ شكل الساعة</h4><p>رقمية، أو نيون مضيئة، أو عقارب حديثة، أو عقارب كلاسيك بالأرقام. تقدر تغيّرها بعد من تحت البطاقة نفسها</p><div class="row" id="ckR2"></div></div>
   <div class="grp" data-t="amb"><h4>🏁 وضع العرض</h4><p>كلاسيكي فخم، أو رياضي أحمر وحاد، أو هادئ وخفيف على العين</p><div class="row" id="styR"></div></div>
   <div class="grp" data-t="me"><h4>شعارك</h4><p>يطلع في بطاقة القيادة وفي شاشة البداية. اضغط «＋ أضف شعارك» واختر أي صورة أو شعار من جوالك</p><div class="ems" id="emRow"></div>
     <div class="row" id="myAct" style="margin-top:10px" hidden><button class="pill" id="wbB">🪄 شيل الخلفية البيضاء</button><button class="pill" id="bbB">🪄 شيل الخلفية السودا</button></div><input type="file" id="lgFile" accept="image/*" hidden>
@@ -549,7 +578,7 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
   <div class="grp" data-t="smart"><h4>⚠️ تنبيه السرعة</h4><p>ينبّهك بصوت إذا زادت سرعتك عن</p><div class="row" id="spL"></div></div>
   <div class="grp" data-t="smart"><h4>🎙️ المساعد يرد بصوت</h4><div class="row" id="vR"></div></div>
   <div class="grp" data-t="smart"><h4>🏠 خلّه الشاشة الرئيسية للسيارة</h4><p>إذا ضغطت زر البيت في شاشتك يرجع لفخامة</p><div class="row"><button class="pill p" id="setHome">اختر فخامة كشاشة رئيسية</button></div></div>
-  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.2</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
+  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.3</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
     <button class="pill p" style="margin:auto" onclick="if(window.AppUpd)AppUpd.check();else toast('يشتغل داخل التطبيق')">🔄 التحقق من التحديث</button></div>
   </div>
 </div></div>
@@ -579,6 +608,7 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 <div id="spl" class="out"><div class="lg logo" id="lgSpl"></div><div class="ln"></div><b id="splT"></b><span id="splS"></span></div>
 
 <svg width="0" height="0" style="position:absolute">
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
   <symbol id="i-car" viewBox="0 0 24 24"><path d="M5 16l1.6-5.2A2 2 0 0 1 8.5 9.4h7a2 2 0 0 1 1.9 1.4L19 16"/><rect x="3" y="16" width="18" height="4" rx="1.6"/><circle cx="7" cy="18" r=".7"/><circle cx="17" cy="18" r=".7"/></symbol>
   <symbol id="i-nav" viewBox="0 0 24 24"><path d="M12 2.5l7 18-7-4-7 4z"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/></symbol>
@@ -1214,6 +1244,35 @@ styApply();
 /* ===== النوافذ ===== */
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.ov').classList.remove('show'));
 document.querySelectorAll('.ov').forEach(o=>o.onclick=e=>{if(e.target===o)o.classList.remove('show')});
+
+/* ===== بطاقة الساعة: رقمية / نيون / عقارب ===== */
+(function(){
+  const CKS=[['dig','رقمية'],['neon','نيون'],['ana','عقارب'],['cls','كلاسيك']];
+  let CK=store.get('ckS','dig');
+  const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+  function face(){
+    const cls=CK==='cls';let g='<circle class="face" cx="100" cy="100" r="94" fill="rgba(255,255,255,.05)" stroke="var(--line)" stroke-width="2"/>';
+    for(let i=0;i<60;i++){const big=i%5===0;if(cls&&big)continue;const a=i*6*Math.PI/180,r1=big?80:86,r2=90;
+      g+='<line x1="'+(100+r1*Math.sin(a)).toFixed(1)+'" y1="'+(100-r1*Math.cos(a)).toFixed(1)+'" x2="'+(100+r2*Math.sin(a)).toFixed(1)+'" y2="'+(100-r2*Math.cos(a)).toFixed(1)+'" stroke="'+(big?'var(--txt)':'var(--soft)')+'" stroke-opacity="'+(big?1:.45)+'" stroke-width="'+(big?3.2:1.2)+'" stroke-linecap="round"/>'}
+    if(cls)for(let h=1;h<=12;h++){const a=h*30*Math.PI/180;g+='<text x="'+(100+76*Math.sin(a)).toFixed(1)+'" y="'+(100-76*Math.cos(a)+7).toFixed(1)+'" text-anchor="middle" font-size="20" font-weight="700" fill="var(--txt)">'+ar(h)+'</text>'}
+    g+='<g class="hd" id="ckH"><line x1="100" y1="112" x2="100" y2="'+(cls?58:52)+'" stroke="var(--txt)" stroke-width="'+(cls?7:6)+'" stroke-linecap="round"/></g>';
+    g+='<g class="hd" id="ckM"><line x1="100" y1="116" x2="100" y2="30" stroke="var(--txt)" stroke-width="'+(cls?4.5:4)+'" stroke-linecap="round"/></g>';
+    g+='<g id="ckSe"><line x1="100" y1="122" x2="100" y2="24" stroke="var(--ac)" stroke-width="2" stroke-linecap="round"/><circle cx="100" cy="100" r="6" fill="var(--ac)"/><circle cx="100" cy="100" r="2.5" fill="#fff"/></g>';
+    $('ckSvg').innerHTML=g}
+  let hij='';try{hij=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(new Date())}catch(e){}
+  function t(){const n=new Date(),H=n.getHours(),M=n.getMinutes(),S=n.getSeconds();
+    $('ckT').innerHTML=(H%12||12)+'<span class="c">:</span>'+String(M).padStart(2,'0');
+    $('ckS').textContent=String(S).padStart(2,'0');$('ckP').textContent=H<12?'صباحًا':'مساءً';
+    if(CK==='ana'||CK==='cls'){const h=$('ckH');if(h){h.setAttribute('transform','rotate('+((H%12)*30+M*.5)+' 100 100)');
+      $('ckM').setAttribute('transform','rotate('+(M*6+S*.1)+' 100 100)');$('ckSe').setAttribute('transform','rotate('+(S*6)+' 100 100)')}}
+    if(S===0||!$('ckDay').textContent){$('ckDay').textContent=days[n.getDay()]+' '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+      try{hij=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{day:'numeric',month:'long',year:'numeric'}).format(n)}catch(e){}
+      $('ckHij').textContent=hij}}
+  function set(v){CK=v;store.set('ckS',v);$('ck').dataset.s=v;face();t();
+    optRow('ckR',CKS,CK,set);optRow('ckR2',CKS,CK,set)}
+  set(CK);setInterval(t,1000);
+  window.setClockStyle=v=>{if(CKS.some(x=>x[0]===v)){set(v);goCard('clock')}};
+})();
 </script>
 <script src="../../ln-dock.js"></script>
 <script src="../../ls.js"></script>
