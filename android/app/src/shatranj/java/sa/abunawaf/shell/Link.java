@@ -124,7 +124,7 @@ public class Link {
         try { if (mp != null) mp.stop(); } catch (Exception ignored) {}
         try { if (th != null) th.quitSafely(); } catch (Exception ignored) {}
         vd = null; ir = null; mp = null; th = null; h = null; rect = null; screenRect = null;
-        if (!ChessA11y.want) { Marks.setBoard(null); Marks.hide(); }
+        if (!ChessA11y.want) main.post(() -> { Marks.setBoard(null); Marks.hide(); });
         if (was || msg != null) Bubble.js("window.onLinkState&&onLinkState(false" + (msg != null ? "," + JSONObject.quote(msg) : "") + ")");
     }
 
@@ -181,8 +181,9 @@ public class Link {
         }
         rect = r; fails = 0; bad = 0;
         screenRect = new Rect(Math.round(r.x * scale), Math.round(r.y * scale), Math.round((r.x + r.s) * scale), Math.round((r.y + r.s) * scale));
-        Marks.setBoard(screenRect);
+        final Rect sr = screenRect;
         main.post(() -> {
+            Marks.setBoard(sr); // لازم على الخيط الرئيسي، وإلا يطيح الربط بصمت
             Bubble b = Bubble.current;
             if (b != null && b.compact) { b.setCompact(false); b.setCompact(true); } // نحرّك السطر بعيد عن اللوحة
         });
@@ -192,7 +193,7 @@ public class Link {
     private static void readBoard() {
         // اللوحة لازالت مكانها؟ (لو طلعت من اللعبة أو تغيّر مكانها ندوّرها من جديد)
         if (!BoardScan.still(px, cw, ch, rect)) {
-            if (++bad >= 4) { rect = null; screenRect = null; Marks.setBoard(null); }
+            if (++bad >= 4) { rect = null; screenRect = null; main.post(() -> Marks.setBoard(null)); }
             return;
         }
         bad = 0; scans++;

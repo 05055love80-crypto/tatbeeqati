@@ -37,7 +37,8 @@ public class BubbleService extends Service {
             Intent data = i.getParcelableExtra("data");
             if (data != null) Link.begin(this, i.getIntExtra("code", 0), data);
         }
-        return START_NOT_STICKY;
+        // لو النظام قفل الخدمة (توفير البطارية) يرجّعها لحالها والفقاعة ترجع
+        return START_STICKY;
     }
 
     private void goForeground() {

@@ -189,7 +189,9 @@ public class Bubble {
         }
         @android.webkit.JavascriptInterface public void stop() { main.post(() -> { Link.stop(null); setCompact(false); }); }
         @android.webkit.JavascriptInterface public void snap() { Link.snap(ctx); }
-        @android.webkit.JavascriptInterface public boolean a11yOn() { return ChessA11y.enabled(ctx); }
+        // مفعّلة وشغّالة فعلًا (أحيانًا أندرويد يوقفها وهي باينة مفعّلة في الإعدادات)
+        @android.webkit.JavascriptInterface public boolean a11yOn() { return ChessA11y.inst != null; }
+        @android.webkit.JavascriptInterface public boolean a11yStuck() { return ChessA11y.inst == null && ChessA11y.enabled(ctx); }
         @android.webkit.JavascriptInterface public void a11yWant(boolean on) { ChessA11y.want = on; if (on) ChessA11y.kick(); else main.post(() -> Marks.setBoard(null)); }
         @android.webkit.JavascriptInterface public void openA11y() {
             main.post(() -> {
@@ -224,7 +226,7 @@ public class Bubble {
     /** الوضع المصغّر: سطر النصيحة بس، بعيد عن اللوحة */
     void setCompact(boolean c) {
         if (!panelShown) showPanel();
-        if (c == compact) return;
+        if (!panelShown || c == compact) return;
         compact = c;
         DisplayMetrics m = ctx.getResources().getDisplayMetrics();
         if (c) {
@@ -261,9 +263,13 @@ public class Bubble {
 
     private void showPanel() {
         if (panelShown) return;
-        panelShown = true;
+        if (panel == null || web == null) {
+            // اللوحة ما انبنت أول مرة (مثلًا WebView كان يتحدث): نحاول من جديد
+            try { makePanel(); } catch (Throwable e) { lastError = "اللوحة: " + e; return; }
+        }
         try { wm.removeView(bubble); } catch (Exception ignored) {}
-        wm.addView(panel, pp);
+        try { wm.addView(panel, pp); panelShown = true; }
+        catch (Throwable e) { lastError = "اللوحة: " + e; try { wm.addView(bubble, bp); } catch (Exception ignored) {} return; }
         web.evaluateJavascript("window.reloadGame&&reloadGame()", null);
     }
 
@@ -271,7 +277,7 @@ public class Bubble {
         if (!panelShown) return;
         panelShown = false;
         try { wm.removeView(panel); } catch (Exception ignored) {}
-        wm.addView(bubble, bp);
+        try { wm.addView(bubble, bp); } catch (Exception ignored) {}
     }
 
     /** سحب النافذة بالإصبع، والضغطة الخفيفة = فتح */

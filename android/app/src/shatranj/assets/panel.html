@@ -97,27 +97,39 @@
   function newWorker(){
     try {
       worker = new Worker('engine.js');
-      worker.onmessage = function(e){ var d=e.data; if (d.done) busy = false; if (d.id!==thinkId) return; onResult(d); };
-      worker.onerror = function(){ worker = null; };
+      worker.onmessage = function(e){ var d=e.data; if (d.done) { busy = false; if (d.id===thinkId) clearTimeout(watch); } if (d.id!==thinkId) return; onResult(d); };
+      worker.onerror = function(){ worker = null; busy = false; clearTimeout(watch); if (myTurn()) syncThink(thinkId); }; // لو المحرك طاح نكمل بدونه
     } catch(e){ worker = null; }
   }
   newWorker();
 
+  var watch = 0;
+  function syncThink(id){
+    setTimeout(function(){
+      if (id !== thinkId) return;
+      try {
+        var p = new E.Pos().load(pos.fen());
+        var r = E.think(p, Math.min(POWER[st.power].ms, 1500));
+        onResult({ id:id, done:true, move:r&&E.uci(r.move), score:r?r.score:0, depth:r?r.depth:0, mate:r&&r.mate });
+      } catch(e) { tip('صار خطأ في التفكير، اضغط <b>تراجع</b> ثم أعد النقلة', 'over', '⚠️'); }
+    }, 30);
+  }
   function ask(){
     hint = null; thinkId++;
     var id = thinkId, ms = POWER[st.power].ms;
+    clearTimeout(watch);
     if (worker && busy) { try { worker.terminate(); } catch(e){} newWorker(); } // نلغي التفكير القديم
     if (worker) {
       busy = true;
-      worker.postMessage({ id:id, fen:st.base || E.START, moves:st.moves, ms:ms });
-    } else {
-      setTimeout(function(){
-        if (id !== thinkId) return;
-        var p = new E.Pos().load(pos.fen());
-        var r = E.think(p, ms);
-        onResult({ id:id, done:true, move:r&&E.uci(r.move), score:r?r.score:0, depth:r?r.depth:0, mate:r&&r.mate });
-      }, 30);
-    }
+      try { worker.postMessage({ id:id, fen:st.base || E.START, moves:st.moves, ms:ms }); }
+      catch(e) { worker = null; busy = false; syncThink(id); return; }
+      // حارس: لو المحرك علّق وما رد، نعيد تشغيله ونطلع النتيجة بطريقة ثانية
+      watch = setTimeout(function(){
+        if (id !== thinkId || (hint && hint.done)) return;
+        try { worker.terminate(); } catch(e){}
+        busy = false; newWorker(); syncThink(id);
+      }, ms + 3000);
+    } else syncThink(id);
   }
 
   function onResult(d){
@@ -291,6 +303,8 @@
     if (!HAS_LINK) return;
     if (link.on) { try { Link.a11yWant(false); } catch(e){} Link.stop(); setLinked(false); toast('وقفت الربط'); return; }
     var a11y = false; try { a11y = Link.a11yOn(); } catch(e){}
+    var stuck = false; try { stuck = Link.a11yStuck(); } catch(e){}
+    if (stuck) toast('إمكانية الوصول واقفة: طفّها وشغّلها مرة ثانية');
     if (!a11y) {
       // الطريقة الأولى اللي كانت شغالة: قراءة الشاشة
       link.mode = 'screen'; Link.start();
