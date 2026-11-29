@@ -289,10 +289,14 @@
 
   document.getElementById('bLink').onclick = function(){
     if (!HAS_LINK) return;
-    if (link.on) { Link.a11yWant(false); Link.stop(); setLinked(false); toast('وقفت الربط'); return; }
-    if (!Link.a11yOn()) {
-      tip('فعّل <b>مساعد الشطرنج</b> في «إمكانية الوصول» وارجع. إذا كان رمادي: معلومات التطبيق ← ⋮ ← <b>السماح بالإعدادات المقيّدة</b>', 'wait', '⚙️');
-      Link.openA11y(); return;
+    if (link.on) { try { Link.a11yWant(false); } catch(e){} Link.stop(); setLinked(false); toast('وقفت الربط'); return; }
+    var a11y = false; try { a11y = Link.a11yOn(); } catch(e){}
+    if (!a11y) {
+      // الطريقة الأولى اللي كانت شغالة: قراءة الشاشة
+      link.mode = 'screen'; Link.start();
+      tip('اختار <b>الشاشة كاملة</b> أو تطبيق الشطرنج، وخلّ اللوحة ظاهرة…<br><small>إذا تطبيق الشطرنج يمنع التصوير: <u id="goA11y">فعّل إمكانية الوصول</u></small>', 'wait', '🔗');
+      setTimeout(function(){ var g = document.getElementById('goA11y'); if (g) g.onclick = function(e){ e.stopPropagation(); Link.openA11y(); }; }, 0);
+      return;
     }
     setLinked(true); link.mode = 'a11y'; link.trees = 0; Link.a11yWant(true); Link.compactNow();
     tip('🔗 مربوط! أقرأ لوحة اللعبة…', '', '🔗');
