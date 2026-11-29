@@ -34,8 +34,55 @@ public class Link {
     private static int cw, ch, realW, realH, fails, bad;
     private static float scale;
     private static int[] px;
+    private static boolean have = false;
+    static int scans = 0;
 
     static boolean active() { return on; }
+    private static double[][] lastQ;
+
+    /** صورة لِلّي يشوفه المساعد (عشان نصلّح لو فيه مشكلة) */
+    static void snap(Context c) {
+        if (!on || h == null || !have) { Bubble.js("toast('ما فيه صورة الحين')"); return; }
+        h.post(() -> {
+            try {
+                android.graphics.Bitmap bm = android.graphics.Bitmap.createBitmap(px, cw, ch, android.graphics.Bitmap.Config.ARGB_8888)
+                        .copy(android.graphics.Bitmap.Config.ARGB_8888, true);
+                android.graphics.Canvas cv = new android.graphics.Canvas(bm);
+                android.graphics.Paint p = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                p.setStyle(android.graphics.Paint.Style.STROKE); p.setStrokeWidth(2); p.setColor(0xFFFF2D55);
+                if (rect != null) {
+                    float cell = rect.s / 8f;
+                    for (int k = 0; k <= 8; k++) {
+                        cv.drawLine(rect.x + k * cell, rect.y, rect.x + k * cell, rect.y + rect.s, p);
+                        cv.drawLine(rect.x, rect.y + k * cell, rect.x + rect.s, rect.y + k * cell, p);
+                    }
+                    if (lastQ != null) {
+                        android.graphics.Paint t = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+                        t.setColor(0xFF0066FF); t.setTextSize(cell * 0.28f); t.setFakeBoldText(true);
+                        for (int i = 0; i < 64; i++) cv.drawText(String.valueOf((int) lastQ[i][0]), rect.x + (i % 8) * cell + cell * 0.3f, rect.y + (i / 8) * cell + cell * 0.6f, t);
+                    }
+                } else {
+                    p.setTextSize(30); p.setStyle(android.graphics.Paint.Style.FILL); cv.drawText("NO BOARD", 20, 60, p);
+                }
+                String name = "chess-helper-" + System.currentTimeMillis() + ".png";
+                if (android.os.Build.VERSION.SDK_INT >= 29) {
+                    android.content.ContentValues v = new android.content.ContentValues();
+                    v.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, name);
+                    v.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/png");
+                    v.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/AbuNawaf");
+                    android.net.Uri u = c.getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                    try (java.io.OutputStream o = c.getContentResolver().openOutputStream(u)) { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                } else {
+                    java.io.File f = new java.io.File(c.getExternalFilesDir(null), name);
+                    try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o); }
+                }
+                Bubble.js("toast('📷 انحفظت الصورة في الاستوديو (AbuNawaf)، أرسلها لي')");
+            } catch (Throwable e) {
+                Bubble.js("toast(" + JSONObject.quote("ما انحفظت: " + e.getMessage()) + ")");
+            }
+        });
+    }
+
 
     static void begin(Context c, int code, Intent data) {
         stop(null);
@@ -59,7 +106,7 @@ public class Link {
             ir = ImageReader.newInstance(cw, ch, PixelFormat.RGBA_8888, 2);
             vd = mp.createVirtualDisplay("chess-link", cw, ch, Math.max(1, dm.densityDpi / div),
                     DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, ir.getSurface(), null, h);
-            on = true; rect = null; screenRect = null; fails = 0; bad = 0;
+            on = true; have = false; scans = 0; rect = null; screenRect = null; fails = 0; bad = 0;
             Bubble.js("onLinkState(true,'🔎 أدور على لوحة الشطرنج في الشاشة…')");
             main.post(() -> { Bubble b = Bubble.current; if (b != null) b.setCompact(true); });
             h.postDelayed(Link::tick, 900);
@@ -114,9 +161,9 @@ public class Link {
     private static void tick() {
         if (!on || h == null) return;
         try {
-            if (grab()) {
-                if (rect == null) findBoard(); else readBoard();
-            }
+            if (grab()) have = true;
+            // الشاشة الثابتة ما تعطي صورة جديدة، فنعيد قراءة آخر صورة عشان النقلة تثبت وتنحسب
+            if (have) { if (rect == null) findBoard(); else readBoard(); }
         } catch (Throwable e) {
             Bubble.lastError = "الربط: " + e;
         }
@@ -147,8 +194,9 @@ public class Link {
             if (++bad >= 4) { rect = null; screenRect = null; Marks.setBoard(null); }
             return;
         }
-        bad = 0;
+        bad = 0; scans++;
         double[][] q = BoardScan.read(px, cw, ch, rect);
+        lastQ = q;
         // المربعات اللي تحت نوافذنا ما نعتمد عليها
         Rect mine = null;
         Bubble b = Bubble.current;

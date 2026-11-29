@@ -247,6 +247,7 @@
   }
 
   // ====== الأزرار ======
+  window.toast = toast;
   function toast(t){ var el = document.getElementById('toast'); el.textContent = t; el.style.opacity = 1;
     clearTimeout(toast.t); toast.t = setTimeout(function(){ el.style.opacity = 0; }, 1800); }
 
@@ -294,6 +295,7 @@
     document.querySelector('#bLink').innerHTML = '<span>🔗</span>' + (on ? 'مربوط' : 'ربط');
     if (!on && HAS_LINK) try { Link.mark(-1, -1); } catch(e){}
   }
+  document.getElementById('bLink').oncontextmenu = function(e){ e.preventDefault(); if (HAS_LINK && link.on) Link.snap(); };
   window.onLinkState = function(on, msg){ setLinked(!!on); if (msg) tip(msg, on ? '' : 'over', on ? '🔗' : '⚠️'); if (on) update(); };
   window.setCompact = function(c){ document.body.classList.toggle('compact', !!c); };
   document.getElementById('tip').onclick = function(){ if (HAS_LINK && document.body.classList.contains('compact')) Link.expand(); };
@@ -346,7 +348,10 @@
       }
       pos.unmake();
     }
-    if (++link.miss === 3) tip('اللوحة في اللعبة <b>مو نفس</b> اللوحة عندي. إذا بديت لعبة جديدة رجّع القطع لمكانها أو اضغط جديد', 'over', '⚠️');
+    if (++link.miss >= 3 && link.miss % 3 === 0) {
+      var nd = det.reduce(function(a,b){return a+b;},0), ne = exp.reduce(function(a,b){return a+b;},0);
+      tip('أشوف <b>' + nd + '</b> قطعة واللعبة عندي فيها <b>' + ne + '</b>. اضغط <u>جديد</u> وابدأ لعبة جديدة، أو <a href="#" onclick="Link.snap();return false" style="color:#58a6ff">📷 صوّر اللي أشوفه</a>', 'over', '⚠️');
+    }
   };
 
   // نرسم إطار أخضر على المربعين في لوحة اللعبة الحقيقية

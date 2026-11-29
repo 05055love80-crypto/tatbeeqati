@@ -188,6 +188,7 @@ public class Bubble {
             });
         }
         @android.webkit.JavascriptInterface public void stop() { main.post(() -> { Link.stop(null); setCompact(false); }); }
+        @android.webkit.JavascriptInterface public void snap() { Link.snap(ctx); }
         @android.webkit.JavascriptInterface public void expand() { main.post(() -> setCompact(false)); }
         @android.webkit.JavascriptInterface public void mark(int a, int b) { main.post(() -> Marks.set(ctx, a, b)); }
     }
