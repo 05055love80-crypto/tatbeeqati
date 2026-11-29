@@ -31,6 +31,7 @@ public class Link {
     private static volatile boolean on = false;
     private static BoardScan.Rect rect;     // مكان اللوحة في الصورة الصغيرة
     private static Rect screenRect;         // مكانها على الشاشة الحقيقية
+    static Rect screenBoard;                // من إمكانية الوصول
     private static int cw, ch, realW, realH, fails, bad;
     private static float scale;
     private static int[] px;
@@ -123,18 +124,18 @@ public class Link {
         try { if (mp != null) mp.stop(); } catch (Exception ignored) {}
         try { if (th != null) th.quitSafely(); } catch (Exception ignored) {}
         vd = null; ir = null; mp = null; th = null; h = null; rect = null; screenRect = null;
-        Marks.setBoard(null);
-        Marks.hide();
+        if (!ChessA11y.want) { Marks.setBoard(null); Marks.hide(); }
         if (was || msg != null) Bubble.js("window.onLinkState&&onLinkState(false" + (msg != null ? "," + JSONObject.quote(msg) : "") + ")");
     }
 
     /** وين نحط سطر النصيحة: فوق اللوحة أو تحتها (المكان الأوسع) */
     static int compactY(Bubble b, int height, int topMin) {
-        Rect r = screenRect;
+        Rect r = screenRect != null ? screenRect : screenBoard;
         if (r == null) return topMin;
-        int above = r.top, below = realH - r.bottom;
+        int H = realH > 0 ? realH : b.ctx.getResources().getDisplayMetrics().heightPixels;
+        int above = r.top, below = H - r.bottom;
         if (above >= below) return Math.max(topMin, r.top - height - b.dpx(6));
-        return Math.min(realH - height - b.dpx(8), r.bottom + b.dpx(6));
+        return Math.min(H - height - b.dpx(8), r.bottom + b.dpx(6));
     }
 
     private static boolean grab() {

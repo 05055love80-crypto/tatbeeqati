@@ -146,8 +146,8 @@ public class Bubble {
         title.setSingleLine(true);
         head.addView(title, new LinearLayout.LayoutParams(0, -1, 1f));
         title.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        head.addView(headBtn("—", v -> { if (Link.active()) setCompact(!compact); else hidePanel(); }), new LinearLayout.LayoutParams(dp(40), -1));
-        head.addView(headBtn("✕", v -> { Link.stop(null); close(); }), new LinearLayout.LayoutParams(dp(40), -1));
+        head.addView(headBtn("—", v -> { if (Link.active() || ChessA11y.want) setCompact(!compact); else hidePanel(); }), new LinearLayout.LayoutParams(dp(40), -1));
+        head.addView(headBtn("✕", v -> { ChessA11y.want = false; Link.stop(null); close(); }), new LinearLayout.LayoutParams(dp(40), -1));
         panel.addView(head, new LinearLayout.LayoutParams(-1, dp(38)));
 
         web = new WebView(ctx);
@@ -189,6 +189,27 @@ public class Bubble {
         }
         @android.webkit.JavascriptInterface public void stop() { main.post(() -> { Link.stop(null); setCompact(false); }); }
         @android.webkit.JavascriptInterface public void snap() { Link.snap(ctx); }
+        @android.webkit.JavascriptInterface public boolean a11yOn() { return ChessA11y.enabled(ctx); }
+        @android.webkit.JavascriptInterface public void a11yWant(boolean on) { ChessA11y.want = on; if (on) ChessA11y.kick(); else main.post(() -> Marks.setBoard(null)); }
+        @android.webkit.JavascriptInterface public void openA11y() {
+            main.post(() -> {
+                try { ctx.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
+                catch (Exception e) { js("toast('افتح الإعدادات ← إمكانية الوصول')"); }
+            });
+        }
+        @android.webkit.JavascriptInterface public void compactNow() { main.post(() -> setCompact(true)); }
+        @android.webkit.JavascriptInterface public void setBoard(int x, int y, int s) {
+            main.post(() -> {
+                android.graphics.Rect r = new android.graphics.Rect(x, y, x + s, y + s);
+                if (!r.equals(Marks.board)) { Marks.setBoard(r); Link.screenBoard = r; if (compact) { compact = false; setCompact(true); } }
+            });
+        }
+        @android.webkit.JavascriptInterface public void copy(String t) {
+            main.post(() -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) ctx.getSystemService(Context.CLIPBOARD_SERVICE);
+                cm.setPrimaryClip(android.content.ClipData.newPlainText("chess", t));
+            });
+        }
         @android.webkit.JavascriptInterface public void expand() { main.post(() -> setCompact(false)); }
         @android.webkit.JavascriptInterface public void mark(int a, int b) { main.post(() -> Marks.set(ctx, a, b)); }
     }

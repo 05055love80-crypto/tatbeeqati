@@ -82,7 +82,7 @@
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 
   function rebuild(){
-    pos = new E.Pos().load(E.START);
+    pos = new E.Pos().load(st.base || E.START);
     var ok = [];
     for (var i = 0; i < st.moves.length; i++) {
       var m = find(st.moves[i]); if (!m) break;
@@ -109,7 +109,7 @@
     if (worker && busy) { try { worker.terminate(); } catch(e){} newWorker(); } // نلغي التفكير القديم
     if (worker) {
       busy = true;
-      worker.postMessage({ id:id, fen:E.START, moves:st.moves, ms:ms });
+      worker.postMessage({ id:id, fen:st.base || E.START, moves:st.moves, ms:ms });
     } else {
       setTimeout(function(){
         if (id !== thinkId) return;
@@ -143,7 +143,8 @@
       ask();
     } else {
       thinkId++; hint = null; drawArrow();
-      tip('دور الكمبيوتر: <b>حرّك هنا النقلة اللي سواها</b>', 'wait', '👆');
+      if (window.__linked) tip('أنتظر نقلة الكمبيوتر… ⏳', 'wait', '🔗');
+      else tip('دور الكمبيوتر: <b>حرّك هنا النقلة اللي سواها</b>', 'wait', '👆');
     }
   }
 
@@ -262,7 +263,7 @@
     st.moves.pop(); save(); rebuild(); sel = -1; targets = []; update();
   };
   document.getElementById('bNew').onclick = function(){
-    st.moves = []; save(); rebuild(); sel = -1; targets = []; update(); toast('لعبة جديدة ♟');
+    st.moves = []; st.base = null; save(); rebuild(); sel = -1; targets = []; update(); toast('لعبة جديدة ♟');
   };
   document.getElementById('bColor').onclick = function(){
     st.me = st.me === 'w' ? 'b' : 'w'; save(); paintBtns(); sel = -1; targets = []; update();
@@ -288,17 +289,121 @@
 
   document.getElementById('bLink').onclick = function(){
     if (!HAS_LINK) return;
-    if (link.on) { Link.stop(); setLinked(false); toast('وقفت الربط'); }
-    else { Link.start(); tip('اختار <b>الشاشة كاملة</b> أو تطبيق الشطرنج، وخلّ اللوحة ظاهرة…', 'wait', '🔗'); }
+    if (link.on) { Link.a11yWant(false); Link.stop(); setLinked(false); toast('وقفت الربط'); return; }
+    if (!Link.a11yOn()) {
+      tip('فعّل <b>مساعد الشطرنج</b> في «إمكانية الوصول» وارجع. إذا كان رمادي: معلومات التطبيق ← ⋮ ← <b>السماح بالإعدادات المقيّدة</b>', 'wait', '⚙️');
+      Link.openA11y(); return;
+    }
+    setLinked(true); link.mode = 'a11y'; link.trees = 0; Link.a11yWant(true); Link.compactNow();
+    tip('🔗 مربوط! أقرأ لوحة اللعبة…', '', '🔗');
+  };
+  // ضغطة طويلة: ننسخ اللي يشوفه المساعد عشان ترسله
+  document.getElementById('bLink').oncontextmenu = function(e){ e.preventDefault(); copyTree(); };
+  window.copyTree = function(){
+    var d = link.tree; if (!d) { toast('ما قرأت شي للحين'); return; }
+    var txt = 'pkg: ' + d.pkg + ' screen ' + d.sw + 'x' + d.sh + '\nboards: ' + JSON.stringify(d.boards) + '\n' +
+      d.items.slice(0, 160).map(function(it){ return it.slice(1).join(',') + ' | ' + it[0]; }).join('\n');
+    Link.copy(txt); toast('📋 انتسخ! الصقه لي في المحادثة');
+  };
+
+  var PW = [[/white|أبيض|ابيض|بيضاء|بيضا/i,'w'],[/black|أسود|اسود|سوداء|سودا/i,'b']];
+  var PC = [[/pawn|بيدق|جندي|عسكري|بيادق/i,1],[/knight|horse|حصان|فرس/i,2],[/bishop|فيل/i,3],[/rook|castle|رخ|قلعة|طابية|طابيه/i,4],[/queen|وزير|ملكة|ملكه/i,5],[/king|ملك|شاه/i,6]];
+  function pieceIn(t){
+    var p = 0, c = null, i;
+    for (i = 0; i < PC.length; i++) if (PC[i][0].test(t)) { p = PC[i][1]; if (p !== 6 || !/queen|ملكة|ملكه/i.test(t)) break; }
+    if (/king|ملك|شاه/i.test(t) && !/queen|ملكة|ملكه/i.test(t)) p = 6;
+    for (i = 0; i < PW.length; i++) if (PW[i][0].test(t)) c = PW[i][1];
+    return p ? { p:p, c:c } : null;
+  }
+
+  window.onTree = function(d){
+    if (!link.on || link.mode !== 'a11y') return;
+    link.tree = d; link.trees++;
+    var sqs = {}, placed = {}, nPieces = 0, i, m;
+    // 1) عناصر فيها اسم مربع (e4) وربما قطعة
+    for (i = 0; i < d.items.length; i++) {
+      var it = d.items[i], t = it[0];
+      var mm = t.match(/(^|[^a-z])([a-h])\s?([1-8])(?![0-9])/i); if (!mm) continue;
+      var sq = (mm[3].charCodeAt(0) - 49) * 16 + (mm[2].toLowerCase().charCodeAt(0) - 97);
+      var w = it[3], h = it[4];
+      if (w > 0 && h > 0 && Math.abs(w - h) < Math.max(w, h) * 0.3 && w < d.sw / 5) sqs[sq] = [it[1] + w / 2, it[2] + h / 2, w];
+      var pc = pieceIn(t);
+      if (pc) { placed[sq] = pc; nPieces++; }
+    }
+    // 2) مكان اللوحة واتجاهها من مواقع المربعات
+    var keys = Object.keys(sqs).map(Number);
+    if (keys.length >= 8) {
+      var minF = keys.reduce(function(a,b){ return (a & 7) <= (b & 7) ? a : b; }), maxF = keys.reduce(function(a,b){ return (a & 7) >= (b & 7) ? a : b; });
+      var me = sqs[maxF][0] >= sqs[minF][0] ? 'w' : 'b';
+      var cells = keys.map(function(k){ return sqs[k][2]; }).sort(function(a,b){ return a - b; }), c = cells[cells.length >> 1];
+      var bxs = [], bys = [];
+      keys.forEach(function(k){ var r = k >> 4, f = k & 7, col = me === 'w' ? f : 7 - f, row = me === 'w' ? 7 - r : r;
+        bxs.push(sqs[k][0] - (col + .5) * c); bys.push(sqs[k][1] - (row + .5) * c); });
+      bxs.sort(function(a,b){return a-b;}); bys.sort(function(a,b){return a-b;});
+      link.board = [Math.round(bxs[bxs.length >> 1]), Math.round(bys[bys.length >> 1]), Math.round(c * 8)];
+      if (me !== st.me) { st.me = me; save(); paintBtns(); render(); }
+    } else if (d.boards && d.boards.length && !link.board) {
+      var bb = d.boards.slice().sort(function(a,b){ return b[2] - a[2]; })[0];
+      link.board = [bb[0], bb[1], Math.min(bb[2], bb[3])];
+    }
+    if (link.board) Link.setBoard(link.board[0], link.board[1], link.board[2]);
+
+    var ls = document.getElementById('ls'); ls.className = 'on';
+    // 3) لو عندنا أماكن القطع: نطابقها
+    if (nPieces >= 4) {
+      ls.textContent = '👁 ' + (d.pkg || '') + ' · قطع: ' + nPieces;
+      var want = new Array(128).fill(null);
+      Object.keys(placed).forEach(function(k){ want[+k] = placed[k]; });
+      var match = function(p){
+        for (var s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; }
+          var v = p.b[s], w2 = want[s];
+          if (!v !== !w2) return false;
+          if (v && (Math.abs(v) !== w2.p || (w2.c && (v > 0 ? 'w' : 'b') !== w2.c))) return false; }
+        return true; };
+      if (match(pos)) { link.miss = 0; return; }
+      var lg = pos.legal();
+      for (i = 0; i < lg.length; i++) { pos.make(lg[i]); var ok = match(pos); pos.unmake(); if (ok) { play(E.uci(lg[i])); return; } }
+      for (i = 0; i < lg.length; i++) { pos.make(lg[i]); var lg2 = pos.legal();
+        for (var j = 0; j < lg2.length; j++) { pos.make(lg2[j]); var ok2 = match(pos); pos.unmake();
+          if (ok2) { var u1 = E.uci(lg[i]), u2 = E.uci(lg2[j]); pos.unmake(); st.moves.push(u1); rebuild(); play(u2); return; } }
+        pos.unmake(); }
+      // ما قدرنا نوصل لها بنقلة: نبني اللوحة مثل ما هي (ونفترض إنه دورك)
+      var f = '', ch = ' pnbrqk';
+      for (var r = 7; r >= 0; r--) { var e = 0; for (var fl = 0; fl < 8; fl++) { var q = want[r * 16 + fl];
+        if (!q) { e++; continue; } if (e) { f += e; e = 0; } var L = ch[q.p]; f += (q.c === 'b') ? L : L.toUpperCase(); }
+        if (e) f += e; if (r) f += '/'; }
+      var cas = '';
+      if (want[4] && want[4].p === 6 && want[4].c !== 'b') { if (want[7] && want[7].p === 4) cas += 'K'; if (want[0] && want[0].p === 4) cas += 'Q'; }
+      if (want[116] && want[116].p === 6 && want[116].c !== 'w') { if (want[119] && want[119].p === 4) cas += 'k'; if (want[112] && want[112].p === 4) cas += 'q'; }
+      st.base = f + ' ' + st.me + ' ' + (cas || '-') + ' - 0 1'; st.moves = []; save(); rebuild(); update();
+      return;
+    }
+    // 4) لو التطبيق يعرض قائمة النقلات (e4 e5 Nf3 ...)
+    var words = [];
+    d.items.slice().sort(function(a,b){ return (a[2] - b[2]) || (a[1] - b[1]); }).forEach(function(it){
+      String(it[0]).split(/[\s,]+/).forEach(function(w){ w = w.replace(/^\d+\.+/, ''); if (w) words.push(w); }); });
+    var p2 = new E.Pos().load(E.START), seq = [], best = [];
+    for (i = 0; i < words.length; i++) {
+      if (!/[a-h][1-8]|O-O|0-0/.test(words[i])) { continue; }
+      m = E.parseSan(p2, words[i]);
+      if (m) { seq.push(E.uci(m)); p2.make(m); if (seq.length > best.length) best = seq.slice(); }
+      else if (seq.length) { seq = []; p2 = new E.Pos().load(E.START); m = E.parseSan(p2, words[i]); if (m) { seq.push(E.uci(m)); p2.make(m); } }
+    }
+    if (best.length) {
+      ls.textContent = '👁 ' + (d.pkg || '') + ' · نقلات: ' + best.length;
+      if (st.base || best.join(' ') !== st.moves.join(' ')) { st.base = null; st.moves = best; save(); rebuild(); update(); }
+      return;
+    }
+    ls.textContent = '👁 ' + (d.pkg || '') + ' · ما لقيت معلومات اللوحة';
+    if (link.trees === 4) tip('هالتطبيق ما يعطيني أماكن القطع 😕 اضغط ضغطة طويلة على 🔗 عشان تنسخ اللي أشوفه وترسله لي', 'over', '📋');
   };
   function setLinked(on){
-    link.on = on; link.last = link.done = ''; link.miss = 0; link.base = null;
+    link.on = on; window.__linked = on; link.last = link.done = ''; link.miss = 0; link.base = null;
     if (!on) document.getElementById('ls').className = '';
     document.getElementById('bLink').className = on ? 'on' : '';
     document.querySelector('#bLink').innerHTML = '<span>🔗</span>' + (on ? 'مربوط' : 'ربط');
     if (!on && HAS_LINK) try { Link.mark(-1, -1); } catch(e){}
   }
-  document.getElementById('bLink').oncontextmenu = function(e){ e.preventDefault(); if (HAS_LINK && link.on) Link.snap(); };
   window.onLinkState = function(on, msg){ setLinked(!!on); if (msg) tip(msg, on ? '' : 'over', on ? '🔗' : '⚠️'); if (on) update(); };
   window.setCompact = function(c){ document.body.classList.toggle('compact', !!c); };
   document.getElementById('tip').onclick = function(){ if (HAS_LINK && document.body.classList.contains('compact')) Link.expand(); };
@@ -358,7 +463,7 @@
     }
     if (++link.miss >= 3 && link.miss % 3 === 0) {
       var nd = det.reduce(function(a,b){return a+b;},0), ne = exp.reduce(function(a,b){return a+b;},0);
-      tip('أشوف <b>' + nd + '</b> قطعة واللعبة عندي فيها <b>' + ne + '</b>. اضغط <u>جديد</u> وابدأ لعبة جديدة، أو <a href="#" onclick="Link.snap();return false" style="color:#58a6ff">📷 صوّر اللي أشوفه</a>', 'over', '⚠️');
+      tip('أشوف <b>' + nd + '</b> قطعة واللعبة عندي فيها <b>' + ne + '</b>. اضغط <u>جديد</u> وابدأ لعبة جديدة، أو <a href="#" onclick="copyTree();return false" style="color:#58a6ff">📋 انسخ اللي أشوفه</a>', 'over', '⚠️');
     }
   };
 

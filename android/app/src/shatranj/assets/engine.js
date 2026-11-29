@@ -448,7 +448,43 @@
   function sqName(s) { return String.fromCharCode(97 + (s & 7)) + ((s >> 4) + 1); }
   function uci(m) { return sqName(mF(m)) + sqName(mT(m)) + (mP(m) ? ' pnbrqk'[mP(m)] : ''); }
 
-  var api = { Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
+  // الترميز الجبري القصير (SAN) مثل Nf3 و exd5 و O-O
+  function san(pos, m) {
+    var f = mF(m), t = mT(m), v = Math.abs(pos.b[f]), out;
+    if (mFl(m) === 2) out = (t > f ? 'O-O' : 'O-O-O');
+    else {
+      var cap = pos.b[t] || mFl(m) === 1;
+      if (v === P) out = (cap ? sqName(f)[0] + 'x' : '') + sqName(t) + (mP(m) ? '=' + ' PNBRQK'[mP(m)] : '');
+      else {
+        var lg = pos.legal(), sf = false, sr = false, amb = false;
+        for (var i = 0; i < lg.length; i++) {
+          var o = lg[i]; if (o === m || mT(o) !== t || mF(o) === f || Math.abs(pos.b[mF(o)]) !== v) continue;
+          amb = true; if ((mF(o) & 7) === (f & 7)) sf = true; if ((mF(o) >> 4) === (f >> 4)) sr = true;
+        }
+        var dis = !amb ? '' : !sf ? sqName(f)[0] : !sr ? sqName(f)[1] : sqName(f);
+        out = ' PNBRQK'[v] + dis + (cap ? 'x' : '') + sqName(t);
+      }
+    }
+    pos.make(m);
+    if (pos.inCheck()) out += pos.legal().length ? '+' : '#';
+    pos.unmake();
+    return out;
+  }
+  // يحوّل نص نقلة (بأي شكل تقريبًا) لنقلة قانونية، أو 0
+  function parseSan(pos, txt) {
+    var t = String(txt).replace(/[♔♚]/g, 'K').replace(/[♕♛]/g, 'Q').replace(/[♖♜]/g, 'R').replace(/[♗♝]/g, 'B').replace(/[♘♞]/g, 'N').replace(/[♙♟]/g, '')
+      .replace(/0/g, 'O').replace(/[+#!?=x:\s]/g, '').replace(/e\.?p\.?$/, '');
+    if (!t) return 0;
+    var lg = pos.legal();
+    for (var i = 0; i < lg.length; i++) {
+      var a = san(pos, lg[i]).replace(/[+#=x]/g, '');
+      if (a === t) return lg[i];
+      if (uci(lg[i]) === t.toLowerCase()) return lg[i];
+    }
+    return 0;
+  }
+
+  var api = { san: san, parseSan: parseSan, Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
     START: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', P: P, N: N, B: B, R: R, Q: Q, K: K };
   G.Engine = api;
 
