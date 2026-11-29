@@ -97,3 +97,28 @@
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
+
+/* ⚡ سلاسة: وقت ما تسحب أو تلمس الشاشة، نوقف الحركات الزخرفية لحظة عشان السحب يكون ناعم، وترجع بعدها • برمجة أبو نواف */
+(function () {
+  if (window.__lsPerf) return; window.__lsPerf = 1;
+  try {
+    var st = document.createElement('style');
+    st.textContent = 'html.lsbusy *,html.lsbusy *:before,html.lsbusy *:after{animation-play-state:paused!important}';
+    (document.head || document.documentElement).appendChild(st);
+  } catch (e) {}
+  var t = 0, H = document.documentElement;
+  window.LS_BUSY = false;
+  function on() {
+    if (!window.LS_BUSY) { window.LS_BUSY = true; H.classList.add('lsbusy'); }
+    clearTimeout(t);
+    t = setTimeout(function () { window.LS_BUSY = false; H.classList.remove('lsbusy'); }, 350);
+  }
+  ['touchmove', 'scroll', 'wheel'].forEach(function (e) { document.addEventListener(e, on, { passive: true, capture: true }); });
+  // الصور تنفك في الخلفية بدل ما توقف الشاشة
+  try {
+    var fix = function (r) { (r.querySelectorAll ? r.querySelectorAll('img:not([decoding])') : []).forEach(function (i) { i.decoding = 'async'; }); };
+    fix(document);
+    new MutationObserver(function (m) { m.forEach(function (x) { x.addedNodes.forEach(function (n) { if (n.nodeType === 1) { if (n.tagName === 'IMG' && !n.hasAttribute('decoding')) n.decoding = 'async'; else fix(n); } }); }); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
+})();

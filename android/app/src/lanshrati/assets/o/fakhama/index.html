@@ -327,8 +327,8 @@ body.day .msz{background:rgba(20,45,90,.06)}
 @keyframes twk{50%{opacity:.45}}
 .globe{--gs:125vh;position:absolute;width:var(--gs);height:var(--gs);left:50%;top:50vh;margin-left:calc(var(--gs) / -2);border-radius:50%;overflow:hidden;background:#123e78;
   box-shadow:0 0 60px 10px color-mix(in srgb,var(--ac) 45%,rgba(90,170,255,.4)),0 0 160px 40px color-mix(in srgb,var(--ac) 18%,transparent)}
-.globe .tex{position:absolute;top:0;left:0;height:100%;width:calc(var(--gs) * 4);background-image:url(earth.jpg);background-repeat:repeat-x;background-size:auto 100%;animation:spinE 120s linear infinite;will-change:transform;filter:brightness(1.15) saturate(1.1)}
-.globe .lt{display:none;background-image:url(lights.png);mix-blend-mode:screen;filter:none}
+.globe .tex{position:absolute;top:0;left:0;height:100%;width:calc(var(--gs) * 4);background-image:url(earth.webp);background-repeat:repeat-x;background-size:auto 100%;animation:spinE 120s linear infinite;will-change:transform;filter:brightness(1.15) saturate(1.1)}
+.globe .lt{display:none;background-image:url(lights.webp);mix-blend-mode:screen;filter:none}
 @keyframes spinE{from{transform:translateX(0)}to{transform:translateX(calc(var(--gs) * -2))}}
 .globe::after{content:'';position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 50% 8%,rgba(255,255,255,.22) 0%,transparent 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.75) 80%);
@@ -358,8 +358,8 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 .bgv{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
 .bgv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .bgv .silk i{width:90%;height:150%}
-.bgv .tg{position:absolute;width:130%;aspect-ratio:1;left:-15%;top:48%;border-radius:50%;background:#123e78 url(earth.jpg) 20% 0/auto 100%;box-shadow:0 0 18px 4px rgba(90,170,255,.6),inset 0 0 20px rgba(0,0,0,.5)}
-.bgv.n{background:#01030a}.bgv.n .tg{background:#020611 url(lights.png) 20% 0/auto 100%;box-shadow:0 0 18px 4px rgba(90,170,255,.35)}
+.bgv .tg{position:absolute;width:130%;aspect-ratio:1;left:-15%;top:48%;border-radius:50%;background:#123e78 url(earth.webp) 20% 0/auto 100%;box-shadow:0 0 18px 4px rgba(90,170,255,.6),inset 0 0 20px rgba(0,0,0,.5)}
+.bgv.n{background:#01030a}.bgv.n .tg{background:#020611 url(lights.webp) 20% 0/auto 100%;box-shadow:0 0 18px 4px rgba(90,170,255,.35)}
 .bgv.o{background:#000;display:grid;place-items:center;color:#555;font-size:30px}
 .bgx .au{animation:auM 14s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}.bgx .a2{animation-duration:19s}.bgx .a3{animation-duration:24s;animation-direction:alternate-reverse}
 @keyframes auM{to{transform:translate(-70px,28px) scaleY(1.25)}}
@@ -414,7 +414,6 @@ html.lite body.day .cd.cur{box-shadow:0 12px 28px rgba(30,60,110,.22),0 0 0 1px 
 html.lite .ov.show,html.lite .sbody .grp.on{animation:none}
 html.busy .gbg *,html.busy .bgx *,html.busy .amb,html.busy .amb2,html.busy .art svg{animation-play-state:paused!important}
 html.ovopen .app,html.ovopen .gbg{visibility:hidden}
-.alla .ag img,.agrid .ag img{content-visibility:auto}
 </style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <script>

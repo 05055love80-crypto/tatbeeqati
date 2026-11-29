@@ -47,9 +47,9 @@ body[data-bg=stars] .b-stars,body[data-bg=aurora] .b-aurora,body[data-bg=flow] .
 .b-earth{background:radial-gradient(ellipse at 70% 40%,#0c1838 0%,#03060f 65%,#000 100%)}
 .globe{--gs:880px;position:absolute;width:var(--gs);height:var(--gs);left:-120px;bottom:-380px;border-radius:50%;overflow:hidden;background:#123e78;
   box-shadow:0 0 60px 10px rgba(90,170,255,.35),0 0 140px 40px rgba(60,130,255,.15)}
-.globe .tex{position:absolute;top:0;left:0;height:100%;width:calc(var(--gs) * 4);background-image:url(earth.jpg);background-repeat:repeat-x;background-size:auto 100%;
+.globe .tex{position:absolute;top:0;left:0;height:100%;width:calc(var(--gs) * 4);background-image:url(earth.webp);background-repeat:repeat-x;background-size:auto 100%;
   animation:spinE 120s linear infinite;will-change:transform}
-.globe .lights{display:none;background-image:url(lights.png);mix-blend-mode:screen;opacity:.95}
+.globe .lights{display:none;background-image:url(lights.webp);mix-blend-mode:screen;opacity:.95}
 @keyframes spinE{from{transform:translateX(0)}to{transform:translateX(calc(var(--gs) * -2))}}
 .globe::after{content:'';position:absolute;inset:0;border-radius:50%;
   background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.18) 0%,transparent 35%,rgba(0,0,0,.25) 55%,rgba(0,0,0,.88) 78%);
