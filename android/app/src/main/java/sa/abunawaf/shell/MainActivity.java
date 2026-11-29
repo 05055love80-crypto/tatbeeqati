@@ -392,16 +392,35 @@ public class MainActivity extends Activity {
     // لانشراتي: الشريط اللي فوق مخفي من البداية عشان الواجهة تاخذ الشاشة كاملة وتطلع أوضح
     private boolean defImmersive() { return "lanshrati".equals(BuildConfig.APK_NAME); }
 
+    private static final int FULL_FLAGS = View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+            | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+            | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE;
+    private boolean barWatch = false;
+    private final Runnable reHide = () -> { if ((immersive || fullscreen) && customView == null) applyFull(true); };
+
+    // الشريط اللي فوق: إذا طلع لحاله (من الشاشة) نرجّع نخفيه بهدوء بعد ثانيتين،
+    // والواجهة ما تتحرك ولا ترمش لأن مقاسها ثابت (الشريط يطلع فوقها بدون ما يصغّرها)
     private void setFull(boolean on) {
+        View d = getWindow().getDecorView();
+        if (!barWatch) {
+            barWatch = true;
+            d.setOnSystemUiVisibilityChangeListener(v -> {
+                d.removeCallbacks(reHide);
+                if ((v & View.SYSTEM_UI_FLAG_FULLSCREEN) == 0 && (immersive || fullscreen)) d.postDelayed(reHide, 2000);
+            });
+        }
+        d.removeCallbacks(reHide);
+        applyFull(on);
+    }
+
+    private void applyFull(boolean on) {
         Window w = getWindow();
         View d = w.getDecorView();
-        if (on) w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        else w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         if (on) {
-            d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
-                    | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-                    | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+            w.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (d.getSystemUiVisibility() != FULL_FLAGS) d.setSystemUiVisibility(FULL_FLAGS);
         } else {
+            w.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             d.setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         }
     }
