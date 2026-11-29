@@ -177,6 +177,9 @@ public class Compat {
                 public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
                     String sc = r.getUrl().getScheme();
                     if ("http".equals(sc) || "https".equals(sc)) return false;
+                    // صفحة الخرائط (وأحيانًا يوتيوب) تحاول تفتح التطبيق الخارجي لحالها أول ما تفتح:
+                    // نمنعها، وما نفتح تطبيق برا إلا إذا المستخدم ضغط بنفسه
+                    if (!r.hasGesture()) return true;
                     try {
                         Intent i = r.getUrl().toString().startsWith("intent:")
                                 ? Intent.parseUri(r.getUrl().toString(), Intent.URI_INTENT_SCHEME)

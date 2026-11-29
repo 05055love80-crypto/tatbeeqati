@@ -403,6 +403,19 @@ body.day .ckA .face{fill:rgba(20,45,90,.06)}
 .cd{background:linear-gradient(160deg,rgba(255,255,255,calc(.14*var(--cop))),rgba(255,255,255,calc(.06*var(--cop))) 45%,rgba(10,16,28,calc(.55*var(--cop))));backdrop-filter:blur(calc(14px*var(--cop)))}
 body.day .cd{background:linear-gradient(160deg,rgba(255,255,255,var(--cop)),rgba(247,250,255,var(--cop)) 55%,rgba(238,244,253,var(--cop)));backdrop-filter:blur(calc(16px*var(--cop)))}
 </style>
+<style>
+/* ===== سرعة وسلاسة: أخف على شاشة السيارة ===== */
+.cd{will-change:transform;contain:layout style}
+.rail{contain:layout style}
+html.lite .cd{box-shadow:0 14px 28px rgba(0,0,0,.4);transition:transform .22s ease-out,opacity .22s ease-out}
+html.lite .cd.cur{box-shadow:0 16px 32px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
+html.lite body.day .cd{box-shadow:0 10px 24px rgba(30,60,110,.18)}
+html.lite body.day .cd.cur{box-shadow:0 12px 28px rgba(30,60,110,.22),0 0 0 1px color-mix(in srgb,var(--ac) 55%,transparent)}
+html.lite .ov.show,html.lite .sbody .grp.on{animation:none}
+html.busy .gbg *,html.busy .bgx *,html.busy .amb,html.busy .amb2,html.busy .art svg{animation-play-state:paused!important}
+html.ovopen .app,html.ovopen .gbg{visibility:hidden}
+.alla .ag img,.agrid .ag img{content-visibility:auto}
+</style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <script>
 /* ⚡ الوضع الخفيف: يشيل الضبابية ويوقف الحركات الزخرفية اللي تشتغل بدون توقف — برمجة أبو نواف */
@@ -585,7 +598,7 @@ body.day .cd{background:linear-gradient(160deg,rgba(255,255,255,var(--cop)),rgba
   <div class="grp" data-t="smart"><h4>⚠️ تنبيه السرعة</h4><p>ينبّهك بصوت إذا زادت سرعتك عن</p><div class="row" id="spL"></div></div>
   <div class="grp" data-t="smart"><h4>🎙️ المساعد يرد بصوت</h4><div class="row" id="vR"></div></div>
   <div class="grp" data-t="smart"><h4>🏠 خلّه الشاشة الرئيسية للسيارة</h4><p>إذا ضغطت زر البيت في شاشتك يرجع لفخامة</p><div class="row"><button class="pill p" id="setHome">اختر فخامة كشاشة رئيسية</button></div></div>
-  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.4</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
+  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.5</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
     <button class="pill p" style="margin:auto" onclick="if(window.AppUpd)AppUpd.check();else toast('يشتغل داخل التطبيق')">🔄 التحقق من التحديث</button></div>
   </div>
 </div></div>
@@ -672,7 +685,13 @@ function markCur(){const r=rail.getBoundingClientRect(),mid=r.left+r.width/2;let
   [...$('dots').children].forEach((d,i)=>d.classList.toggle('on',i===best));
   document.querySelectorAll('#dk [data-go]').forEach(b=>b.classList.toggle('on',b.dataset.go===cards[best].dataset.k));
   store.set('card',cards[best].dataset.k)}
-rail.addEventListener('scroll',()=>requestAnimationFrame(markCur),{passive:true});
+let _mcq=false,_bt=0;window.BUSY=false;
+function busyOn(){window.BUSY=true;document.documentElement.classList.add('busy');clearTimeout(_bt);
+  _bt=setTimeout(()=>{if(!document.querySelector('.ov.show')){window.BUSY=false;document.documentElement.classList.remove('busy')}},300)}
+rail.addEventListener('scroll',()=>{busyOn();if(_mcq)return;_mcq=true;requestAnimationFrame(()=>{_mcq=false;markCur()})},{passive:true});
+setTimeout(()=>{const ovs=[...document.querySelectorAll('.ov')];const chk=()=>{const o=ovs.some(x=>x.classList.contains('show'));
+  document.documentElement.classList.toggle('ovopen',o);if(o){window.BUSY=true;document.documentElement.classList.add('busy')}else busyOn()};
+  const mo=new MutationObserver(chk);ovs.forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}))},0);
 function goCard(k,smooth){const c=cards.find(x=>x.dataset.k===k);if(!c)return;
   rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:smooth===false?'auto':'smooth'})}
 cards.forEach(c=>c.addEventListener('click',e=>{if(!c.classList.contains('cur')){e.stopPropagation();e.preventDefault();goCard(c.dataset.k)}},true));
@@ -687,21 +706,24 @@ function apps(){if(APPS)return APPS;try{APPS=NATIVE?JSON.parse(Native.getApps())
   APPS.sort((a,b)=>a.n.localeCompare(b.n,'ar'));return APPS}
 const findPkg=re=>apps().find(a=>re.test(a.pkg+' '+a.n));
 function openApp(a){if(!a){toast('التطبيق مو موجود في الشاشة');return}if(NATIVE){if(Native.open(a.pkg))toast('يفتح '+a.n+'…');else toast('ما قدرت أفتحه');return}toast('يفتح '+a.n+' (داخل التطبيق)')}
-function appEl(a,cls){const b=document.createElement('button');b.className='ag'+(cls?' '+cls:'');b.innerHTML='<i>'+(a.img?'<img src="'+a.img+'" alt="">':(a.e||'📱'))+'</i><span></span>';b.lastChild.textContent=a.n;return b}
+function appEl(a,cls){const b=document.createElement('button');b.className='ag'+(cls?' '+cls:'');b.innerHTML='<i>'+(a.img?'<img src="'+a.img+'" alt="" decoding="async">':(a.e||'📱'))+'</i><span></span>';b.lastChild.textContent=a.n;return b}
 function drawGrid(){const g=$('agrid');g.innerHTML='';let fav=[];try{fav=JSON.parse(store.get('fav','[]'))}catch(e){}
   let L=fav.map(p=>apps().find(a=>a.pkg===p)).filter(Boolean);
   if(!L.length)L=apps().filter(a=>!/settings|إعدادات|launcher/i.test(a.pkg+a.n)).slice(0,7);
   L.slice(0,7).forEach(a=>{const b=appEl(a);b.onclick=()=>openApp(a);g.appendChild(b)});
   const al=appEl({n:'الكل',e:ic('grid')},'all');al.onclick=openAll;g.appendChild(al)}
 function openAll(){$('aq').value='';drawAll();$('allOv').classList.add('show')}
-function drawAll(){const q=$('aq').value.trim().toLowerCase(),L=$('alla');L.innerHTML='';
-  apps().filter(a=>!q||a.n.toLowerCase().includes(q)).forEach(a=>{const b=appEl(a);let t,long=false;
+function drawAll(){const q=$('aq').value.trim().toLowerCase(),L=$('alla'),AL=apps();
+  if(L._n===AL.length&&L._b){let k=0;[...L.children].forEach(b=>{if(b._nm===undefined){b.remove();return}const h=!!q&&!b._nm.includes(q);b.style.display=h?'none':'';if(!h)k++});
+    if(!k)L.insertAdjacentHTML('beforeend','<p style="color:var(--soft)">ما فيه تطبيقات بهذا الاسم</p>');return}
+  L.innerHTML='';L._n=AL.length;L._b=1;
+  AL.forEach(a=>{const b=appEl(a);b._nm=a.n.toLowerCase();let t,long=false;
     b.onpointerdown=()=>{long=false;t=setTimeout(()=>{long=true;let f=[];try{f=JSON.parse(store.get('fav','[]'))}catch(e){}
       if(!f.length)f=[...$('agrid').querySelectorAll('.ag:not(.all)')].map((x,i)=>apps().filter(a=>!/settings|إعدادات|launcher/i.test(a.pkg+a.n))[i]).filter(Boolean).map(a=>a.pkg);
       if(f.includes(a.pkg)){toast(a.n+' موجود في بطاقة التطبيقات');return}f.unshift(a.pkg);f=f.slice(0,7);store.set('fav',JSON.stringify(f));drawGrid();toast('انضاف '+a.n+' لبطاقة التطبيقات')},650)};
     b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.oncontextmenu=e=>e.preventDefault();
     b.onclick=()=>{if(long)return;$('allOv').classList.remove('show');openApp(a)};L.appendChild(b)});
-  if(!L.children.length)L.innerHTML='<p style="color:var(--soft)">ما فيه تطبيقات بهذا الاسم</p>'}
+  if(q)drawAll()}
 $('aq').oninput=drawAll;
 drawGrid();
 
@@ -933,7 +955,7 @@ setTimeout(bgPick,1500);
 (function(){let s=[];for(let i=0;i<170;i++){const a=(Math.random()*.6+.3).toFixed(2);s.push(Math.round(Math.random()*innerWidth*1.2)+'px '+Math.round(Math.random()*innerHeight*.7)+'px 0 '+(Math.random()<.15?'1px':'0')+' rgba(255,255,255,'+a+')')}$('gst').style.boxShadow=s.join(',')})();
 ambUI();optRow('ambB',[['.4','خفيفة'],['1','عادية'],['1.6','قوية']],AB,v=>{AB=v;store.set('ambb',v);hueApply()});
 let lastAm=0;
-function ambLoop(ts){requestAnimationFrame(ambLoop);if(document.hidden||ts-lastAm<60)return;lastAm=ts;
+function ambLoop(ts){requestAnimationFrame(ambLoop);if(document.hidden||window.BUSY||ts-lastAm<(AM==='flow'?140:70))return;lastAm=ts;
   if(AM==='flow'&&!CPRUN){flowH=(flowH+0.6)%360;setAcc(Math.round(flowH))}
   if(AM==='music'){let lv=0,got=false;if(HX){const w=X.wave();if(w&&w!==''){const a=w.split(',').map(Number);lv=a.slice(0,6).reduce((x,y)=>x+y,0)/6/100;got=true}}
     if(!got)lv=(HX&&X.ytPlaying&&X.ytPlaying())||(!HX)?.5+.5*Math.abs(Math.sin(ts/230))*Math.random():.3;
@@ -1212,7 +1234,7 @@ let VZS=store.get('vzs','mid');const PK2=[];
 optRow('vzS',VZSS,VZS,v=>{VZS=v;store.set('vzs',v);if(VZ!=='1'){VZ='1';store.set('viz','1');$('npViz').hidden=false;vzRow();vzWant()}toast('شكل الموجة: '+VZSS.find(x=>x[0]===v)[1])});
 (function(){const cv=$('npViz'),cx=cv.getContext('2d'),N=24,V=new Array(N).fill(0);let last=0,acT=0,c1='#4fc3ff',c2='#7b5cff';
   function frame(ts){requestAnimationFrame(frame);
-    if(VZ!=='1'||document.hidden||$('npV').hidden||!mCard.classList.contains('cur')||ts-last<45)return;last=ts;
+    if(VZ!=='1'||document.hidden||window.BUSY||$('npV').hidden||!mCard.classList.contains('cur')||ts-last<45)return;last=ts;
     const W=cv.clientWidth,H=cv.clientHeight;if(!W||!H)return;const dpr=Math.min(2,window.devicePixelRatio||1);
     if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
     if(ts-acT>600){acT=ts;const s=getComputedStyle(B);c1=s.getPropertyValue('--ac').trim()||c1;c2=s.getPropertyValue('--ac2').trim()||c2}
