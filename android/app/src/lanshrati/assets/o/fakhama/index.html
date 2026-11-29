@@ -397,6 +397,12 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 .ckR{justify-content:center}.ckR .pill{padding:8px 13px;font-size:14px}
 body.day .ckA .face{fill:rgba(20,45,90,.06)}
 </style>
+<style>
+/* ===== شفافية البطاقات (من الإعدادات) ===== */
+:root{--cop:.75}
+.cd{background:linear-gradient(160deg,rgba(255,255,255,calc(.14*var(--cop))),rgba(255,255,255,calc(.06*var(--cop))) 45%,rgba(10,16,28,calc(.55*var(--cop))));backdrop-filter:blur(calc(14px*var(--cop)))}
+body.day .cd{background:linear-gradient(160deg,rgba(255,255,255,var(--cop)),rgba(247,250,255,var(--cop)) 55%,rgba(238,244,253,var(--cop)));backdrop-filter:blur(calc(16px*var(--cop)))}
+</style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <script>
 /* ⚡ الوضع الخفيف: يشيل الضبابية ويوقف الحركات الزخرفية اللي تشتغل بدون توقف — برمجة أبو نواف */
@@ -560,6 +566,7 @@ body.day .ckA .face{fill:rgba(20,45,90,.06)}
     <h4 style="margin-top:14px">〰️ موجة الصوت تحت الأغنية</h4><p>أعمدة تتحرك مع الصوت وأنت تسمع. تقدر تشغّلها أو تطفيها</p><div class="row" id="vzR"></div>
     <h4 style="margin-top:14px">شكل الموجة</h4><div class="row" id="vzS"></div></div>
   <div class="grp" data-t="amb"><h4>🔍 حجم الأيقونات في الواجهة</h4><p>أيقونات الشريط اللي تحت، والأيقونات اللي فوق، وأيقونات التطبيقات والوسائط</p><div class="row" id="icsR"></div></div>
+  <div class="grp" data-t="amb"><h4>🪟 شفافية البطاقات</h4><p>كل ما نقّصتها تبان الخلفية من ورا البطاقات أكثر</p><div class="row" id="copR"></div></div>
   <div class="grp" data-t="amb"><h4>🕰️ شكل الساعة</h4><p>رقمية، أو نيون مضيئة، أو عقارب حديثة، أو عقارب كلاسيك بالأرقام. تقدر تغيّرها بعد من تحت البطاقة نفسها</p><div class="row" id="ckR2"></div></div>
   <div class="grp" data-t="amb"><h4>🏁 وضع العرض</h4><p>كلاسيكي فخم، أو رياضي أحمر وحاد، أو هادئ وخفيف على العين</p><div class="row" id="styR"></div></div>
   <div class="grp" data-t="me"><h4>شعارك</h4><p>يطلع في بطاقة القيادة وفي شاشة البداية. اضغط «＋ أضف شعارك» واختر أي صورة أو شعار من جوالك</p><div class="ems" id="emRow"></div>
@@ -578,7 +585,7 @@ body.day .ckA .face{fill:rgba(20,45,90,.06)}
   <div class="grp" data-t="smart"><h4>⚠️ تنبيه السرعة</h4><p>ينبّهك بصوت إذا زادت سرعتك عن</p><div class="row" id="spL"></div></div>
   <div class="grp" data-t="smart"><h4>🎙️ المساعد يرد بصوت</h4><div class="row" id="vR"></div></div>
   <div class="grp" data-t="smart"><h4>🏠 خلّه الشاشة الرئيسية للسيارة</h4><p>إذا ضغطت زر البيت في شاشتك يرجع لفخامة</p><div class="row"><button class="pill p" id="setHome">اختر فخامة كشاشة رئيسية</button></div></div>
-  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.3</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
+  <div class="grp" data-t="about" style="text-align:center"><h4>فخامة</h4><p id="abVer">برمجة أبو نواف • نسخة 3.4</p><p>جميع الحقوق محفوظة © المبرمج أبو نواف</p>
     <button class="pill p" style="margin:auto" onclick="if(window.AppUpd)AppUpd.check();else toast('يشتغل داخل التطبيق')">🔄 التحقق من التحديث</button></div>
   </div>
 </div></div>
@@ -1273,6 +1280,13 @@ document.querySelectorAll('.ov').forEach(o=>o.onclick=e=>{if(e.target===o)o.clas
   set(CK);setInterval(t,1000);
   window.setClockStyle=v=>{if(CKS.some(x=>x[0]===v)){set(v);goCard('clock')}};
 })();
+
+/* ===== شفافية البطاقات ===== */
+(function(){const L=[['.3','شفافة جدًا'],['.45','شفافة'],['.6','متوسطة'],['.75','متوسطة ثقيلة'],['.9','ثقيلة'],['1','بدون شفافية']];
+  const ap=v=>document.documentElement.style.setProperty('--cop',v);
+  const set=v=>{store.set('cop',v);ap(v);optRow('copR',L,v,set);toast('شفافية البطاقات: '+L.find(x=>x[0]===v)[1])};
+  const v0=store.get('cop','.75');ap(v0);optRow('copR',L,v0,set);
+  window.setCardOpacity=set;})();
 </script>
 <script src="../../ln-dock.js"></script>
 <script src="../../ls.js"></script>
