@@ -71,12 +71,14 @@ public class Extra {
         }
 
         @JavascriptInterface
-        public boolean pinWidget() {
+        public boolean pinWidget(String kind) {
             if (Build.VERSION.SDK_INT < 26) return false;
+            Class<?> k = "sal".equals(kind) ? TqWSal.class : "sea".equals(kind) ? TqWSea.class : "occ".equals(kind) ? TqWOcc.class
+                    : "rem".equals(kind) ? TqWRem.class : "all".equals(kind) ? TqWAll.class : TqWidget.class;
             try {
                 AppWidgetManager m = AppWidgetManager.getInstance(a);
                 if (!m.isRequestPinAppWidgetSupported()) return false;
-                return m.requestPinAppWidget(new ComponentName(a, TqWidget.class), null, null);
+                return m.requestPinAppWidget(new ComponentName(a, k), null, null);
             } catch (Exception e) { return false; }
         }
 

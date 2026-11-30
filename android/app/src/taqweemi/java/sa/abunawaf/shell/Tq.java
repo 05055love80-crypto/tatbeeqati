@@ -127,50 +127,107 @@ public class Tq {
         return String.format(Locale.US, "%04d/%02d/%02d", k.get(Calendar.YEAR), k.get(Calendar.MONTH) + 1, k.get(Calendar.DAY_OF_MONTH));
     }
 
-    /** [اسم اليوم، الهجري، الميلادي] */
-    static String[] today(Context c) {
+    static JSONObject today(Context c) {
         try {
             JSONObject d = new JSONObject(sp(c).getString("days", "{}"));
-            JSONArray a = d.optJSONArray(todayKey());
-            if (a != null) return new String[]{a.getString(0), a.getString(1), a.getString(2)};
+            Object o = d.opt(todayKey());
+            if (o instanceof JSONObject) return (JSONObject) o;
+            if (o instanceof JSONArray) {
+                JSONArray a = (JSONArray) o;
+                return new JSONObject().put("w", a.getString(0)).put("h", a.getString(1)).put("g", a.getString(2));
+            }
         } catch (Exception ignored) {}
-        return new String[]{"تقويمي", "افتح التطبيق مرة", "عشان يتحدّث التاريخ"};
+        return null;
     }
 
-    static void digits(Context c, String[] s) {
-        if (!sp(c).getBoolean("ar", false)) return;
+    static String dg(Context c, String s) {
+        if (s == null || !sp(c).getBoolean("ar", false)) return s == null ? "" : s;
         String ad = "٠١٢٣٤٥٦٧٨٩";
-        for (int i = 0; i < s.length; i++) {
-            StringBuilder b = new StringBuilder();
-            for (char ch : s[i].toCharArray()) b.append(ch >= '0' && ch <= '9' ? ad.charAt(ch - '0') : ch);
-            s[i] = b.toString();
-        }
+        StringBuilder b = new StringBuilder();
+        for (char ch : s.toCharArray()) b.append(ch >= '0' && ch <= '9' ? ad.charAt(ch - '0') : ch);
+        return b.toString();
     }
+
+    static String num(JSONArray a) {
+        int n = a.optInt(0, -1);
+        return n < 0 ? "—" : n == 0 ? "اليوم" : String.valueOf(n);
+    }
+
+    static int[] ids(Context c, Class<?> k) {
+        try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, k)); } catch (Exception e) { return new int[0]; }
+    }
+
+    static final Object[][] COUNTS = {
+            {TqWSal.class, "sal", R.drawable.tq_bg_sal},
+            {TqWSea.class, "sea", R.drawable.tq_bg_sea},
+            {TqWOcc.class, "occ", R.drawable.tq_bg_occ},
+            {TqWRem.class, "rem", R.drawable.tq_bg_rem},
+    };
 
     static void updateWidgets(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        int[] ids = m.getAppWidgetIds(new ComponentName(c, TqWidget.class));
-        if (ids == null || ids.length == 0) return;
-        String[] t = today(c);
-        digits(c, t);
-        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_widget);
-        v.setTextViewText(R.id.tqWd, t[0]);
-        v.setTextViewText(R.id.tqH, t[1]);
-        v.setTextViewText(R.id.tqG, t[2]);
-        v.setOnClickPendingIntent(R.id.tqRoot, openApp(c, 11));
-        m.updateAppWidget(ids, v);
+        JSONObject d = today(c);
+        String w = d == null ? "تقويمي" : dg(c, d.optString("w")), h = d == null ? "افتح التطبيق مرة" : dg(c, d.optString("h")), g = d == null ? "عشان يتحدّث التاريخ" : dg(c, d.optString("g"));
+        int[] a = ids(c, TqWidget.class);
+        if (a != null && a.length > 0) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_widget);
+            v.setTextViewText(R.id.tqWd, w);
+            v.setTextViewText(R.id.tqH, h);
+            v.setTextViewText(R.id.tqG, g);
+            v.setOnClickPendingIntent(R.id.tqRoot, openApp(c, 11));
+            m.updateAppWidget(a, v);
+        }
+        for (Object[] k : COUNTS) {
+            int[] x = ids(c, (Class<?>) k[0]);
+            if (x == null || x.length == 0) continue;
+            JSONArray q = d == null ? null : d.optJSONArray((String) k[1]);
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_count);
+            v.setInt(R.id.tcRoot, "setBackgroundResource", (Integer) k[2]);
+            if (q == null) {
+                v.setTextViewText(R.id.tcT, "تقويمي");
+                v.setTextViewText(R.id.tcN, "—");
+                v.setTextViewText(R.id.tcU, "");
+                v.setTextViewText(R.id.tcS, "افتح التطبيق مرة");
+            } else {
+                v.setTextViewText(R.id.tcT, dg(c, q.optString(1)));
+                v.setTextViewText(R.id.tcN, dg(c, num(q)));
+                v.setTextViewText(R.id.tcU, q.optInt(0, -1) > 0 ? "يوم" : "");
+                v.setTextViewText(R.id.tcS, dg(c, q.optString(2)));
+                String s2 = q.optString(3, "");
+                v.setTextViewText(R.id.tcS2, dg(c, s2));
+                v.setViewVisibility(R.id.tcS2, s2.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+            }
+            v.setOnClickPendingIntent(R.id.tcRoot, openApp(c, 13));
+            m.updateAppWidget(x, v);
+        }
+        int[] al = ids(c, TqWAll.class);
+        if (al != null && al.length > 0) {
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_all);
+            v.setTextViewText(R.id.taW, w);
+            v.setTextViewText(R.id.taH, h);
+            v.setTextViewText(R.id.taG, g);
+            String[] keys = {"sal", "sea", "occ"};
+            int[] tv = {R.id.taS, R.id.taE, R.id.taO};
+            for (int i = 0; i < 3; i++) {
+                JSONArray q = d == null ? null : d.optJSONArray(keys[i]);
+                String t = q == null ? "" : q.optString(1) + " · " + (q.optInt(0, -1) == 0 ? "اليوم" : q.optInt(0) + " يوم");
+                v.setTextViewText(tv[i], dg(c, t));
+            }
+            v.setOnClickPendingIntent(R.id.taRoot, openApp(c, 14));
+            m.updateAppWidget(al, v);
+        }
     }
 
     static void updateLock(Context c) {
         NotificationManagerCompat nm = NotificationManagerCompat.from(c);
         if (!sp(c).getBoolean("lock", false)) { nm.cancel(LOCK_ID); return; }
         channels(c);
-        String[] t = today(c);
-        digits(c, t);
+        JSONObject d = today(c);
+        if (d == null) return;
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, CH_LOCK)
                 .setSmallIcon(R.drawable.tq_small)
-                .setContentTitle(t[0] + " · " + t[1])
-                .setContentText(t[2])
+                .setContentTitle(dg(c, d.optString("w") + " · " + d.optString("h")))
+                .setContentText(dg(c, d.optString("g")))
                 .setContentIntent(openApp(c, 12))
                 .setOngoing(true)
                 .setShowWhen(false)

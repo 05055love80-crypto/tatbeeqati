@@ -99,6 +99,14 @@ nav button.on{color:var(--onac);background:linear-gradient(135deg,var(--ac),var(
 .bar{height:8px;border-radius:4px;background:var(--card2);overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac2),var(--ac))}
 #toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ac);color:var(--onac);padding:10px 18px;border-radius:20px;font-weight:800;transition:.3s;opacity:0;pointer-events:none;z-index:99;max-width:90%;text-align:center}
 #toast.show{transform:translateX(-50%);opacity:1}
+.wgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.wgi{display:flex;flex-direction:column;gap:8px}
+.wg{border-radius:24px;color:#fff;padding:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:175px;box-shadow:0 10px 26px rgba(0,0,0,.35);font-family:Cairo,sans-serif}
+.wg .t{font-size:14px;font-weight:800;opacity:.95}.wg .n{font-size:44px;font-weight:800;line-height:1.1}.wg .u{font-size:13px;opacity:.85;font-weight:700}.wg .s{font-size:12px;opacity:.75;margin-top:2px}
+.wg.all{aspect-ratio:auto;min-height:160px;flex-direction:row;gap:12px;grid-column:1/-1;justify-content:space-between}
+.wg.all .l{flex:1;display:flex;flex-direction:column;align-items:center}.wg.all .r{flex:1.2;display:flex;flex-direction:column;gap:6px;text-align:right;font-size:13.5px;font-weight:700}
+.wg.all .r div{background:rgba(255,255,255,.1);border-radius:10px;padding:5px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bg-date{background:linear-gradient(135deg,#173a63,#0b1220)}.bg-sal{background:linear-gradient(135deg,#0f6b4c,#0b1f1a)}.bg-sea{background:linear-gradient(135deg,#3b6fa8,#0c1a2e)}.bg-occ{background:linear-gradient(135deg,#6a3fa0,#1a0f2e)}.bg-rem{background:linear-gradient(135deg,#a3561a,#2a1608)}.bg-all{background:linear-gradient(135deg,#173a63,#0b1220)}
 .del{border:0;background:none;color:var(--mut);font-size:18px;padding:4px 8px}
 </style>
 </head>
@@ -190,6 +198,7 @@ nav button.on{color:var(--onac);background:linear-gradient(135deg,var(--ac),var(
     <button class="li" data-go="salary"><span class="ic">💵</span><span class="t"><b>مواعيد الصرف</b><small id="mSal"></small></span><span>‹</span></button>
     <button class="li" data-go="seasons"><span class="ic">🌤️</span><span class="t"><b>الفصول والمواسم</b><small id="mSea"></small></span><span>‹</span></button>
     <button class="li" data-go="cal"><span class="ic">🗓️</span><span class="t"><b>التقويم</b><small>الشهر كامل بالهجري والميلادي</small></span><span>‹</span></button>
+    <button class="li" data-go="wg"><span class="ic">📲</span><span class="t"><b>الويدجتات</b><small>الراتب وعداد الشتاء والمناسبات على شاشة جوالك</small></span><span>‹</span></button>
     <button class="li" data-go="rem"><span class="ic">⏰</span><span class="t"><b>مواعيدي</b><small id="mRem">احفظ مواعيدك ونذكّرك فيها</small></span><span>‹</span></button>
     <button class="li" data-go="set"><span class="ic">⚙️</span><span class="t"><b>الإعدادات</b><small>الألوان والأرقام والتنبيهات والويدجت</small></span><span>‹</span></button>
   </div>
@@ -224,9 +233,15 @@ nav button.on{color:var(--onac);background:linear-gradient(135deg,var(--ac),var(
     <button class="go" id="rmAdd">احفظ الموعد</button></div>
   <div class="list" id="rmList"></div></section>
 
+<section class="page" id="p-wg"><div class="top"><button class="back">→</button><h1>📲 الويدجتات</h1></div>
+  <div class="note">اضغط «أضف» تحت أي ويدجت ويطلع لك على الشاشة الرئيسية. أو اضغط مطوّل على الشاشة الرئيسية ← ويدجت ← تقويمي.</div>
+  <div class="card"><h2>💵 ويدجت الراتب يعرض</h2><select id="wgSal"><option value="near">أقرب صرف</option><option value="gov">راتب الدولة</option><option value="citizen">حساب المواطن</option><option value="daman">الضمان المطوّر</option><option value="priv">راتبي (خاص)</option></select>
+    <h2>🌤️ ويدجت الفصول يعد على</h2><select id="wgSea"><option value="next">الفصل الجاي</option><option value="0">الربيع</option><option value="1">الصيف</option><option value="2">الخريف</option><option value="3">الشتاء</option></select></div>
+  <div class="wgs" id="wgList"></div></section>
+
 <section class="page" id="p-set"><div class="top"><button class="back">→</button><h1>⚙️ الإعدادات</h1></div>
   <div class="card"><h2>الشكل</h2><div class="row" id="stTheme"></div><h2>اللون</h2><div class="row" id="stColor"></div><h2>شكل الأرقام</h2><div class="row" id="stDig"></div></div>
-  <div class="card"><h2>📲 على الشاشة</h2><button class="ghost" id="stPin">➕ أضف ويدجت التاريخ للشاشة الرئيسية</button>
+  <div class="card"><h2>📲 على الشاشة</h2><button class="ghost" data-go="wg">📲 الويدجتات: الراتب والشتاء والمناسبات…</button>
     <div class="sw">التاريخ على قفل الشاشة (إشعار ثابت هادي)<button class="tg" data-f="lock"></button></div></div>
   <div class="card"><h2>🔔 التنبيهات</h2>
     <div class="sw">دخول الشهر الهجري<button class="tg" data-f="nMonth"></button></div>
@@ -554,10 +569,35 @@ function setDraw(){const opt=(id,items,cur,fn)=>{$(id).innerHTML=items.map(([v,l
   document.querySelectorAll('[data-f]').forEach(b=>{const k=b.dataset.f;b.classList.toggle('on',F(k,k==='lock'?false:true));b.onclick=()=>{st.set('f_'+k,!F(k,k==='lock'?false:true));setDraw();alarmsSync();if(st.get('f_'+k))askNotif()}})}
 PAGES.set=setDraw;
 function themeApply(){document.body.classList.toggle('light',st.get('theme','dark')==='light');['blue','green','pink'].forEach(c=>document.body.classList.toggle('c-'+c,st.get('color','gold')===c))}
-$('stPin').onclick=()=>{if(window.TQ&&TQ.pinWidget){if(!TQ.pinWidget())toast('اضغط مطوّل على الشاشة الرئيسية ← ويدجت ← تقويمي')}else toast('الويدجت يشتغل في التطبيق على الجوال')};
+
 $('stTest').onclick=()=>{askNotif();if(window.TQ&&TQ.notifyNow){TQ.notifyNow('تقويمي 🌙','اليوم '+wd(now0())+' '+fH(now0()));toast('أرسلت تنبيه تجربة')}else toast('التنبيهات تشتغل في التطبيق على الجوال')};
 function askNotif(){try{window.TQ&&TQ.askNotif&&TQ.askNotif()}catch(e){}}
 
+
+/* ================= الويدجتات ================= */
+const MOONS=['🌑','🌒','🌓','🌔','🌕','🌖','🌗','🌘'];
+const moonEmo=d=>MOONS[Math.round(moonAge(new Date(+d+9*36e5))/29.53*8)%8];
+function wgDay(d){const n=x=>dd(d,x),ws=st.get('wSal','near'),wse=st.get('wSea','next');
+  const sl=SAL.map(s=>{const u=salUp(s,1,d)[0];return[n(u.d),s.e+' '+s.n,wd(u.d)+' '+fGs(u.d)]}).sort((a,b)=>a[0]-b[0]);
+  const sal=ws==='near'?sl[0]:(()=>{const s=SAL.find(x=>x.k===ws)||SAL[0],u=salUp(s,1,d)[0];return[n(u.d),s.e+' '+s.n,wd(u.d)+' '+fGs(u.d)]})();
+  const ci=sea4(d),ti=wse==='next'?(ci+1)%4:+wse,T=SEA4[ti];let sea;
+  if(ti===ci&&wse!=='next'){const nx=SEA4[(ci+1)%4],e=nextG(nx.m,nx.d,new Date(+d+DAY));sea=[n(e),T.e+' '+T.n+' الحين','باقي على نهايته']}
+  else{const b=nextG(T.m,T.d,new Date(+d+DAY));sea=[n(b),T.e+' '+T.n,'يبدأ '+wd(b)+' '+fGs(b)]}
+  const{list,i}=stCur(d),star=list[i];sea.push(MS[star.m].e+' '+MS[star.m].n+' · نجم '+star.n);
+  const oc=OCC.map(o=>({o,at:occNext(o,d)})).sort((a,b)=>a.at-b.at)[0],occ=[n(oc.at),oc.o.e+' '+oc.o.n,fHs(oc.at)+' · '+fGs(oc.at)];
+  const rs=st.get('rem',[]).map(r=>({r,at:remAt(r,d)})).filter(x=>x.at&&x.at>=d).sort((a,b)=>a.at-b.at)[0];
+  const rem=rs?[n(rs.at),'⏰ '+rs.r.t,wd(rs.at)+' '+fHs(rs.at)]:[-1,'⏰ مواعيدي','ما عندك مواعيد'];
+  return{w:wd(d)+' '+moonEmo(d),h:fH(d),g:fG(d),sal,sea,occ,rem}}
+const WG=[['date','تاريخ اليوم'],['sal','الراتب'],['sea','عداد الفصول'],['occ','المناسبة الجاية'],['rem','موعدي الجاي'],['all','الشامل (عريض)']];
+const cnt=(a,t)=>a[0]<0?'—':a[0]===0?'اليوم':a[0];
+function wgHtml(k,D){if(k==='date')return'<div class="wg bg-date"><div class="t" style="color:#f5c25b">'+D.w+'</div><div style="font-size:21px;font-weight:800;line-height:1.35">'+D.h+'</div><div class="s" style="font-size:13px">'+D.g+'</div></div>';
+  if(k==='all')return'<div class="wg all bg-all"><div class="l"><div class="t" style="color:#f5c25b">'+D.w+'</div><div style="font-size:20px;font-weight:800;line-height:1.35">'+D.h+'</div><div class="s">'+D.g+'</div></div><div class="r"><div>'+D.sal[1]+' · '+(D.sal[0]?D.sal[0]+' يوم':'اليوم')+'</div><div>'+D.sea[1]+' · '+(D.sea[0]?D.sea[0]+' يوم':'اليوم')+'</div><div>'+D.occ[1]+' · '+(D.occ[0]?D.occ[0]+' يوم':'اليوم')+'</div></div></div>';
+  const a=D[k];return'<div class="wg bg-'+k+'"><div class="t">'+esc(a[1])+'</div><div class="n">'+cnt(a)+'</div><div class="u">'+(a[0]>0?'يوم':'')+'</div><div class="s">'+esc(a[2])+'</div>'+(k==='sea'?'<div class="s">'+esc(a[3])+'</div>':'')+'</div>'}
+PAGES.wg=()=>{$('wgSal').value=st.get('wSal','near');$('wgSea').value=st.get('wSea','next');const D=wgDay(now0());
+  $('wgList').innerHTML=WG.map(([k,n])=>'<div class="wgi"'+(k==='all'?' style="grid-column:1/-1"':'')+'><div class="mut" style="text-align:center;font-weight:700">'+n+'</div>'+wgHtml(k,D)+'<button class="ghost" data-pin="'+k+'">➕ أضف</button></div>').join('');
+  $('wgList').querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{if(window.TQ&&TQ.pinWidget){if(!TQ.pinWidget(b.dataset.pin))toast('اضغط مطوّل على الشاشة الرئيسية ← ويدجت ← تقويمي')}else toast('الويدجت يشتغل في التطبيق على الجوال')})};
+$('wgSal').onchange=()=>{st.set('wSal',$('wgSal').value);PAGES.wg();alarmsSync()};
+$('wgSea').onchange=()=>{st.set('wSea',$('wgSea').value);PAGES.wg();alarmsSync()};
 /* ================= التنبيهات والويدجت (للجوال) ================= */
 function alarmsSync(){const t=now0(),end=+t+130*DAY,A=[],off=new Date().getTimezoneOffset()*6e4,at=(d,h)=>+d+off+h*36e5,add=(d,h,ti,b)=>{const x=at(d,h);if(x>Date.now()&&x<end+DAY)A.push({t:x,ti,b})};
   for(let i=0;i<130;i++){const d=new Date(+t+i*DAY),h=toH(d),nx=toH(new Date(+d+DAY));
@@ -570,7 +610,7 @@ function alarmsSync(){const t=now0(),end=+t+130*DAY,A=[],off=new Date().getTimez
   if(F('nRem'))st.get('rem',[]).forEach(r=>{const d=remAt(r,t);if(!d)return;add(d,8,'⏰ اليوم: '+r.t,wd(d)+' '+fH(d));if(r.b)add(new Date(+d-r.b*DAY),20,'⏰ '+(r.b===1?'بكرة':'بعد '+nDays(r.b))+': '+r.t,wd(d)+' '+fH(d))});
   if(st.get('zkOn',false)&&st.get('zkNext',0)){const z=new Date(st.get('zkNext'));add(z,9,'💰 اليوم حال الحول على مالك','وقت إخراج الزكاة');add(new Date(+z-7*DAY),9,'💰 باقي أسبوع على حول الزكاة',fH(z))}
   A.sort((x,y)=>x.t-y.t);
-  const days={};for(let i=-1;i<400;i++){const d=new Date(+t+i*DAY);days[nG(d)]=[wd(d),fH(d),fG(d)]}
+  const days={};for(let i=-1;i<200;i++){const d=new Date(+t+i*DAY);days[nG(d)]=wgDay(d)}
   try{if(window.TQ){TQ.setAlarms(JSON.stringify(A.slice(0,300)));TQ.setDays(JSON.stringify(days));TQ.setLock(F('lock',false));TQ.setDigits(st.get('dig','en')==='ar')}}catch(e){}
   return A}
 
