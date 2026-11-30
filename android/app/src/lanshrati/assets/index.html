@@ -986,6 +986,10 @@ function lic(){const L=st.get('lic',null),now=Date.now();
   if(L&&L.dev===DEVID&&new Date(L.exp+'T23:59:59').getTime()>=now)return{state:'sub',exp:L.exp,until:new Date(L.exp+'T23:59:59').getTime()};
   return{state:'locked',until:1}}
 function licSync(){const l=lic();st.set('until',l.until);return l}
+/* عدّاد الشاشات: يقول لموقع أبو نواف «فيه شاشة فيها لانشراتي» مرة باليوم (رقم الشاشة بس، بدون أي معلومات شخصية) */
+function pingInstall(){if(!APP||OWNER.includes(DEVID))return;const d=new Date().toISOString().slice(0,10);if(st.get('pingDay','')===d)return;
+  fetch('https://tatbeeqati-app.pages.dev/api/installs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEVID,ver:VER,sub:lic().state==='sub'?1:0})}).then(r=>{if(r.ok)st.set('pingDay',d)}).catch(()=>{})}
+setTimeout(pingInstall,8000);setInterval(pingInstall,3600e3);
 function licBadge(){const l=licSync(),b=$('licBadge');
   if(l.state==='sub'){b.className='lic ok';b.textContent=l.owner?'👑 صاحب التطبيق · كل الواجهات مفتوحة':'✓ مشترك لين '+l.exp}
   else{b.className='lic';b.textContent='🔒 مجانية: دربي ولانشري · اشترك وتنفتح كل الواجهات'}

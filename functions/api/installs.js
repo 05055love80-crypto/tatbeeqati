@@ -1,0 +1,35 @@
+// عدّاد شاشات لانشراتي: كل شاشة تنحسب مرة وحدة بس • برمجة أبو نواف
+import { out, opts, day, cc, clip, body } from '../../lib/db.js';
+export const onRequestOptions = opts;
+const OWNER = ['VETW5XPWJZ']; // شاشة أبو نواف ما تنحسب
+const admin = (request, env) => env.ADMIN_PASS && request.headers.get('X-Pass') === env.ADMIN_PASS;
+async function ready(db) {
+  await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run();
+}
+// التطبيق يقول: «أنا انفتحت على هذي الشاشة»
+export async function onRequestPost({ request, env }) {
+  if (!env.DB) return out({ ok: false, error: 'no-db' });
+  const b = await body(request);
+  const dev = String(b.dev || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32);
+  if (dev.length < 8 || OWNER.includes(dev)) return out({ ok: true });
+  await ready(env.DB);
+  const d = day(), ver = clip(b.ver, 20), sub = b.sub ? 1 : 0;
+  await env.DB.prepare('INSERT INTO installs(dev,app,first,last,ver,sub,cc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(dev) DO UPDATE SET last=excluded.last, ver=excluded.ver, sub=excluded.sub')
+    .bind(dev, 'lanshrati', d, d, ver, sub, cc(request)).run();
+  return out({ ok: true });
+}
+// الأرقام (لك بس، بكلمة السر)
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return out({ ok: false, error: 'no-db' });
+  if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
+  await ready(env.DB);
+  const d = day(), w = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
+  const one = async (q, ...a) => (await env.DB.prepare(q).bind(...a).first()).n;
+  const total = await one('SELECT count(*) n FROM installs');
+  const subs = await one('SELECT count(*) n FROM installs WHERE sub=1');
+  const today = await one('SELECT count(*) n FROM installs WHERE first=?', d);
+  const week = await one('SELECT count(*) n FROM installs WHERE last>=?', w);
+  const c = await env.DB.prepare('SELECT cc, count(*) n FROM installs GROUP BY cc ORDER BY n DESC').all();
+  const last = await env.DB.prepare('SELECT dev,first,last,ver,sub,cc FROM installs ORDER BY last DESC, first DESC LIMIT 50').all();
+  return out({ ok: true, total, subs, today, week, countries: c.results, list: last.results });
+}

@@ -46,6 +46,7 @@
 </div>
 
 <div class="card"><b>آخر الأكواد</b><div class="log" id="log"></div></div>
+<div class="card"><b>📊 كم شاشة فيها لانشراتي</b> <button id="stGo" style="margin-top:10px">اعرض الأرقام</button><div id="stBox" style="margin-top:10px"></div></div>
 <div class="card"><b>📥 صندوق الرسائل</b> <button id="inGo" style="margin-top:10px">افتح الرسائل</button><div id="inbox" style="margin-top:10px"></div></div>
 
 <script>
@@ -80,6 +81,22 @@ drawLog();
       box.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(!confirm('تحذف الرسالة؟'))return;fetch('/api/messages?id='+b.dataset.id,{method:'DELETE',headers:{'X-Pass':pw}}).then(load)});
     }).catch(()=>box.textContent='تأكد من الإنترنت')}
   document.getElementById('inGo').onclick=load;
+})();
+</script>
+<script>
+(function(){
+  const box=document.getElementById('stBox');
+  const F=c=>c&&c.length===2&&c!=='XX'?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌐';
+  const T=(n,l)=>'<div style="flex:1;min-width:120px;background:rgba(255,255,255,.07);border-radius:14px;padding:12px;text-align:center"><div style="font-size:30px;font-weight:800">'+n+'</div><div style="font-size:13px;opacity:.8">'+l+'</div></div>';
+  function load(){const pw=document.getElementById('pass').value;if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
+    box.textContent='لحظة…';
+    fetch('/api/installs',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
+      if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':'العدّاد يتجهز';return}
+      box.innerHTML='<div style="display:flex;gap:8px;flex-wrap:wrap">'+T(d.total,'كل الشاشات')+T(d.week,'فتحوه هالأسبوع')+T(d.today,'جديد اليوم')+T(d.subs,'مشتركين')+'</div>'
+        +(d.countries.length?'<div style="margin-top:10px;font-size:14px">'+d.countries.map(c=>F(c.cc)+' '+c.n).join(' · ')+'</div>':'')
+        +(d.list.length?'<div style="margin-top:10px;font-size:13px;opacity:.85">'+d.list.map(x=>'<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.08)">'+F(x.cc)+' <span dir="ltr">'+x.dev.slice(0,4)+'…</span> · أول مرة '+x.first+' · آخر مرة '+x.last+(x.sub?' · ✅ مشترك':'')+'</div>').join('')+'</div>':'<div style="margin-top:10px;opacity:.75">للحين ما انحسبت ولا شاشة. العدّاد يبدأ من التحديث الجديد.</div>');
+    }).catch(()=>box.textContent='تأكد من الإنترنت')}
+  document.getElementById('stGo').onclick=load;
 })();
 </script>
 </body>
