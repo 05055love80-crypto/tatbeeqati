@@ -157,61 +157,171 @@ public class Tq {
         try { return AppWidgetManager.getInstance(c).getAppWidgetIds(new ComponentName(c, k)); } catch (Exception e) { return new int[0]; }
     }
 
+    static final java.util.HashMap<String, Integer> BG = new java.util.HashMap<>();
+    static {
+        BG.put("tq_bg_date", R.drawable.tq_bg_date);
+        BG.put("tq_ov_date", R.drawable.tq_ov_date);
+        BG.put("tq_neon_date", R.drawable.tq_neon_date);
+        BG.put("tq_ovneon_date", R.drawable.tq_ovneon_date);
+        BG.put("tq_bg_sal", R.drawable.tq_bg_sal);
+        BG.put("tq_ov_sal", R.drawable.tq_ov_sal);
+        BG.put("tq_neon_sal", R.drawable.tq_neon_sal);
+        BG.put("tq_ovneon_sal", R.drawable.tq_ovneon_sal);
+        BG.put("tq_bg_sea", R.drawable.tq_bg_sea);
+        BG.put("tq_ov_sea", R.drawable.tq_ov_sea);
+        BG.put("tq_neon_sea", R.drawable.tq_neon_sea);
+        BG.put("tq_ovneon_sea", R.drawable.tq_ovneon_sea);
+        BG.put("tq_bg_sea2", R.drawable.tq_bg_sea2);
+        BG.put("tq_ov_sea2", R.drawable.tq_ov_sea2);
+        BG.put("tq_neon_sea2", R.drawable.tq_neon_sea2);
+        BG.put("tq_ovneon_sea2", R.drawable.tq_ovneon_sea2);
+        BG.put("tq_bg_occ", R.drawable.tq_bg_occ);
+        BG.put("tq_ov_occ", R.drawable.tq_ov_occ);
+        BG.put("tq_neon_occ", R.drawable.tq_neon_occ);
+        BG.put("tq_ovneon_occ", R.drawable.tq_ovneon_occ);
+        BG.put("tq_bg_rem", R.drawable.tq_bg_rem);
+        BG.put("tq_ov_rem", R.drawable.tq_ov_rem);
+        BG.put("tq_neon_rem", R.drawable.tq_neon_rem);
+        BG.put("tq_ovneon_rem", R.drawable.tq_ovneon_rem);
+        BG.put("tq_glass", R.drawable.tq_glass);
+        BG.put("tq_ov_glass", R.drawable.tq_ov_glass);
+        BG.put("tq_light", R.drawable.tq_light);
+        BG.put("tq_ov_light", R.drawable.tq_ov_light);
+        BG.put("tq_black", R.drawable.tq_black);
+        BG.put("tq_ov_black", R.drawable.tq_ov_black);
+    }
+
+    static final String[][] KC = {
+            {"date", "#173a63", "#0b1220", "#f5c25b", "#c58a1c"},
+            {"sal", "#0f6b4c", "#0b1f1a", "#4fd1a1", "#0f6b4c"},
+            {"sea", "#3b6fa8", "#0c1a2e", "#9ad1ff", "#2f6fe0"},
+            {"sea2", "#8a6326", "#24170a", "#f5c25b", "#a3711c"},
+            {"occ", "#6a3fa0", "#1a0f2e", "#c9a2ff", "#6a3fa0"},
+            {"rem", "#a3561a", "#2a1608", "#ffb36b", "#c26a1e"},
+    };
+
+    static String[] kc(String k) {
+        for (String[] x : KC) if (x[0].equals(k)) return x;
+        return KC[0];
+    }
+
+    static JSONObject cfg(Context c) {
+        try { return new JSONObject(sp(c).getString("cfg", "{}")); } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static String shape(JSONObject cfg, String k) {
+        JSONObject s = cfg.optJSONObject("shape");
+        return s == null ? "sq" : s.optString(k, "sq");
+    }
+
+    static int col(String h) { return android.graphics.Color.parseColor(h); }
+
+    /** الشكل: [الخلفية، النص، النص الثانوي، الرقم، المميّز، خلفية الصف] */
+    static int[] look(JSONObject cfg, String k, boolean round) {
+        String s = cfg.optString("style", "classic");
+        String[] c = kc(k);
+        Integer bg;
+        int tx = col("#FFFFFF"), sub = col("#CCFFFFFF"), num = col("#FFFFFF"), acc = "date".equals(k) ? col("#F5C25B") : col("#FFFFFF"), row = R.drawable.tq_row;
+        switch (s) {
+            case "glass": bg = BG.get(round ? "tq_ov_glass" : "tq_glass"); acc = col("#F5C25B"); break;
+            case "light": bg = BG.get(round ? "tq_ov_light" : "tq_light"); tx = col("#0F1A2A"); sub = col("#5F6F86"); num = col(c[4]); acc = col(c[4]); row = R.drawable.tq_row_d; break;
+            case "black": bg = BG.get(round ? "tq_ov_black" : "tq_black"); sub = col("#A6FFFFFF"); num = col("#F5C25B"); acc = col("#F5C25B"); break;
+            case "neon": bg = BG.get((round ? "tq_ovneon_" : "tq_neon_") + c[0]); sub = col("#A6FFFFFF"); num = col(c[3]); acc = col(c[3]); break;
+            default: bg = BG.get((round ? "tq_ov_" : "tq_bg_") + c[0]);
+        }
+        return new int[]{bg == null ? R.drawable.tq_bg : bg, tx, sub, num, acc, row};
+    }
+
+    static void sz(RemoteViews v, int id, float sp) { v.setTextViewTextSize(id, android.util.TypedValue.COMPLEX_UNIT_SP, sp); }
+
     static final Object[][] COUNTS = {
-            {TqWSal.class, "sal", R.drawable.tq_bg_sal},
-            {TqWSea.class, "sea", R.drawable.tq_bg_sea},
-            {TqWOcc.class, "occ", R.drawable.tq_bg_occ},
-            {TqWRem.class, "rem", R.drawable.tq_bg_rem},
+            {TqWSal.class, "sal"}, {TqWSea.class, "sea"}, {TqWSea2.class, "sea2"}, {TqWOcc.class, "occ"}, {TqWRem.class, "rem"},
     };
 
     static void updateWidgets(Context c) {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
-        JSONObject d = today(c);
+        JSONObject d = today(c), cfg = cfg(c);
         String w = d == null ? "تقويمي" : dg(c, d.optString("w")), h = d == null ? "افتح التطبيق مرة" : dg(c, d.optString("h")), g = d == null ? "عشان يتحدّث التاريخ" : dg(c, d.optString("g"));
         int[] a = ids(c, TqWidget.class);
         if (a != null && a.length > 0) {
+            boolean round = "round".equals(shape(cfg, "date"));
+            int[] L = look(cfg, "date", round);
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_widget);
-            v.setTextViewText(R.id.tqWd, w);
-            v.setTextViewText(R.id.tqH, h);
-            v.setTextViewText(R.id.tqG, g);
+            v.setInt(R.id.tqRoot, "setBackgroundResource", L[0]);
+            v.setTextViewText(R.id.tqWd, w); v.setTextColor(R.id.tqWd, L[4]);
+            v.setTextViewText(R.id.tqH, h); v.setTextColor(R.id.tqH, L[1]); sz(v, R.id.tqH, round ? 18 : 24);
+            v.setTextViewText(R.id.tqG, g); v.setTextColor(R.id.tqG, L[2]);
             v.setOnClickPendingIntent(R.id.tqRoot, openApp(c, 11));
             m.updateAppWidget(a, v);
         }
         for (Object[] k : COUNTS) {
             int[] x = ids(c, (Class<?>) k[0]);
             if (x == null || x.length == 0) continue;
-            JSONArray q = d == null ? null : d.optJSONArray((String) k[1]);
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_count);
-            v.setInt(R.id.tcRoot, "setBackgroundResource", (Integer) k[2]);
-            if (q == null) {
-                v.setTextViewText(R.id.tcT, "تقويمي");
-                v.setTextViewText(R.id.tcN, "—");
-                v.setTextViewText(R.id.tcU, "");
-                v.setTextViewText(R.id.tcS, "افتح التطبيق مرة");
+            String key = (String) k[1], shp = shape(cfg, key);
+            boolean round = "round".equals(shp), bar = "bar".equals(shp);
+            int[] L = look(cfg, key, round);
+            JSONArray q = d == null ? null : d.optJSONArray(key);
+            String t = q == null ? "تقويمي" : dg(c, q.optString(1)), n = q == null ? "—" : dg(c, num(q)), u = q != null && q.optInt(0, -1) > 0 ? "يوم" : "",
+                    s1 = q == null ? "افتح التطبيق مرة" : dg(c, q.optString(2)), s2 = q == null ? "" : dg(c, q.optString(3, ""));
+            RemoteViews v;
+            if (bar) {
+                v = new RemoteViews(c.getPackageName(), R.layout.tq_bar);
+                v.setInt(R.id.tbRoot, "setBackgroundResource", L[0]);
+                v.setTextViewText(R.id.tbN, n); v.setTextColor(R.id.tbN, L[3]);
+                v.setTextViewText(R.id.tbU, u); v.setTextColor(R.id.tbU, L[2]);
+                v.setTextViewText(R.id.tbT, t); v.setTextColor(R.id.tbT, L[1]);
+                v.setTextViewText(R.id.tbS, s1); v.setTextColor(R.id.tbS, L[2]);
+                v.setProgressBar(R.id.tbP, 100, q == null ? 0 : Math.max(0, Math.min(100, q.optInt(4, 0))), false);
+                v.setOnClickPendingIntent(R.id.tbRoot, openApp(c, 13));
             } else {
-                v.setTextViewText(R.id.tcT, dg(c, q.optString(1)));
-                v.setTextViewText(R.id.tcN, dg(c, num(q)));
-                v.setTextViewText(R.id.tcU, q.optInt(0, -1) > 0 ? "يوم" : "");
-                v.setTextViewText(R.id.tcS, dg(c, q.optString(2)));
-                String s2 = q.optString(3, "");
-                v.setTextViewText(R.id.tcS2, dg(c, s2));
-                v.setViewVisibility(R.id.tcS2, s2.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+                v = new RemoteViews(c.getPackageName(), R.layout.tq_count);
+                v.setInt(R.id.tcRoot, "setBackgroundResource", L[0]);
+                v.setTextViewText(R.id.tcT, t); v.setTextColor(R.id.tcT, L[1]); sz(v, R.id.tcT, round ? 12.5f : 14);
+                v.setTextViewText(R.id.tcN, n); v.setTextColor(R.id.tcN, L[3]); sz(v, R.id.tcN, round ? 32 : 40);
+                v.setTextViewText(R.id.tcU, u); v.setTextColor(R.id.tcU, L[2]);
+                v.setTextViewText(R.id.tcS, s1); v.setTextColor(R.id.tcS, L[2]); sz(v, R.id.tcS, round ? 11 : 12);
+                v.setTextViewText(R.id.tcS2, s2); v.setTextColor(R.id.tcS2, L[2]);
+                v.setViewVisibility(R.id.tcS2, s2.isEmpty() || round ? android.view.View.GONE : android.view.View.VISIBLE);
+                v.setOnClickPendingIntent(R.id.tcRoot, openApp(c, 13));
             }
-            v.setOnClickPendingIntent(R.id.tcRoot, openApp(c, 13));
             m.updateAppWidget(x, v);
+        }
+        int[] li = ids(c, TqWList.class);
+        if (li != null && li.length > 0) {
+            int[] L = look(cfg, "date", false);
+            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_list);
+            v.setInt(R.id.tlRoot, "setBackgroundResource", L[0]);
+            v.setTextColor(R.id.tlT, L[4]);
+            int[] tr = {R.id.tr0, R.id.tr1, R.id.tr2, R.id.tr3, R.id.tr4, R.id.tr5}, tl = {R.id.tl0, R.id.tl1, R.id.tl2, R.id.tl3, R.id.tl4, R.id.tl5}, tn = {R.id.tn0, R.id.tn1, R.id.tn2, R.id.tn3, R.id.tn4, R.id.tn5};
+            JSONArray rows = d == null ? null : d.optJSONArray("list");
+            for (int i = 0; i < 6; i++) {
+                JSONArray r = rows == null ? null : rows.optJSONArray(i);
+                if (r == null) { v.setViewVisibility(tr[i], android.view.View.GONE); continue; }
+                v.setViewVisibility(tr[i], android.view.View.VISIBLE);
+                v.setInt(tr[i], "setBackgroundResource", L[5]);
+                int dn = r.optInt(0);
+                String pre = r.optString(2, "");
+                v.setTextViewText(tl[i], dg(c, r.optString(1))); v.setTextColor(tl[i], L[1]);
+                v.setTextViewText(tn[i], dg(c, dn == 0 ? "اليوم" : (pre.isEmpty() ? "" : pre + " بعد ") + dn + " يوم")); v.setTextColor(tn[i], L[3]);
+            }
+            v.setOnClickPendingIntent(R.id.tlRoot, openApp(c, 15));
+            m.updateAppWidget(li, v);
         }
         int[] al = ids(c, TqWAll.class);
         if (al != null && al.length > 0) {
+            int[] L = look(cfg, "date", false);
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.tq_all);
-            v.setTextViewText(R.id.taW, w);
-            v.setTextViewText(R.id.taH, h);
-            v.setTextViewText(R.id.taG, g);
+            v.setInt(R.id.taRoot, "setBackgroundResource", L[0]);
+            v.setTextViewText(R.id.taW, w); v.setTextColor(R.id.taW, L[4]);
+            v.setTextViewText(R.id.taH, h); v.setTextColor(R.id.taH, L[1]);
+            v.setTextViewText(R.id.taG, g); v.setTextColor(R.id.taG, L[2]);
             String[] keys = {"sal", "sea", "occ"};
             int[] tv = {R.id.taS, R.id.taE, R.id.taO};
             for (int i = 0; i < 3; i++) {
                 JSONArray q = d == null ? null : d.optJSONArray(keys[i]);
                 String t = q == null ? "" : q.optString(1) + " · " + (q.optInt(0, -1) == 0 ? "اليوم" : q.optInt(0) + " يوم");
-                v.setTextViewText(tv[i], dg(c, t));
+                v.setTextViewText(tv[i], dg(c, t)); v.setTextColor(tv[i], L[1]);
+                v.setInt(tv[i], "setBackgroundResource", L[5]);
             }
             v.setOnClickPendingIntent(R.id.taRoot, openApp(c, 14));
             m.updateAppWidget(al, v);

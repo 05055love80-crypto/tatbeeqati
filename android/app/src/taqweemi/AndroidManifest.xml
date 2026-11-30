@@ -35,5 +35,13 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/tq_w_all" />
         </receiver>
+        <receiver android:name="sa.abunawaf.shell.TqWSea2" android:exported="true" android:label="عداد الموسم">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tq_w_sea2" />
+        </receiver>
+        <receiver android:name="sa.abunawaf.shell.TqWList" android:exported="true" android:label="عدادات المواسم">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/tq_w_list" />
+        </receiver>
     </application>
 </manifest>

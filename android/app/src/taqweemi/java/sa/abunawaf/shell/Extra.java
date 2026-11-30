@@ -53,6 +53,12 @@ public class Extra {
         }
 
         @JavascriptInterface
+        public void setWgCfg(String json) {
+            Tq.sp(a).edit().putString("cfg", json).apply();
+            Tq.updateWidgets(a.getApplicationContext());
+        }
+
+        @JavascriptInterface
         public void setLock(boolean on) {
             Tq.sp(a).edit().putBoolean("lock", on).apply();
             Tq.updateLock(a.getApplicationContext());
@@ -74,7 +80,8 @@ public class Extra {
         public boolean pinWidget(String kind) {
             if (Build.VERSION.SDK_INT < 26) return false;
             Class<?> k = "sal".equals(kind) ? TqWSal.class : "sea".equals(kind) ? TqWSea.class : "occ".equals(kind) ? TqWOcc.class
-                    : "rem".equals(kind) ? TqWRem.class : "all".equals(kind) ? TqWAll.class : TqWidget.class;
+                    : "rem".equals(kind) ? TqWRem.class : "all".equals(kind) ? TqWAll.class : "sea2".equals(kind) ? TqWSea2.class
+                    : "list".equals(kind) ? TqWList.class : TqWidget.class;
             try {
                 AppWidgetManager m = AppWidgetManager.getInstance(a);
                 if (!m.isRequestPinAppWidgetSupported()) return false;
