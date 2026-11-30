@@ -891,9 +891,7 @@ function btAppsDraw(e,c){const w=e.querySelector('[data-btapps]');if(!w)return;c
   const add=document.createElement('button');add.className='tap';add.textContent='+';add.title='أضف تطبيق';
   add.style.cssText='width:46px;height:46px;border-radius:12px;border:1px dashed '+c+';background:transparent;color:'+c+';font-size:26px;font-weight:300;padding:0;line-height:1';
   add.onclick=ev=>{ev.stopPropagation();btPickApp('add')};w.appendChild(add);
-  const chk=document.createElement('button');chk.className='tap';chk.textContent='🔍 فحص';chk.title='فحص البلوتوث';
-  chk.style.cssText='height:46px;border-radius:12px;border:1px solid '+c+';background:transparent;color:'+c+';font-size:14px;font-weight:700;padding:0 10px';
-  chk.onclick=ev=>{ev.stopPropagation();btShowDbg()};w.appendChild(chk)}
+}
 /* فحص البلوتوث: يطلع ورقة فوق الواجهة فيها وش يشوف لانشراتي، عشان أبو نواف يصوّرها */
 function btShowDbg(){let t='';if(!HAS_BTM()){toast('يشتغل في شاشة السيارة');return}try{BTM.setBtPkg(st.get('btPkg',''))}catch(e){}
   try{t=BTM.debug()}catch(e){t='ما قدرت أفحص: '+e}
@@ -901,7 +899,7 @@ function btShowDbg(){let t='';if(!HAS_BTM()){toast('يشتغل في شاشة ا�
     d.onclick=()=>d.remove();document.body.appendChild(d)}
   d.innerHTML='<b style="font-size:18px">🎧 فحص البلوتوث</b><div style="opacity:.75;margin:4px 0 10px">صوّر هذي الصفحة وأرسلها لأبو نواف/Claude · اضغط أي مكان عشان تقفلها</div><pre style="white-space:pre-wrap;font-family:inherit;margin:0"></pre>';
   d.querySelector('pre').textContent=t;
-  if(BTM.scan){const m=document.createElement('div');m.style.cssText='margin-top:14px;padding:12px;border-radius:12px;background:rgba(80,160,255,.18);font-weight:700';
+  if(false&&BTM.scan){const m=document.createElement('div');m.style.cssText='margin-top:14px;padding:12px;border-radius:12px;background:rgba(80,160,255,.18);font-weight:700';
     m.textContent='⏳ أرسل فحص برنامج البلوتوث لموقعك… لا تقفل الصفحة';d.appendChild(m);
     window.onScan=n=>{m.textContent=n>0?'✅ تم الإرسال، قل لـ Claude «أرسلت الفحص»':'❌ ما انرسل، تأكد إن النت شغّال وجرّب مرة ثانية'};
     try{BTM.scan(DEVID,st.get('btPkg',''))}catch(e){m.textContent='❌ '+e}}}
@@ -922,12 +920,14 @@ function btOpen(){if(!APP){toast('يشتغل في شاشة السيارة');retu
   btFind(k=>{if(k&&Android.openApp(k)){st.set('btPkg',k);return}st.set('btPkg','');btPickApp()})}
 function btActivate(){if(!APP)return;btFind(k=>{if(!k||!Android.openApp(k))return;st.set('btPkg',k);
   setTimeout(()=>{try{BTM.front()}catch(e){}},2500);setTimeout(()=>{try{BTM.ctl('play')}catch(e){}},3500)})}
-const btKey=c=>{const m={85:'pp',87:'next',88:'prev'}[c];if(HAS_BTM())try{BTM.ctl(m);setTimeout(btPoll,600);return}catch(e){}if(APP&&window.Native)try{Native.mediaKey(c)}catch(e){}};
+let btCtlOk=false;
+const btKey=c=>{if(APP&&!btCtlOk){btOpen();return}const m={85:'pp',87:'next',88:'prev'}[c];if(HAS_BTM())try{BTM.ctl(m);setTimeout(btPoll,600);return}catch(e){}if(APP&&window.Native)try{Native.mediaKey(c)}catch(e){}};
 function btPoll(){if(BOX!=='bt'||!HAS_BTM())return;let i={};try{if(BTM.setBtPkg)BTM.setBtPkg(st.get('btPkg',''));i=JSON.parse(BTM.info())}catch(e){return}
   if(i.bt&&i.pkg&&!st.get('btPkg',''))st.set('btPkg',i.pkg);
+  btCtlOk=!!(i.pkg||i.t);
   $('screen').querySelectorAll('.ytEmpty').forEach(e=>{const t=e.querySelector('[data-btt]'),a=e.querySelector('[data-bta]'),p=e.querySelector('[data-btp]');if(!t)return;
     t.textContent=i.t||(i.con?'الجوال شابك ✓':i.music?'فيه صوت شغّال 🎵':'موسيقى البلوتوث');
-    a.textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':i.music?'تحكّم من الأزرار تحت':'شبّك جوالك بلوتوث، أو اضغط هنا');
+    a.textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':i.music?'اضغط هنا عشان تتحكّم بالأغنية':'شبّك جوالك بلوتوث، أو اضغط هنا');
     p.style.display=i.perm?'none':'';p.onclick=ev=>{ev.stopPropagation();BTM.perm()}})}
 setInterval(btPoll,1500);
 let btLast=0;window.onBt=s=>{const now=Date.now();
