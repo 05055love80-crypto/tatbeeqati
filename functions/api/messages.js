@@ -9,7 +9,7 @@ const TOPIC = 'abunawaf-msg-7832b250393b';
 const KN = { idea: '💡 اقتراح', bug: '🐞 مشكلة', other: '💬 رسالة' };
 const notify = (env, kind, app) => fetch('https://ntfy.sh/', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ topic: env.NTFY_TOPIC || TOPIC, title: '📩 رسالة جديدة في موقعك', message: (KN[kind] || '💬 رسالة') + (app ? ' · ' + app : '') + ' — اضغط عشان تفتح صفحة الإدارة', click: 'https://tatbeeqati-app.pages.dev/admin', tags: ['envelope'] })
+  body: JSON.stringify({ topic: env.NTFY_TOPIC || TOPIC, title: '📩 رسالة جديدة في موقعك', message: (KN[kind] || '💬 رسالة') + (app ? ' · ' + app : '') + ' — اضغط عشان تفتح صفحة الإدارة', click: 'https://tatbeeqati-app.pages.dev/admin?inbox=1', tags: ['envelope'] })
 }).catch(() => {});
 const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 // يرسل الزائر رسالة

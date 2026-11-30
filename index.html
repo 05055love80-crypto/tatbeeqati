@@ -323,13 +323,14 @@ header.abar .logo,.about .av{background:linear-gradient(135deg,#1C2541,#5BC0BE)!
 svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;stroke-width:2;flex:none}
 .feat svg.lucide{width:26px;height:26px;color:var(--acc)}
 </style></style></style></style>
+<style>#inboxBtn{background:#0a84ff!important;padding:6px 12px!important;color:#fff!important;border-color:#0a84ff!important;font-weight:700;white-space:nowrap}#inboxN{display:inline-block;margin-inline-start:6px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#ff3b30;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center}</style>
 </head>
 <body>
 <script>if(/TatbeeqatiApp/.test(navigator.userAgent))document.documentElement.classList.add("inapp")</script>
 <div class="sheetbar" id="sheetbar"><button id="sheetBack">→ رجوع</button><b id="sheetTitle"></b></div>
 <div class="wrap">
   <header class="abar"><svg class="mark" width="34" height="34" viewBox="0 0 200 200" aria-label="شعار أبو نواف"><defs><linearGradient id="mkH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#mkH)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg><b>تطبيقاتي</b>
-    <nav><a href="#apps">التطبيقات</a><a href="#soon">قريبًا</a><a href="#contact">تواصل</a><a href="#support">ادعم</a><a href="#about">عني</a><a href="https://www.tiktok.com/@azoozz1407" target="_blank" rel="noopener">تيك توك</a></nav></header>
+    <nav><a id="inboxBtn" href="/admin?inbox=1" style="display:none">📥 الرسائل<span id="inboxN" style="display:none"></span></a><a href="#apps">التطبيقات</a><a href="#soon">قريبًا</a><a href="#contact">تواصل</a><a href="#support">ادعم</a><a href="#about">عني</a><a href="https://www.tiktok.com/@azoozz1407" target="_blank" rel="noopener">تيك توك</a></nav></header>
 
   <div class="mainapp">
     <div class="mtag">التطبيق الأساسي</div>
@@ -1595,6 +1596,13 @@ if(window.lucide)start();else window.addEventListener("load",start);
       .then(d=>{if(d.ok){$('cMsg').textContent='وصلتني رسالتك، شكرًا لك 🌹';$('cBody').value=''}else $('cMsg').textContent=CE[d.error]||'صار خطأ، جرّب مرة ثانية'})
       .catch(()=>{$('cMsg').textContent='تأكد من الإنترنت وجرّب مرة ثانية'}).finally(()=>{$('cSend').disabled=false})};
 })();
+</script>
+<script>
+/* زر الرسائل فوق — يطلع بس في جوال أبو نواف (بعد ما يدخل صفحة الإدارة مرة) */
+(function(){try{const pw=localStorage.getItem('tq_admin');if(!pw)return;const b=document.getElementById('inboxBtn'),n=document.getElementById('inboxN');b.style.display='';
+const seen=+localStorage.getItem('tq_seen')||0;
+fetch('/api/messages',{headers:{'X-Pass':encodeURIComponent(pw)}}).then(r=>r.json()).then(d=>{if(!d.ok){if(d.error==='pass')localStorage.removeItem('tq_admin');return}
+const c=d.items.filter(m=>m.t>seen).length;if(c){n.textContent=c>99?'99+':c;n.style.display='inline-block'}}).catch(()=>{})}catch(e){}})();
 </script>
 </body>
 </html>

@@ -53,7 +53,7 @@
 const $=id=>document.getElementById(id);
 const L=()=>{try{return JSON.parse(localStorage.getItem('codes')||'[]')}catch(e){return[]}};
 function drawLog(){const l=L();$('log').innerHTML=l.length?l.map(x=>'<div><span>'+x.dev+' · '+x.exp+'</span><b>'+x.code+'</b></div>').join(''):'<p style="color:#97a3bd">ما طلّعت أكواد للحين</p>'}
-$('pass').value=sessionStorage.getItem('p')||'';
+$('pass').value=sessionStorage.getItem('p')||(function(){try{return localStorage.getItem('tq_admin')}catch(e){}})()||'';
 $('go').onclick=async()=>{$('msg').textContent='';const pass=$('pass').value.trim(),dev=$('dev').value.trim();
   if(!pass||!dev){$('msg').textContent='اكتب كلمة السر ورقم الشاشة';return}
   $('go').disabled=true;$('go').textContent='لحظة…';
@@ -76,11 +76,13 @@ drawLog();
     box.textContent='لحظة…';
     fetch('/api/messages',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
       if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':d.error==='db'?'خطأ في صندوق الرسائل: '+(d.msg||''):'صندوق الرسائل يتجهز';return}
+      try{localStorage.setItem('tq_admin',document.getElementById('pass').value.trim());localStorage.setItem('tq_seen',String(Date.now()))}catch(e){}
       if(!d.items.length){box.textContent='ما فيه رسائل للحين';return}
       box.innerHTML=d.items.map(m=>'<div style="border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;margin:8px 0"><div style="display:flex;justify-content:space-between;gap:8px;font-size:13px;opacity:.8"><span>'+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+new Date(m.t).toLocaleString('ar-SA')+'</span></div><p style="margin:6px 0;white-space:pre-wrap;line-height:1.7">'+e(m.body)+'</p><div style="font-size:13px;opacity:.85">'+(e(m.name)||'بدون اسم')+(m.reach?' · للرد: '+e(m.reach):'')+(m.cc?' · '+e(m.cc):'')+'</div><button data-id="'+m.id+'" style="margin-top:8px;font-size:13px;padding:6px 12px">🗑️ احذف</button></div>').join('');
       box.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(!confirm('تحذف الرسالة؟'))return;fetch('/api/messages?id='+b.dataset.id,{method:'DELETE',headers:{'X-Pass':pw}}).then(load)});
     }).catch(()=>box.textContent='تأكد من الإنترنت')}
   document.getElementById('inGo').onclick=load;
+  if(/[?&]inbox=1/.test(location.search)){box.scrollIntoView({block:'center'});if(document.getElementById('pass').value.trim())load()}
 })();
 </script>
 <script>
