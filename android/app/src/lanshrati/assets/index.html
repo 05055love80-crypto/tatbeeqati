@@ -293,6 +293,10 @@
   <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
   <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
   <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
+  <p class="l">🕌 مواقيت الصلاة في الواجهة</p><div class="row" id="fPrayRow"></div>
+  <p class="l">🔔 تنبيه الأذان (نغمة خفيفة قبل بعشر دقايق ووقت الأذان)</p><div class="row" id="fAdhanRow"></div>
+  <p class="l">🤲 زر دعاء السفر (يطلع إذا مشيت أكثر من 20 كم)</p><div class="row" id="fDuaRow"></div><div class="row"><button id="duaNow">🤲 اعرض دعاء السفر الحين</button></div>
+  <p class="l">▶️ يكمل من وين وقفت (يوتيوب أو الراديو أول ما تشتغل السيارة)</p><div class="row" id="fResRow"></div>
   <p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -653,7 +657,8 @@ race:{n:'سباق',d:'رياضي بالأسود والأحمر، عدّاد سر
       <div style="font-size:124px;font-weight:800;line-height:1.05" data-speed>0</div>
       <div style="height:38px;padding:0 16px;display:flex;align-items:center;background:${R};font-size:15px;font-weight:800;transform:skewX(-12deg)" data-lim>الحد ${S.lim}</div></div>
      <div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:26px;font-size:14px;color:#c8c8ce">
-      <span>الرحلة <b style="color:#f9f9f9"><span data-trip>0</span> كم</b></span><span>المدة <b style="color:#f9f9f9" data-dur>0:00</b></span><span>المتوسط <b style="color:#f9f9f9" data-avg>0</b></span></div></div>
+      <span>الرحلة <b style="color:#f9f9f9"><span data-trip>0</span> كم</b></span><span>المدة <b style="color:#f9f9f9" data-dur>0:00</b></span><span>المتوسط <b style="color:#f9f9f9" data-avg>0</b></span></div>
+     <div data-prayer style="position:absolute;left:0;right:0;bottom:26px;text-align:center;font-size:15px;font-weight:700;color:#f9f9f9;white-space:nowrap"></div></div>
     <div data-ytp style="flex:1;min-width:0;background:#3e3e4a;border-top:4px solid ${R};padding:12px;display:flex;flex-direction:column;gap:8px">${nYt('#f9f9f9','#575767','#474755','linear-gradient(135deg,#474755,#2c2c34)',90)}</div></div>
    ${dockTpl('',(a,i)=>`<div class="tap" data-dock style="flex:1;height:58px;display:flex;align-items:center;justify-content:center;gap:10px;background:${i?'#474755':R};transform:skewX(-10deg)"><span style="display:flex;transform:skewX(10deg)">${dIcon(a,'#f9f9f9')}</span><span style="font-size:16px;font-weight:800;transform:skewX(10deg);white-space:nowrap">${esc(a.n)}</span></div>`).replace('class="dock "','class="dock" style="height:58px;flex-shrink:0;display:flex;gap:10px;direction:ltr;padding:0 6px"')}
    ${credit('#b5b5bc')}</div></div>`}},
@@ -1153,6 +1158,8 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   drawWpGrid();rowOpts('wpDimRow',[[0,'واضحة جدًا'],[.1,'واضحة'],[.3,'هادية']],st.get('wpDim',.1),v=>{st.set('wpDim',v);render()});
   rowOpts('updRow',[[true,'تلقائي'],[false,'يدوي']],st.get('autoUpd',true),v=>{st.set('autoUpd',v);if(v)checkUpd(false)});
   $('updMsg').textContent='نسختك الحالية: v'+VER;
+  [['fPrayRow','pray'],['fAdhanRow','adhan'],['fDuaRow','dua'],['fResRow','resume']].forEach(([id,k])=>rowOpts(id,[[true,'شغّال'],[false,'مطفي']],FEAT(k),v=>{st.set('f_'+k,v);if(k==='pray')prayPaint()}));
+  $('duaNow').onclick=()=>{$('setOv').classList.remove('show');duaOpen()};
   rowOpts('wifiRow',[[true,'تشغيل'],[false,'إيقاف']],wifiIs(),v=>wifiSet(v));
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
@@ -1263,7 +1270,70 @@ window.appBack=()=>{const o=document.querySelectorAll('.ov.show');if(o.length){o
 /* تنبيه السرعة */
 let warned=0;setInterval(()=>{if(speed>S.lim&&Date.now()-warned>30000){warned=Date.now();toast('⚠️ تعدّيت حد السرعة '+S.lim)}},2000);
 
-function refreshAll(){tick();showWx();showDrive();showRadio()}
+
+/* ===== مواقيت الصلاة (أم القرى) + دعاء السفر + يكمل من وين وقفت ===== */
+const FEAT=k=>st.get('f_'+k,true);
+const PR_N=['الفجر','الظهر','العصر','المغرب','العشاء'];
+function prTimes(d,lat,lng){const R=Math.PI/180,sin=x=>Math.sin(x*R),cos=x=>Math.cos(x*R),tan=x=>Math.tan(x*R),asin=x=>Math.asin(x)/R,acos=x=>Math.acos(x)/R,atan2=(y,x)=>Math.atan2(y,x)/R,fa=a=>((a%360)+360)%360,fh=h=>((h%24)+24)%24;
+  let y=d.getFullYear(),m=d.getMonth()+1,dd=d.getDate();if(m<=2){y--;m+=12}const A=Math.floor(y/100),B=2-A+Math.floor(A/4);
+  const jd=Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+dd+B-1524.5-lng/(15*24);
+  const sp=t=>{const D=jd+t-2451545,g=fa(357.529+.98560028*D),q=fa(280.459+.98564736*D),L=fa(q+1.915*sin(g)+.02*sin(2*g)),e=23.439-.00000036*D;return{dec:asin(sin(e)*sin(L)),eqt:q/15-fh(atan2(cos(e)*sin(L),cos(L))/15)}};
+  const mid=t=>fh(12-sp(t).eqt);
+  const ang=(a,t,ccw)=>{const dc=sp(t).dec,T=acos((-sin(a)-sin(dc)*sin(lat))/(cos(dc)*cos(lat)))/15;return mid(t)+(ccw?-T:T)};
+  const asr=t=>{const dc=sp(t).dec,a=-Math.atan(1/(1+tan(Math.abs(lat-dc))))/R;return ang(a,t)};
+  const tz=-d.getTimezoneOffset()/60,adj=h=>h+tz-lng/15;
+  let ram=false;try{ram=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric'}).format(d)==='9'}catch(e){}
+  const mg=adj(ang(.833,18/24));
+  return[adj(ang(18.5,5/24,1)),adj(mid(12/24))+1/60,adj(asr(13/24)),mg,mg+(ram?2:1.5)]}
+function prNext(){const l=st.get('loc',null),lat=l?+l[0]:24.71,lng=l?+l[1]:46.68,now=new Date();
+  for(let o=0;o<2;o++){const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+o),t=prTimes(d,lat,lng);
+    for(let i=0;i<5;i++){const at=new Date(d.getTime()+t[i]*3600e3);if(at>now)return{i,at}}}return null}
+const prFmt=d=>{let h=d.getHours();const m=String(d.getMinutes()).padStart(2,'0');if(S.fmt==='12')h=h%12||12;return h+':'+m};
+function prLine(){const n=prNext();if(!n)return'';const mins=Math.ceil((n.at-Date.now())/60000);
+  const left=mins<60?'بعد '+mins+' د':'بعد '+Math.floor(mins/60)+' س'+(mins%60?' و'+(mins%60)+' د':'');
+  return'🕌 '+PR_N[n.i]+' '+prFmt(n.at)+' · '+left}
+function prayPaint(){const sc=$('screen');if(!sc)return;let el=sc.querySelector('[data-prayer]');
+  if(!FEAT('pray')){if(el)el.remove();return}
+  if(!el){const ref=sc.querySelector('[data-hijri]')||sc.querySelector('[data-date]');if(!ref)return;
+    el=ref.cloneNode(false);el.removeAttribute('data-hijri');el.removeAttribute('data-date');el.setAttribute('data-prayer','');el.style.whiteSpace='nowrap';
+    if(ref.tagName==='SPAN'&&getComputedStyle(ref.parentNode).display.indexOf('flex')<0)ref.after(document.createElement('br'));ref.after(el)}
+  el.textContent=prLine()}
+/* تنبيه الأذان: نغمة خفيفة قبل بعشر دقايق ووقت الأذان */
+let prLastAlert=st.get('prAlert','');
+function chime(n){try{const C=window.__ac||(window.__ac=new (window.AudioContext||window.webkitAudioContext)());C.resume&&C.resume();
+  for(let k=0;k<(n||1);k++)[660,880].forEach((f,j)=>{const o=C.createOscillator(),g=C.createGain(),t0=C.currentTime+k*1.1+j*.35;o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.18,t0+.05);g.gain.exponentialRampToValueAtTime(.001,t0+.9);o.connect(g).connect(C.destination);o.start(t0);o.stop(t0+1)})}catch(e){}}
+function prCheck(){prayPaint();if(!FEAT('pray')||!FEAT('adhan'))return;const n=prNext();if(!n)return;const mins=(n.at-Date.now())/60000,id=n.at.toDateString()+n.i;
+  if(mins<=10&&mins>9&&prLastAlert!==id+'p'){prLastAlert=id+'p';st.set('prAlert',prLastAlert);chime(1);toast('🕌 باقي 10 دقايق على أذان '+PR_N[n.i])}
+  if(mins<=.6&&prLastAlert!==id+'a'){prLastAlert=id+'a';st.set('prAlert',prLastAlert);chime(2);toast('🕌 حان الآن وقت أذان '+PR_N[n.i])}}
+setInterval(prCheck,20000);setTimeout(prCheck,1500);
+
+/* دعاء السفر: يطلع زره إذا مشيت أكثر من 20 كم من تشغيل السيارة */
+const DUA='اللهُ أكبر، اللهُ أكبر، اللهُ أكبر، ﴿سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنقَلِبُونَ﴾، اللهم إنا نسألك في سفرنا هذا البرَّ والتقوى، ومن العمل ما ترضى، اللهم هوِّن علينا سفرنا هذا واطوِ عنا بُعده، اللهم أنت الصاحب في السفر، والخليفة في الأهل، اللهم إني أعوذ بك من وعثاء السفر، وكآبة المنظر، وسوء المنقلب في المال والأهل.';
+const duaKm0=T.km;let duaShown=false;
+function duaPill(){if(document.getElementById('duaPill'))return;const p=document.createElement('div');p.id='duaPill';
+  p.style.cssText='position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:8px;background:rgba(12,20,36,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:22px;padding:6px 8px 6px 14px;font-size:17px;font-weight:800;box-shadow:0 8px 30px rgba(0,0,0,.5)';
+  p.innerHTML='<button id="duaGo" style="background:none;border:0;color:#fff;font:inherit">🤲 دعاء السفر</button><button id="duaX" style="width:30px;height:30px;border-radius:15px;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:15px">✕</button>';
+  document.body.appendChild(p);$('duaGo').onclick=()=>{p.remove();duaOpen()};$('duaX').onclick=()=>p.remove();setTimeout(()=>p.remove(),180000)}
+function duaOpen(){let o=document.getElementById('duaOv');if(!o){o=document.createElement('div');o.id='duaOv';
+  o.style.cssText='position:fixed;inset:0;z-index:9001;background:rgba(5,10,20,.94);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px 48px;text-align:center';
+  o.innerHTML='<div style="font-size:22px;font-weight:800;opacity:.85">🤲 دعاء السفر</div><div style="font-size:25px;line-height:1.9;max-width:900px">'+DUA+'</div><div style="display:flex;gap:12px"><button id="duaPlay" style="height:48px;padding:0 22px;border-radius:24px;border:0;background:#2f8cff;color:#fff;font-size:18px;font-weight:800">▶ شغّله بصوت</button><button id="duaClose" style="height:48px;padding:0 22px;border-radius:24px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:18px;font-weight:800">قفل</button></div>';
+  document.body.appendChild(o);$('duaClose').onclick=()=>{o.style.display='none';nyLast='';nySync&&nySync()};
+  $('duaPlay').onclick=()=>{o.style.display='none';if(NYT){try{AU.pause()}catch(e){}boxSet('yt');NYT.load('https://m.youtube.com/results?search_query='+encodeURIComponent('دعاء السفر'));setTimeout(()=>nyRun("var a=document.querySelector('a[href*=\"/watch?v=\"]');if(a)location.href=a.href"),3500);toast('يشتغل دعاء السفر في مربع يوتيوب')}else ytSearch('دعاء السفر')}}
+  o.style.display='flex';try{NYT&&NYT.hide();nyLast='off'}catch(e){}}
+setInterval(()=>{if(!duaShown&&FEAT('dua')&&T.km-duaKm0>=20){duaShown=true;duaPill();chime(1)}},10000);
+
+/* يكمل من وين وقفت: يحفظ آخر شي كان يشتغل، ويرجّعه أول ما تشتغل الشاشة */
+let rsIdle=0;
+setInterval(()=>{let i={};try{i=JSON.parse(window.X&&X.ytInfo?X.ytInfo()||'{}':'{}')}catch(e){}
+  if(i.p&&/watch\?v=|shorts\//.test(i.u||'')){rsIdle=0;st.set('resume',{k:'yt',u:i.u,c:Math.floor(i.c||0)})}
+  else if(!NYT&&st.get('ytPlaying',false)&&YTID){rsIdle=0;let c=0;try{c=Math.floor(player.getCurrentTime())}catch(e){}st.set('resume',{k:'ytid',id:YTID,c})}
+  else if(AU.src&&!AU.paused){rsIdle=0;st.set('resume',{k:'radio',i:rIdx})}
+  else if((rsIdle+=5)>=30)st.set('resume',null)},5000);
+setTimeout(()=>{const r=st.get('resume',null);if(!r||!FEAT('resume'))return;
+  if(r.k==='yt'&&NYT){boxSet('yt');const u=r.u.replace(/[&?]t=\d+s?/,'');NYT.load(u+(u.indexOf('?')>0?'&':'?')+'t='+r.c+'s');setTimeout(()=>nyRun("var v=document.querySelector('video');if(v&&v.paused)v.play()"),5000);toast('▶ كمّلت المقطع من وين وقفت')}
+  else if(r.k==='ytid'&&!NYT){playYt(r.id);toast('▶ كمّلت المقطع من وين وقفت')}
+  else if(r.k==='radio'&&STATIONS.length){playStation(r.i);toast('📻 رجّعت آخر محطة كنت تسمعها')}},4000);
+function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')setTimeout(openThemes,300);
 setTimeout(licGuard,800);
