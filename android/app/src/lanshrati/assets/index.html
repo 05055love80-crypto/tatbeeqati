@@ -874,8 +874,21 @@ function boxSet(k){BOX=k;st.set('boxMode',k);nyLast='';
   if(!APP)toast('يشتغل في شاشة السيارة');paintTabs();nySync();btPoll()}
 function paintTabs(){$('screen').querySelectorAll('[data-box]').forEach(b=>{const on=b.dataset.box===BOX,c=b.dataset.c;b.style.background=on?c:'transparent';b.style.color=on?'#05080e':c});
   $('screen').querySelectorAll('.ytEmpty').forEach(e=>{if(!e.dataset.o)e.dataset.o=e.innerHTML;const c=e.style.color||'#fff';
-    e.innerHTML=BOX==='bt'?ico(P.bt,c,40)+'<span data-btt style="max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">موسيقى البلوتوث</span><small data-bta style="opacity:.8;font-size:13px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">اضغط عشان تفتح البلوتوث</small><small data-btp class="tap" style="display:none;margin-top:4px;font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid '+c+'">فعّل أسماء الأغاني ⚙️</small>':e.dataset.o;
-    const sp=e.querySelector('span');if(sp&&BOX!=='bt')sp.textContent=BOX==='map'?'الخرائط':'اضغط وشغّل مقطع'})}
+    e.innerHTML=BOX==='bt'?ico(P.bt,c,30)+'<span data-btt style="max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">موسيقى البلوتوث</span><small data-bta style="opacity:.8;font-size:13px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">اضغط عشان تفتح البلوتوث</small><small data-btp class="tap" style="display:none;margin-top:4px;font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid '+c+'">فعّل أسماء الأغاني ⚙️</small><div data-btapps class="ltr" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;max-width:96%"></div>':e.dataset.o;
+    const sp=e.querySelector('span');if(sp&&BOX!=='bt')sp.textContent=BOX==='map'?'الخرائط':'اضغط وشغّل مقطع';
+    if(BOX==='bt')btAppsDraw(e,c)})}
+/* خانات التطبيقات في شاشة البلوتوث: تضيف أي تطبيق تبيه (بلوتوث أو غيره) بزر +، وتضغط مطوّل عشان تشيله */
+function btAppsDraw(e,c){const w=e.querySelector('[data-btapps]');if(!w)return;const L=st.get('btApps',[]);w.innerHTML='';
+  L.forEach((a,i)=>{const b=document.createElement('button');b.className='tap';b.title=a.n;
+    b.style.cssText='width:46px;height:46px;border-radius:12px;border:1px solid '+c+';background:rgba(255,255,255,.12);padding:5px;display:flex;align-items:center;justify-content:center';
+    b.innerHTML=a.img?'<img src="'+a.img+'" style="width:32px;height:32px">':'<span style="font-size:11px;color:'+c+'">'+esc(a.n.slice(0,6))+'</span>';
+    let hold=null,held=false;
+    b.onpointerdown=ev=>{held=false;hold=setTimeout(()=>{held=true;const M=st.get('btApps',[]);M.splice(i,1);st.set('btApps',M);toast('انشال «'+a.n+'»');paintTabs()},800)};
+    b.onpointerup=b.onpointerleave=()=>clearTimeout(hold);
+    b.onclick=ev=>{ev.stopPropagation();if(held)return;if(!APP){toast('يشتغل في شاشة السيارة');return}if(!Android.openApp(a.pkg))toast(a.n+' مو موجود')};w.appendChild(b)});
+  const add=document.createElement('button');add.className='tap';add.textContent='+';add.title='أضف تطبيق';
+  add.style.cssText='width:46px;height:46px;border-radius:12px;border:1px dashed '+c+';background:transparent;color:'+c+';font-size:26px;font-weight:300;padding:0;line-height:1';
+  add.onclick=ev=>{ev.stopPropagation();btPickApp('add')};w.appendChild(add)}
 /* ===== مشغّل البلوتوث =====
    - تضغط المربع: يفتح برنامج البلوتوث حق الشاشة (اللي يشغّل الصوت). أول مرة لو ما عرفه يخليك تختاره
    - أول ما يشبك الجوال: المربع يصير بلوتوث، ويفتح برنامج البلوتوث لحظة عشان يطلع الصوت، ويرجع للانشراتي
@@ -884,7 +897,7 @@ const HAS_BTM=()=>APP&&window.BTM;
 function btFind(cb){const k=st.get('btPkg','');if(k)return cb(k);
   loadDev(()=>{const L=DEV||[];const sc=a=>(/موسيقى|music|音乐/i.test(a.n)?2:0)+(/بلوتوث|bluetooth|\bbt\b|蓝牙/i.test(a.n)||/bt.?music|btmusic|bluetooth|\.bt\b|\.bt\./i.test(a.pkg)?3:0);
     const best=L.map(a=>[sc(a),a]).filter(x=>x[0]>=3).sort((x,y)=>y[0]-x[0])[0];cb(best?best[1].pkg:'')})}
-function btPickApp(){pickIdx=null;pickBt=true;$('appsTitle').textContent='اختر برنامج البلوتوث حق شاشتك (مرة وحدة بس)';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
+function btPickApp(m){pickIdx=null;pickBt=m||'pick';$('appsTitle').textContent=pickBt==='add'?'اختر التطبيق اللي تبيه في شاشة البلوتوث':'اختر برنامج البلوتوث حق شاشتك (مرة وحدة بس)';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
 function btOpen(){if(!APP){toast('يشتغل في شاشة السيارة');return}
   btFind(k=>{if(k&&Android.openApp(k)){st.set('btPkg',k);return}st.set('btPkg','');btPickApp()})}
 function btActivate(){if(!APP)return;btFind(k=>{if(!k||!Android.openApp(k))return;st.set('btPkg',k);
@@ -983,7 +996,9 @@ function drawApps(){const g=$('appsGrid'),q=$('appsS').value.trim().toLowerCase(
   if(pickIdx!==null){const base=DEF_DOCK.map(d=>({...d,e:1}));list=base.concat(list)}
   if(!list.length){g.innerHTML='<p style="opacity:.7">هذا يشتغل في شاشة السيارة</p>';return}
   list.forEach(a=>{const b=document.createElement('button');b.innerHTML=(a.img?'<img src="'+a.img+'">':ico(P[a.k]||P.apps,'#2f8cff',40))+'<span>'+esc(a.n)+'</span>';
-    b.onclick=()=>{if(pickBt){pickBt=false;st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');Android.openApp(a.pkg);toast('تم ✅ صار هذا برنامج البلوتوث');return}if(pickIdx!==null){S.dock[pickIdx]=a.e?{k:a.k,n:a.n}:{n:a.n,pkg:a.pkg,img:a.img};st.set('dock',S.dock);pickIdx=null;$('appsOv').classList.remove('show');render();toast('تم ✅')}else Android.openApp(a.pkg)};g.appendChild(b)})}
+    b.onclick=()=>{if(pickBt==='add'){pickBt=false;const M=st.get('btApps',[]).filter(x=>x.pkg!==a.pkg);M.push({n:a.n,pkg:a.pkg,img:a.img});st.set('btApps',M.slice(-8));
+        if(!st.get('btPkg','')||/بلوتوث|bluetooth|\bbt\b|蓝牙/i.test(a.n))st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');paintTabs();toast('تمت إضافة «'+a.n+'» ✅');return}
+      if(pickBt){pickBt=false;st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');Android.openApp(a.pkg);toast('تم ✅ صار هذا برنامج البلوتوث');return}if(pickIdx!==null){S.dock[pickIdx]=a.e?{k:a.k,n:a.n}:{n:a.n,pkg:a.pkg,img:a.img};st.set('dock',S.dock);pickIdx=null;$('appsOv').classList.remove('show');render();toast('تم ✅')}else Android.openApp(a.pkg)};g.appendChild(b)})}
 let pickBt=false;
 function openApps(){pickIdx=null;pickBt=false;$('appsTitle').textContent='كل التطبيقات';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
 function pickFor(i){pickIdx=i;pickBt=false;$('appsTitle').textContent='اختر بدل «'+S.dock[i].n+'»';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
