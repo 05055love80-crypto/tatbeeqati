@@ -97,11 +97,25 @@
   .lay button{flex:1;font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--card);color:var(--text)}
   .lay button.on{background:var(--acc);color:var(--accT);border-color:transparent}
 </style>
+<style>
+  #inN{display:none;position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3b30;color:#fff;font:800 12px/20px system-ui;font-style:normal}
+  #inBg{position:fixed;inset:0;background:rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:.25s;z-index:60}
+  #inSheet{position:fixed;left:0;right:0;bottom:0;z-index:70;max-height:85vh;overflow:auto;background:var(--bg2);color:var(--text);border-radius:26px 26px 0 0;padding:14px 18px 26px;transform:translateY(105%);transition:transform .3s;border-top:1px solid var(--line)}
+  body.ish #inBg{opacity:1;pointer-events:auto}body.ish #inSheet{transform:none}
+  #inSheet h3{margin:0 0 12px;font-size:18px}
+  .im{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px;margin:8px 0}
+  .im .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--soft)}
+  .im p{margin:6px 0;white-space:pre-wrap;line-height:1.7}
+  .im .f{font-size:13px;color:var(--soft)}
+  .im button{margin-top:8px;font-size:13px;padding:6px 12px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--text)}
+  .im.new{border-color:var(--acc)}
+</style>
 </head>
 <body>
 <header>
   <svg width="52" height="52" viewBox="0 0 200 200"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#g)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>
   <div class="t"><b>تطبيقاتي</b><span>كل تطبيقات أبو نواف في مكان واحد</span></div>
+  <button class="ib" id="inBtn" aria-label="الرسائل" style="display:none;position:relative">📥<i id="inN"></i></button>
   <button class="ib" id="skinBtn" aria-label="الشكل">🎨</button>
 </header>
 <div id="hero"></div>
@@ -134,6 +148,11 @@
   <button class="btn wide" id="cSend">أرسل الرسالة</button><div class="cmsg" id="cMsg"></div>
 </div>
 <div id="toast"></div>
+<div id="inBg"></div>
+<div id="inSheet"><div class="grab" style="width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 12px"></div><h3>📥 صندوق الرسائل</h3>
+  <div id="inLogin"><input class="fi" id="inPass" type="password" placeholder="كلمة سر صفحة الإدارة"><button class="btn wide" id="inGo">ادخل</button></div>
+  <div id="inBox"></div>
+</div>
 <div id="sheetBg"></div>
 <div id="sheet"><div class="grab"></div><h3>🎨 اختر شكل تطبيقاتي</h3>
   <div class="sw" id="skins"></div>
@@ -257,6 +276,38 @@ fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(r=>r.json())
   draw();
 }).catch(()=>draw());
 draw();
+</script>
+<script>
+/* صندوق الرسائل داخل تطبيقاتي — يطلع لأبو نواف بس (اضغط الشعار 5 مرات أول مرة) */
+(function(){
+  const S='https://tatbeeqati-app.pages.dev',g=id=>document.getElementById(id);
+  const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثاني'};
+  const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const L=k=>{try{return localStorage.getItem(k)}catch(x){return null}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
+  const btn=g('inBtn'),badge=g('inN'),box=g('inBox');
+  const get=pw=>fetch(S+'/api/messages',{headers:{'X-Pass':encodeURIComponent(pw)}}).then(r=>r.json());
+  function count(){const pw=L('tq_admin');if(!pw){btn.style.display='none';return}btn.style.display='grid';
+    get(pw).then(d=>{if(!d.ok){if(d.error==='pass'){W('tq_admin',null);btn.style.display='none'}return}
+      const seen=+L('tq_seen')||0,c=d.items.filter(m=>m.t>seen).length;badge.textContent=c>99?'99+':c;badge.style.display=c?'block':'none'}).catch(()=>{})}
+  function load(){const pw=L('tq_admin');g('inLogin').style.display=pw?'none':'block';if(!pw){box.innerHTML='';return}
+    box.textContent='لحظة…';
+    get(pw).then(d=>{
+      if(!d.ok){if(d.error==='pass'){W('tq_admin',null);g('inLogin').style.display='block';box.textContent='كلمة السر غلط'}else box.textContent='صار خطأ: '+(d.msg||d.error);return}
+      const seen=+L('tq_seen')||0;W('tq_seen',String(Date.now()));badge.style.display='none';
+      if(!d.items.length){box.textContent='ما فيه رسائل للحين';return}
+      box.innerHTML=d.items.map(m=>'<div class="im'+(m.t>seen?' new':'')+'"><div class="h"><span>'+(m.t>seen?'🆕 ':'')+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+new Date(m.t).toLocaleString('ar-SA')+'</span></div><p>'+e(m.body)+'</p><div class="f">'+(e(m.name)||'بدون اسم')+(m.reach?' · للرد: '+e(m.reach):'')+(m.cc?' · '+e(m.cc):'')+'</div><button data-id="'+m.id+'">🗑️ احذف</button></div>').join('');
+      box.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='اضغط مرة ثانية للحذف';return}
+        fetch(S+'/api/messages?id='+b.dataset.id,{method:'DELETE',headers:{'X-Pass':encodeURIComponent(L('tq_admin')||'')}}).then(load)});
+    }).catch(()=>box.textContent='تأكد من الإنترنت')}
+  const open=()=>{document.body.classList.add('ish');load()};
+  btn.onclick=open;g('inBg').onclick=()=>document.body.classList.remove('ish');
+  g('inGo').onclick=()=>{const v=g('inPass').value.trim();if(!v)return;box.textContent='لحظة…';
+    get(v).then(d=>{if(d.ok){W('tq_admin',v);g('inPass').value='';count();load()}else box.textContent=d.error==='pass'?'كلمة السر غلط':'صار خطأ'}).catch(()=>box.textContent='تأكد من الإنترنت')};
+  // اضغط الشعار 5 مرات عشان يفتح صندوق الرسائل أول مرة
+  let n=0,t=0;const logo=document.querySelector('header svg');if(logo)logo.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;open()}});
+  count();setInterval(count,120000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)count()});
+})();
 </script>
 </body>
 </html>
