@@ -1,0 +1,837 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/8.11.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preCarthemeReleaseBuild UP-TO-DATE
+> Task :app:mergeCarthemeReleaseJniLibFolders
+> Task :app:mergeCarthemeReleaseNativeLibs NO-SOURCE
+> Task :app:stripCarthemeReleaseDebugSymbols NO-SOURCE
+> Task :app:extractCarthemeReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeCarthemeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeCarthemeReleaseArtProfile
+> Task :app:desugarCarthemeReleaseFileDependencies
+> Task :app:generateCarthemeReleaseBuildConfig
+> Task :app:javaPreCompileCarthemeRelease
+> Task :app:checkCarthemeReleaseAarMetadata
+> Task :app:generateCarthemeReleaseResValues
+> Task :app:mapCarthemeReleaseSourceSetPaths
+> Task :app:generateCarthemeReleaseResources
+> Task :app:packageCarthemeReleaseResources
+> Task :app:createCarthemeReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksCarthemeRelease
+> Task :app:parseCarthemeReleaseLocalResources
+> Task :app:mergeCarthemeReleaseResources
+> Task :app:processCarthemeReleaseMainManifest
+> Task :app:processCarthemeReleaseManifest
+> Task :app:mergeCarthemeReleaseStartupProfile
+> Task :app:checkCarthemeReleaseDuplicateClasses
+> Task :app:mergeCarthemeReleaseShaders
+> Task :app:processCarthemeReleaseManifestForPackage
+> Task :app:compileCarthemeReleaseShaders NO-SOURCE
+> Task :app:generateCarthemeReleaseAssets UP-TO-DATE
+> Task :app:mergeCarthemeReleaseAssets
+> Task :app:compressCarthemeReleaseAssets
+> Task :app:extractCarthemeReleaseVersionControlInfo
+> Task :app:processCarthemeReleaseJavaRes NO-SOURCE
+> Task :app:processCarthemeReleaseResources
+> Task :app:collectCarthemeReleaseDependencies
+> Task :app:mergeCarthemeReleaseJavaResource
+
+> Task :app:compileCarthemeReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeExtDexCarthemeRelease
+> Task :app:dexBuilderCarthemeRelease
+> Task :app:mergeCarthemeReleaseGlobalSynthetics
+> Task :app:sdkCarthemeReleaseDependencyData
+> Task :app:validateSigningCarthemeRelease
+> Task :app:writeCarthemeReleaseAppMetadata
+> Task :app:writeCarthemeReleaseSigningConfigVersions
+> Task :app:preHammilReleaseBuild UP-TO-DATE
+> Task :app:mergeHammilReleaseJniLibFolders
+> Task :app:optimizeCarthemeReleaseResources
+> Task :app:mergeHammilReleaseNativeLibs NO-SOURCE
+> Task :app:stripHammilReleaseDebugSymbols NO-SOURCE
+> Task :app:extractHammilReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeHammilReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkHammilReleaseDuplicateClasses
+> Task :app:generateHammilReleaseBuildConfig
+> Task :app:javaPreCompileHammilRelease
+> Task :app:checkHammilReleaseAarMetadata
+> Task :app:generateHammilReleaseResValues
+> Task :app:mapHammilReleaseSourceSetPaths
+> Task :app:generateHammilReleaseResources
+> Task :app:packageHammilReleaseResources
+> Task :app:createHammilReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksHammilRelease
+> Task :app:parseHammilReleaseLocalResources
+> Task :app:processHammilReleaseMainManifest
+> Task :app:processHammilReleaseManifest
+> Task :app:desugarHammilReleaseFileDependencies
+> Task :app:mergeHammilReleaseStartupProfile
+> Task :app:processHammilReleaseManifestForPackage
+> Task :app:mergeHammilReleaseResources
+> Task :app:mergeHammilReleaseArtProfile
+> Task :app:mergeDexCarthemeRelease
+> Task :app:mergeHammilReleaseShaders
+> Task :app:compileHammilReleaseShaders NO-SOURCE
+> Task :app:generateHammilReleaseAssets UP-TO-DATE
+> Task :app:mergeHammilReleaseAssets
+> Task :app:compressHammilReleaseAssets
+> Task :app:extractHammilReleaseVersionControlInfo
+> Task :app:processHammilReleaseResources
+> Task :app:processHammilReleaseJavaRes NO-SOURCE
+> Task :app:compileCarthemeReleaseArtProfile
+> Task :app:mergeExtDexHammilRelease
+
+> Task :app:compileHammilReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderHammilRelease
+> Task :app:mergeHammilReleaseGlobalSynthetics
+> Task :app:packageCarthemeRelease
+> Task :app:createCarthemeReleaseApkListingFileRedirect
+> Task :app:assembleCarthemeRelease
+> Task :app:collectHammilReleaseDependencies
+> Task :app:sdkHammilReleaseDependencyData
+> Task :app:validateSigningHammilRelease
+> Task :app:writeHammilReleaseAppMetadata
+> Task :app:writeHammilReleaseSigningConfigVersions
+> Task :app:optimizeHammilReleaseResources
+> Task :app:preLanshratiReleaseBuild UP-TO-DATE
+> Task :app:mergeLanshratiReleaseJniLibFolders
+> Task :app:mergeLanshratiReleaseNativeLibs NO-SOURCE
+> Task :app:stripLanshratiReleaseDebugSymbols NO-SOURCE
+> Task :app:extractLanshratiReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeLanshratiReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:mergeHammilReleaseJavaResource
+> Task :app:generateLanshratiReleaseBuildConfig
+> Task :app:javaPreCompileLanshratiRelease
+> Task :app:checkLanshratiReleaseAarMetadata
+> Task :app:checkLanshratiReleaseDuplicateClasses
+> Task :app:generateLanshratiReleaseResValues
+> Task :app:mapLanshratiReleaseSourceSetPaths
+> Task :app:generateLanshratiReleaseResources
+> Task :app:packageLanshratiReleaseResources
+> Task :app:createLanshratiReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksLanshratiRelease
+> Task :app:processLanshratiReleaseMainManifest
+> Task :app:processLanshratiReleaseManifest
+> Task :app:parseLanshratiReleaseLocalResources
+> Task :app:desugarLanshratiReleaseFileDependencies
+> Task :app:processLanshratiReleaseManifestForPackage
+> Task :app:mergeLanshratiReleaseStartupProfile
+> Task :app:mergeLanshratiReleaseArtProfile
+> Task :app:mergeLanshratiReleaseShaders
+> Task :app:compileLanshratiReleaseShaders NO-SOURCE
+> Task :app:generateLanshratiReleaseAssets UP-TO-DATE
+> Task :app:mergeLanshratiReleaseResources
+> Task :app:mergeLanshratiReleaseAssets
+> Task :app:mergeDexHammilRelease
+> Task :app:compressLanshratiReleaseAssets
+> Task :app:extractLanshratiReleaseVersionControlInfo
+> Task :app:processLanshratiReleaseJavaRes NO-SOURCE
+> Task :app:processLanshratiReleaseResources
+> Task :app:compileHammilReleaseArtProfile
+> Task :app:mergeLanshratiReleaseJavaResource
+
+> Task :app:compileLanshratiReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeExtDexLanshratiRelease
+> Task :app:dexBuilderLanshratiRelease
+> Task :app:mergeLanshratiReleaseGlobalSynthetics
+> Task :app:packageHammilRelease
+> Task :app:createHammilReleaseApkListingFileRedirect
+> Task :app:assembleHammilRelease
+> Task :app:collectLanshratiReleaseDependencies
+> Task :app:sdkLanshratiReleaseDependencyData
+> Task :app:optimizeLanshratiReleaseResources
+> Task :app:validateSigningLanshratiRelease
+> Task :app:writeLanshratiReleaseAppMetadata
+> Task :app:writeLanshratiReleaseSigningConfigVersions
+> Task :app:preMonadhifReleaseBuild UP-TO-DATE
+> Task :app:mergeMonadhifReleaseJniLibFolders
+> Task :app:mergeMonadhifReleaseNativeLibs NO-SOURCE
+> Task :app:stripMonadhifReleaseDebugSymbols NO-SOURCE
+> Task :app:extractMonadhifReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeMonadhifReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkMonadhifReleaseDuplicateClasses
+> Task :app:generateMonadhifReleaseBuildConfig
+> Task :app:javaPreCompileMonadhifRelease
+> Task :app:checkMonadhifReleaseAarMetadata
+> Task :app:generateMonadhifReleaseResValues
+> Task :app:mapMonadhifReleaseSourceSetPaths
+> Task :app:generateMonadhifReleaseResources
+> Task :app:packageMonadhifReleaseResources
+> Task :app:createMonadhifReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksMonadhifRelease
+> Task :app:parseMonadhifReleaseLocalResources
+> Task :app:processMonadhifReleaseMainManifest
+> Task :app:processMonadhifReleaseManifest
+> Task :app:desugarMonadhifReleaseFileDependencies
+> Task :app:mergeMonadhifReleaseStartupProfile
+> Task :app:processMonadhifReleaseManifestForPackage
+> Task :app:mergeMonadhifReleaseResources
+> Task :app:mergeMonadhifReleaseArtProfile
+> Task :app:mergeMonadhifReleaseShaders
+> Task :app:compileMonadhifReleaseShaders NO-SOURCE
+> Task :app:generateMonadhifReleaseAssets UP-TO-DATE
+> Task :app:mergeDexLanshratiRelease
+> Task :app:mergeMonadhifReleaseAssets
+> Task :app:compressMonadhifReleaseAssets
+> Task :app:compileLanshratiReleaseArtProfile
+> Task :app:extractMonadhifReleaseVersionControlInfo
+> Task :app:processMonadhifReleaseJavaRes NO-SOURCE
+> Task :app:processMonadhifReleaseResources
+> Task :app:mergeExtDexMonadhifRelease
+> Task :app:mergeMonadhifReleaseJavaResource
+
+> Task :app:compileMonadhifReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderMonadhifRelease
+> Task :app:packageLanshratiRelease
+> Task :app:createLanshratiReleaseApkListingFileRedirect
+> Task :app:assembleLanshratiRelease
+> Task :app:mergeMonadhifReleaseGlobalSynthetics
+> Task :app:collectMonadhifReleaseDependencies
+> Task :app:sdkMonadhifReleaseDependencyData
+> Task :app:optimizeMonadhifReleaseResources
+> Task :app:validateSigningMonadhifRelease
+> Task :app:writeMonadhifReleaseAppMetadata
+> Task :app:writeMonadhifReleaseSigningConfigVersions
+> Task :app:preMushaghliReleaseBuild UP-TO-DATE
+> Task :app:mergeMushaghliReleaseJniLibFolders
+> Task :app:mergeMushaghliReleaseNativeLibs NO-SOURCE
+> Task :app:stripMushaghliReleaseDebugSymbols NO-SOURCE
+> Task :app:extractMushaghliReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeMushaghliReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkMushaghliReleaseDuplicateClasses
+> Task :app:generateMushaghliReleaseBuildConfig
+> Task :app:javaPreCompileMushaghliRelease
+> Task :app:checkMushaghliReleaseAarMetadata
+> Task :app:generateMushaghliReleaseResValues
+> Task :app:mapMushaghliReleaseSourceSetPaths
+> Task :app:generateMushaghliReleaseResources
+> Task :app:packageMushaghliReleaseResources
+> Task :app:createMushaghliReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksMushaghliRelease
+> Task :app:parseMushaghliReleaseLocalResources
+> Task :app:processMushaghliReleaseMainManifest
+> Task :app:processMushaghliReleaseManifest
+> Task :app:desugarMushaghliReleaseFileDependencies
+> Task :app:mergeMushaghliReleaseStartupProfile
+> Task :app:processMushaghliReleaseManifestForPackage
+> Task :app:mergeMushaghliReleaseResources
+> Task :app:mergeMushaghliReleaseArtProfile
+> Task :app:mergeDexMonadhifRelease
+> Task :app:mergeMushaghliReleaseShaders
+> Task :app:compileMushaghliReleaseShaders NO-SOURCE
+> Task :app:generateMushaghliReleaseAssets UP-TO-DATE
+> Task :app:mergeMushaghliReleaseAssets
+> Task :app:compressMushaghliReleaseAssets
+> Task :app:extractMushaghliReleaseVersionControlInfo
+> Task :app:compileMonadhifReleaseArtProfile
+> Task :app:processMushaghliReleaseJavaRes NO-SOURCE
+> Task :app:processMushaghliReleaseResources
+> Task :app:mergeExtDexMushaghliRelease
+> Task :app:mergeMushaghliReleaseJavaResource
+
+> Task :app:compileMushaghliReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderMushaghliRelease
+> Task :app:mergeMushaghliReleaseGlobalSynthetics
+> Task :app:packageMonadhifRelease
+> Task :app:createMonadhifReleaseApkListingFileRedirect
+> Task :app:assembleMonadhifRelease
+> Task :app:collectMushaghliReleaseDependencies
+> Task :app:sdkMushaghliReleaseDependencyData
+> Task :app:validateSigningMushaghliRelease
+> Task :app:writeMushaghliReleaseAppMetadata
+> Task :app:optimizeMushaghliReleaseResources
+> Task :app:writeMushaghliReleaseSigningConfigVersions
+> Task :app:preRawatibReleaseBuild UP-TO-DATE
+> Task :app:mergeRawatibReleaseJniLibFolders
+> Task :app:mergeRawatibReleaseNativeLibs NO-SOURCE
+> Task :app:stripRawatibReleaseDebugSymbols NO-SOURCE
+> Task :app:extractRawatibReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeRawatibReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkRawatibReleaseDuplicateClasses
+> Task :app:generateRawatibReleaseBuildConfig
+> Task :app:javaPreCompileRawatibRelease
+> Task :app:checkRawatibReleaseAarMetadata
+> Task :app:generateRawatibReleaseResValues
+> Task :app:mapRawatibReleaseSourceSetPaths
+> Task :app:generateRawatibReleaseResources
+> Task :app:packageRawatibReleaseResources
+> Task :app:createRawatibReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRawatibRelease
+> Task :app:parseRawatibReleaseLocalResources
+> Task :app:processRawatibReleaseMainManifest
+> Task :app:processRawatibReleaseManifest
+> Task :app:desugarRawatibReleaseFileDependencies
+> Task :app:mergeRawatibReleaseStartupProfile
+> Task :app:processRawatibReleaseManifestForPackage
+> Task :app:mergeRawatibReleaseArtProfile
+> Task :app:mergeRawatibReleaseShaders
+> Task :app:compileRawatibReleaseShaders NO-SOURCE
+> Task :app:generateRawatibReleaseAssets UP-TO-DATE
+> Task :app:mergeRawatibReleaseAssets
+> Task :app:mergeRawatibReleaseResources
+> Task :app:compressRawatibReleaseAssets
+> Task :app:mergeDexMushaghliRelease
+> Task :app:extractRawatibReleaseVersionControlInfo
+> Task :app:processRawatibReleaseJavaRes NO-SOURCE
+> Task :app:compileMushaghliReleaseArtProfile
+> Task :app:processRawatibReleaseResources
+> Task :app:mergeRawatibReleaseJavaResource
+> Task :app:mergeExtDexRawatibRelease
+
+> Task :app:compileRawatibReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderRawatibRelease
+> Task :app:mergeRawatibReleaseGlobalSynthetics
+> Task :app:packageMushaghliRelease
+> Task :app:createMushaghliReleaseApkListingFileRedirect
+> Task :app:assembleMushaghliRelease
+> Task :app:collectRawatibReleaseDependencies
+> Task :app:sdkRawatibReleaseDependencyData
+> Task :app:validateSigningRawatibRelease
+> Task :app:writeRawatibReleaseAppMetadata
+> Task :app:writeRawatibReleaseSigningConfigVersions
+> Task :app:preSeasonsReleaseBuild UP-TO-DATE
+> Task :app:mergeSeasonsReleaseJniLibFolders
+> Task :app:optimizeRawatibReleaseResources
+> Task :app:mergeSeasonsReleaseNativeLibs NO-SOURCE
+> Task :app:stripSeasonsReleaseDebugSymbols NO-SOURCE
+> Task :app:extractSeasonsReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeSeasonsReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkSeasonsReleaseDuplicateClasses
+> Task :app:generateSeasonsReleaseBuildConfig
+> Task :app:javaPreCompileSeasonsRelease
+> Task :app:checkSeasonsReleaseAarMetadata
+> Task :app:generateSeasonsReleaseResValues
+> Task :app:mapSeasonsReleaseSourceSetPaths
+> Task :app:generateSeasonsReleaseResources
+> Task :app:packageSeasonsReleaseResources
+> Task :app:createSeasonsReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksSeasonsRelease
+> Task :app:parseSeasonsReleaseLocalResources
+> Task :app:processSeasonsReleaseMainManifest
+> Task :app:processSeasonsReleaseManifest
+> Task :app:processSeasonsReleaseManifestForPackage
+> Task :app:desugarSeasonsReleaseFileDependencies
+> Task :app:mergeSeasonsReleaseStartupProfile
+> Task :app:mergeSeasonsReleaseResources
+> Task :app:mergeSeasonsReleaseArtProfile
+> Task :app:mergeDexRawatibRelease
+> Task :app:mergeSeasonsReleaseShaders
+> Task :app:compileSeasonsReleaseShaders NO-SOURCE
+> Task :app:generateSeasonsReleaseAssets UP-TO-DATE
+> Task :app:mergeSeasonsReleaseAssets
+> Task :app:compileRawatibReleaseArtProfile
+> Task :app:compressSeasonsReleaseAssets
+> Task :app:extractSeasonsReleaseVersionControlInfo
+> Task :app:processSeasonsReleaseJavaRes NO-SOURCE
+> Task :app:processSeasonsReleaseResources
+> Task :app:mergeExtDexSeasonsRelease
+> Task :app:mergeSeasonsReleaseJavaResource
+
+> Task :app:compileSeasonsReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderSeasonsRelease
+> Task :app:packageRawatibRelease
+> Task :app:createRawatibReleaseApkListingFileRedirect
+> Task :app:assembleRawatibRelease
+> Task :app:mergeSeasonsReleaseGlobalSynthetics
+> Task :app:collectSeasonsReleaseDependencies
+> Task :app:sdkSeasonsReleaseDependencyData
+> Task :app:optimizeSeasonsReleaseResources
+> Task :app:validateSigningSeasonsRelease
+> Task :app:writeSeasonsReleaseAppMetadata
+> Task :app:writeSeasonsReleaseSigningConfigVersions
+> Task :app:preShatranjReleaseBuild UP-TO-DATE
+> Task :app:mergeShatranjReleaseJniLibFolders
+> Task :app:mergeShatranjReleaseNativeLibs NO-SOURCE
+> Task :app:stripShatranjReleaseDebugSymbols NO-SOURCE
+> Task :app:extractShatranjReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeShatranjReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkShatranjReleaseDuplicateClasses
+> Task :app:generateShatranjReleaseBuildConfig
+> Task :app:generateShatranjReleaseResValues
+> Task :app:checkShatranjReleaseAarMetadata
+> Task :app:javaPreCompileShatranjRelease
+> Task :app:mapShatranjReleaseSourceSetPaths
+> Task :app:generateShatranjReleaseResources
+> Task :app:packageShatranjReleaseResources
+> Task :app:createShatranjReleaseCompatibleScreenManifests
+> Task :app:parseShatranjReleaseLocalResources
+> Task :app:extractDeepLinksShatranjRelease
+> Task :app:processShatranjReleaseMainManifest
+> Task :app:processShatranjReleaseManifest
+> Task :app:mergeShatranjReleaseResources
+> Task :app:desugarShatranjReleaseFileDependencies
+> Task :app:processShatranjReleaseManifestForPackage
+> Task :app:mergeShatranjReleaseStartupProfile
+> Task :app:mergeShatranjReleaseArtProfile
+> Task :app:mergeShatranjReleaseShaders
+> Task :app:compileShatranjReleaseShaders NO-SOURCE
+> Task :app:generateShatranjReleaseAssets UP-TO-DATE
+> Task :app:mergeDexSeasonsRelease
+> Task :app:mergeShatranjReleaseAssets
+> Task :app:processShatranjReleaseResources
+> Task :app:compressShatranjReleaseAssets
+> Task :app:compileSeasonsReleaseArtProfile
+
+> Task :app:compileShatranjReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:mergeExtDexShatranjRelease
+> Task :app:dexBuilderShatranjRelease
+> Task :app:packageSeasonsRelease
+> Task :app:createSeasonsReleaseApkListingFileRedirect
+> Task :app:assembleSeasonsRelease
+> Task :app:mergeShatranjReleaseGlobalSynthetics
+> Task :app:extractShatranjReleaseVersionControlInfo
+> Task :app:processShatranjReleaseJavaRes NO-SOURCE
+> Task :app:collectShatranjReleaseDependencies
+> Task :app:sdkShatranjReleaseDependencyData
+> Task :app:validateSigningShatranjRelease
+> Task :app:writeShatranjReleaseAppMetadata
+> Task :app:writeShatranjReleaseSigningConfigVersions
+> Task :app:preTatbeeqatiReleaseBuild UP-TO-DATE
+> Task :app:mergeTatbeeqatiReleaseJniLibFolders
+> Task :app:mergeTatbeeqatiReleaseNativeLibs NO-SOURCE
+> Task :app:stripTatbeeqatiReleaseDebugSymbols NO-SOURCE
+> Task :app:extractTatbeeqatiReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeTatbeeqatiReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:optimizeShatranjReleaseResources
+> Task :app:checkTatbeeqatiReleaseDuplicateClasses
+> Task :app:generateTatbeeqatiReleaseBuildConfig
+> Task :app:mergeShatranjReleaseJavaResource
+> Task :app:javaPreCompileTatbeeqatiRelease
+> Task :app:checkTatbeeqatiReleaseAarMetadata
+> Task :app:generateTatbeeqatiReleaseResValues
+> Task :app:mapTatbeeqatiReleaseSourceSetPaths
+> Task :app:generateTatbeeqatiReleaseResources
+> Task :app:packageTatbeeqatiReleaseResources
+> Task :app:createTatbeeqatiReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksTatbeeqatiRelease
+> Task :app:parseTatbeeqatiReleaseLocalResources
+> Task :app:processTatbeeqatiReleaseMainManifest
+> Task :app:processTatbeeqatiReleaseManifest
+> Task :app:desugarTatbeeqatiReleaseFileDependencies
+> Task :app:processTatbeeqatiReleaseManifestForPackage
+> Task :app:mergeTatbeeqatiReleaseStartupProfile
+> Task :app:mergeTatbeeqatiReleaseArtProfile
+> Task :app:mergeTatbeeqatiReleaseShaders
+> Task :app:compileTatbeeqatiReleaseShaders NO-SOURCE
+> Task :app:generateTatbeeqatiReleaseAssets UP-TO-DATE
+> Task :app:mergeTatbeeqatiReleaseAssets
+> Task :app:mergeTatbeeqatiReleaseResources
+> Task :app:compressTatbeeqatiReleaseAssets
+> Task :app:extractTatbeeqatiReleaseVersionControlInfo
+> Task :app:processTatbeeqatiReleaseJavaRes NO-SOURCE
+> Task :app:mergeDexShatranjRelease
+> Task :app:mergeTatbeeqatiReleaseJavaResource
+> Task :app:compileShatranjReleaseArtProfile
+> Task :app:collectTatbeeqatiReleaseDependencies
+> Task :app:sdkTatbeeqatiReleaseDependencyData
+> Task :app:processTatbeeqatiReleaseResources
+> Task :app:validateSigningTatbeeqatiRelease
+> Task :app:mergeExtDexTatbeeqatiRelease
+
+> Task :app:compileTatbeeqatiReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:dexBuilderTatbeeqatiRelease
+> Task :app:packageShatranjRelease
+> Task :app:createShatranjReleaseApkListingFileRedirect
+> Task :app:assembleShatranjRelease
+> Task :app:mergeTatbeeqatiReleaseGlobalSynthetics
+> Task :app:writeTatbeeqatiReleaseAppMetadata
+> Task :app:writeTatbeeqatiReleaseSigningConfigVersions
+> Task :app:preTvlauncherReleaseBuild UP-TO-DATE
+> Task :app:mergeTvlauncherReleaseJniLibFolders
+> Task :app:mergeTvlauncherReleaseNativeLibs NO-SOURCE
+> Task :app:stripTvlauncherReleaseDebugSymbols NO-SOURCE
+> Task :app:extractTvlauncherReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeTvlauncherReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkTvlauncherReleaseDuplicateClasses
+> Task :app:optimizeTatbeeqatiReleaseResources
+> Task :app:generateTvlauncherReleaseBuildConfig
+> Task :app:javaPreCompileTvlauncherRelease
+> Task :app:checkTvlauncherReleaseAarMetadata
+> Task :app:generateTvlauncherReleaseResValues
+> Task :app:mapTvlauncherReleaseSourceSetPaths
+> Task :app:generateTvlauncherReleaseResources
+> Task :app:packageTvlauncherReleaseResources
+> Task :app:createTvlauncherReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksTvlauncherRelease
+> Task :app:parseTvlauncherReleaseLocalResources
+> Task :app:processTvlauncherReleaseMainManifest
+> Task :app:processTvlauncherReleaseManifest
+> Task :app:desugarTvlauncherReleaseFileDependencies
+> Task :app:mergeTvlauncherReleaseResources
+> Task :app:mergeTvlauncherReleaseStartupProfile
+> Task :app:processTvlauncherReleaseManifestForPackage
+> Task :app:mergeTvlauncherReleaseArtProfile
+> Task :app:mergeDexTatbeeqatiRelease
+> Task :app:mergeTvlauncherReleaseShaders
+> Task :app:compileTvlauncherReleaseShaders NO-SOURCE
+> Task :app:generateTvlauncherReleaseAssets UP-TO-DATE
+> Task :app:mergeTvlauncherReleaseAssets
+> Task :app:compressTvlauncherReleaseAssets
+> Task :app:compileTatbeeqatiReleaseArtProfile
+> Task :app:extractTvlauncherReleaseVersionControlInfo
+> Task :app:processTvlauncherReleaseJavaRes NO-SOURCE
+> Task :app:processTvlauncherReleaseResources
+> Task :app:mergeTvlauncherReleaseJavaResource
+> Task :app:mergeExtDexTvlauncherRelease
+
+> Task :app:compileTvlauncherReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:packageTatbeeqatiRelease
+> Task :app:createTatbeeqatiReleaseApkListingFileRedirect
+> Task :app:assembleTatbeeqatiRelease
+> Task :app:dexBuilderTvlauncherRelease
+> Task :app:mergeTvlauncherReleaseGlobalSynthetics
+> Task :app:collectTvlauncherReleaseDependencies
+> Task :app:sdkTvlauncherReleaseDependencyData
+> Task :app:validateSigningTvlauncherRelease
+> Task :app:optimizeTvlauncherReleaseResources
+> Task :app:writeTvlauncherReleaseAppMetadata
+> Task :app:writeTvlauncherReleaseSigningConfigVersions
+> Task :app:preWidgetyReleaseBuild UP-TO-DATE
+> Task :app:mergeWidgetyReleaseJniLibFolders
+> Task :app:mergeWidgetyReleaseNativeLibs NO-SOURCE
+> Task :app:stripWidgetyReleaseDebugSymbols NO-SOURCE
+> Task :app:extractWidgetyReleaseNativeSymbolTables NO-SOURCE
+> Task :app:mergeWidgetyReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:checkWidgetyReleaseDuplicateClasses
+> Task :app:generateWidgetyReleaseBuildConfig
+> Task :app:javaPreCompileWidgetyRelease
+> Task :app:checkWidgetyReleaseAarMetadata
+> Task :app:generateWidgetyReleaseResValues
+> Task :app:mapWidgetyReleaseSourceSetPaths
+> Task :app:generateWidgetyReleaseResources
+> Task :app:packageWidgetyReleaseResources
+> Task :app:createWidgetyReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksWidgetyRelease
+> Task :app:processWidgetyReleaseMainManifest
+> Task :app:processWidgetyReleaseManifest
+> Task :app:processWidgetyReleaseManifestForPackage
+> Task :app:parseWidgetyReleaseLocalResources
+> Task :app:desugarWidgetyReleaseFileDependencies
+> Task :app:mergeWidgetyReleaseStartupProfile
+> Task :app:mergeWidgetyReleaseArtProfile
+> Task :app:mergeWidgetyReleaseShaders
+> Task :app:compileWidgetyReleaseShaders NO-SOURCE
+> Task :app:generateWidgetyReleaseAssets UP-TO-DATE
+> Task :app:mergeWidgetyReleaseResources
+> Task :app:mergeWidgetyReleaseAssets
+> Task :app:compressWidgetyReleaseAssets
+> Task :app:extractWidgetyReleaseVersionControlInfo
+> Task :app:mergeDexTvlauncherRelease
+> Task :app:processWidgetyReleaseJavaRes NO-SOURCE
+> Task :app:compileTvlauncherReleaseArtProfile
+> Task :app:processWidgetyReleaseResources
+> Task :app:mergeWidgetyReleaseJavaResource
+> Task :app:mergeExtDexWidgetyRelease
+
+> Task :app:compileWidgetyReleaseJavaWithJavac FAILED
+/home/runner/work/tatbeeqati/tatbeeqati/android/app/src/widgety/java/sa/abunawaf/shell/MediaListener.java:21: error: duplicate class: sa.abunawaf.shell.MediaListener
+public class MediaListener extends NotificationListenerService {
+       ^
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+1 error
+
+> Task :app:packageTvlauncherRelease
+> Task :app:createTvlauncherReleaseApkListingFileRedirect
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1796052571586.json
+[Incubating] Problems report is available at: file:///home/runner/work/tatbeeqati/tatbeeqati/android/build/reports/problems/problems-report.html
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileWidgetyReleaseJavaWithJavac'.
+> Compilation failed; see the compiler output below.
+  Note: Recompile with -Xlint:deprecation for details.
+  Note: Some input files use or override a deprecated API.
+  /home/runner/work/tatbeeqati/tatbeeqati/android/app/src/widgety/java/sa/abunawaf/shell/MediaListener.java:21: error: duplicate class: sa.abunawaf.shell.MediaListener
+  public class MediaListener extends NotificationListenerService {
+         ^
+  1 error
+
+* Try:
+> Check your code and dependencies to fix the compilation error(s)
+> Run with --scan to get full insights.
+
+* Exception is:
+org.gradle.api.tasks.TaskExecutionException: Execution failed for task ':app:compileWidgetyReleaseJavaWithJavac'.
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.lambda$executeIfValid$1(ExecuteActionsTaskExecuter.java:130)
+	at org.gradle.internal.Try$Failure.ifSuccessfulOrElse(Try.java:293)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:128)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:46)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler output below.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use or override a deprecated API.
+/home/runner/work/tatbeeqati/tatbeeqati/android/app/src/widgety/java/sa/abunawaf/shell/MediaListener.java:21: error: duplicate class: sa.abunawaf.shell.MediaListener
+public class MediaListener extends NotificationListenerService {
+       ^
+1 error
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:84)
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.AnnotationProcessorDiscoveringCompiler.execute(AnnotationProcessorDiscoveringCompiler.java:38)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:46)
+	at org.gradle.api.internal.tasks.compile.ModuleApplicationNameWritingCompiler.execute(ModuleApplicationNameWritingCompiler.java:36)
+	at org.gradle.jvm.toolchain.internal.DefaultToolchainJavaCompiler.execute(DefaultToolchainJavaCompiler.java:57)
+	at org.gradle.api.tasks.compile.JavaCompile.lambda$createToolchainCompiler$3(JavaCompile.java:205)
+	at org.gradle.api.internal.tasks.compile.CleaningJavaCompiler.execute(CleaningJavaCompiler.java:53)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalCompilerFactory.lambda$createRebuildAllCompiler$0(IncrementalCompilerFactory.java:52)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:70)
+	at org.gradle.api.internal.tasks.compile.incremental.SelectiveCompiler.execute(SelectiveCompiler.java:44)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:66)
+	at org.gradle.api.internal.tasks.compile.incremental.IncrementalResultStoringCompiler.execute(IncrementalResultStoringCompiler.java:52)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:64)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler$1.call(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.compile.CompileJavaBuildOperationReportingCompiler.execute(CompileJavaBuildOperationReportingCompiler.java:48)
+	at org.gradle.api.tasks.compile.JavaCompile.performCompilation(JavaCompile.java:223)
+	at org.gradle.api.tasks.compile.JavaCompile.performIncrementalCompilation(JavaCompile.java:164)
+	at org.gradle.api.tasks.compile.JavaCompile.compile(JavaCompile.java:149)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke0(Native Method)
+	at java.base/jdk.internal.reflect.NativeMethodAccessorImpl.invoke(NativeMethodAccessorImpl.java:77)
+	at java.base/jdk.internal.reflect.DelegatingMethodAccessorImpl.invoke(DelegatingMethodAccessorImpl.java:43)
+	at org.gradle.internal.reflect.JavaMethod.invoke(JavaMethod.java:125)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.doExecute(IncrementalTaskAction.java:45)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:51)
+	at org.gradle.api.internal.project.taskfactory.IncrementalTaskAction.execute(IncrementalTaskAction.java:26)
+	at org.gradle.api.internal.project.taskfactory.StandardTaskAction.execute(StandardTaskAction.java:29)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$3.run(TaskExecution.java:244)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:29)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$1.execute(DefaultBuildOperationRunner.java:26)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.run(DefaultBuildOperationRunner.java:47)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeAction(TaskExecution.java:229)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeActions(TaskExecution.java:212)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.executeWithPreviousOutputFiles(TaskExecution.java:195)
+	at org.gradle.api.internal.tasks.execution.TaskExecution.execute(TaskExecution.java:162)
+	at org.gradle.internal.execution.steps.ExecuteStep.executeInternal(ExecuteStep.java:105)
+	at org.gradle.internal.execution.steps.ExecuteStep.access$000(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:59)
+	at org.gradle.internal.execution.steps.ExecuteStep$1.call(ExecuteStep.java:56)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:56)
+	at org.gradle.internal.execution.steps.ExecuteStep.execute(ExecuteStep.java:44)
+	at org.gradle.internal.execution.steps.CancelExecutionStep.execute(CancelExecutionStep.java:42)
+	at org.gradle.internal.execution.steps.TimeoutStep.executeWithoutTimeout(TimeoutStep.java:75)
+	at org.gradle.internal.execution.steps.TimeoutStep.execute(TimeoutStep.java:55)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:50)
+	at org.gradle.internal.execution.steps.PreCreateOutputParentsStep.execute(PreCreateOutputParentsStep.java:28)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:67)
+	at org.gradle.internal.execution.steps.RemovePreviousOutputsStep.execute(RemovePreviousOutputsStep.java:37)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:61)
+	at org.gradle.internal.execution.steps.BroadcastChangingOutputsStep.execute(BroadcastChangingOutputsStep.java:26)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:69)
+	at org.gradle.internal.execution.steps.CaptureOutputsAfterExecutionStep.execute(CaptureOutputsAfterExecutionStep.java:46)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:40)
+	at org.gradle.internal.execution.steps.ResolveInputChangesStep.execute(ResolveInputChangesStep.java:29)
+	at org.gradle.internal.execution.steps.BuildCacheStep.executeWithoutCache(BuildCacheStep.java:189)
+	at org.gradle.internal.execution.steps.BuildCacheStep.lambda$execute$1(BuildCacheStep.java:75)
+	at org.gradle.internal.Either$Right.fold(Either.java:175)
+	at org.gradle.internal.execution.caching.CachingState.fold(CachingState.java:62)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:73)
+	at org.gradle.internal.execution.steps.BuildCacheStep.execute(BuildCacheStep.java:48)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:46)
+	at org.gradle.internal.execution.steps.StoreExecutionStateStep.execute(StoreExecutionStateStep.java:35)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.executeBecause(SkipUpToDateStep.java:75)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.lambda$execute$2(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:53)
+	at org.gradle.internal.execution.steps.SkipUpToDateStep.execute(SkipUpToDateStep.java:35)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:37)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsFinishedStep.execute(MarkSnapshottingInputsFinishedStep.java:27)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:49)
+	at org.gradle.internal.execution.steps.ResolveIncrementalCachingStateStep.executeDelegate(ResolveIncrementalCachingStateStep.java:27)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:71)
+	at org.gradle.internal.execution.steps.AbstractResolveCachingStateStep.execute(AbstractResolveCachingStateStep.java:39)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:65)
+	at org.gradle.internal.execution.steps.ResolveChangesStep.execute(ResolveChangesStep.java:36)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:107)
+	at org.gradle.internal.execution.steps.ValidateStep.execute(ValidateStep.java:56)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:64)
+	at org.gradle.internal.execution.steps.AbstractCaptureStateBeforeExecutionStep.execute(AbstractCaptureStateBeforeExecutionStep.java:43)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.executeWithNonEmptySources(AbstractSkipEmptyWorkStep.java:125)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:61)
+	at org.gradle.internal.execution.steps.AbstractSkipEmptyWorkStep.execute(AbstractSkipEmptyWorkStep.java:36)
+	at org.gradle.internal.execution.steps.legacy.MarkSnapshottingInputsStartedStep.execute(MarkSnapshottingInputsStartedStep.java:38)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:36)
+	at org.gradle.internal.execution.steps.LoadPreviousExecutionStateStep.execute(LoadPreviousExecutionStateStep.java:23)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:75)
+	at org.gradle.internal.execution.steps.HandleStaleOutputsStep.execute(HandleStaleOutputsStep.java:41)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.lambda$execute$0(AssignMutableWorkspaceStep.java:35)
+	at org.gradle.api.internal.tasks.execution.TaskExecution$4.withWorkspace(TaskExecution.java:289)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:31)
+	at org.gradle.internal.execution.steps.AssignMutableWorkspaceStep.execute(AssignMutableWorkspaceStep.java:22)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:40)
+	at org.gradle.internal.execution.steps.ChoosePipelineStep.execute(ChoosePipelineStep.java:23)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.lambda$execute$2(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:67)
+	at org.gradle.internal.execution.steps.ExecuteWorkBuildOperationFiringStep.execute(ExecuteWorkBuildOperationFiringStep.java:39)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:46)
+	at org.gradle.internal.execution.steps.IdentityCacheStep.execute(IdentityCacheStep.java:34)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:48)
+	at org.gradle.internal.execution.steps.IdentifyStep.execute(IdentifyStep.java:35)
+	at org.gradle.internal.execution.impl.DefaultExecutionEngine$1.execute(DefaultExecutionEngine.java:61)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.executeIfValid(ExecuteActionsTaskExecuter.java:127)
+	at org.gradle.api.internal.tasks.execution.ExecuteActionsTaskExecuter.execute(ExecuteActionsTaskExecuter.java:116)
+	at org.gradle.api.internal.tasks.execution.FinalizePropertiesTaskExecuter.execute(FinalizePropertiesTaskExecuter.java:46)
+	at org.gradle.api.internal.tasks.execution.ResolveTaskExecutionModeExecuter.execute(ResolveTaskExecutionModeExecuter.java:51)
+	at org.gradle.api.internal.tasks.execution.SkipTaskWithNoActionsExecuter.execute(SkipTaskWithNoActionsExecuter.java:57)
+	at org.gradle.api.internal.tasks.execution.SkipOnlyIfTaskExecuter.execute(SkipOnlyIfTaskExecuter.java:74)
+	at org.gradle.api.internal.tasks.execution.CatchExceptionTaskExecuter.execute(CatchExceptionTaskExecuter.java:36)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.executeTask(EventFiringTaskExecuter.java:77)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:55)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter$1.call(EventFiringTaskExecuter.java:52)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.api.internal.tasks.execution.EventFiringTaskExecuter.execute(EventFiringTaskExecuter.java:52)
+	at org.gradle.execution.plan.LocalTaskNodeExecutor.execute(LocalTaskNodeExecutor.java:42)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:331)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$InvokeNodeExecutorsAction.execute(DefaultTaskExecutionGraph.java:318)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.lambda$execute$0(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:314)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph$BuildOperationAwareExecutionAction.execute(DefaultTaskExecutionGraph.java:303)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:459)
+	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:376)
+	at org.gradle.execution.plan.DefaultPlanExecutor.process(DefaultPlanExecutor.java:111)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.executeWithServices(DefaultTaskExecutionGraph.java:138)
+	at org.gradle.execution.taskgraph.DefaultTaskExecutionGraph.execute(DefaultTaskExecutionGraph.java:123)
+	at org.gradle.execution.SelectedTaskExecutionAction.execute(SelectedTaskExecutionAction.java:35)
+	at org.gradle.execution.DryRunBuildExecutionAction.execute(DryRunBuildExecutionAction.java:51)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:54)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor$ExecuteTasks.call(BuildOperationFiringBuildWorkerExecutor.java:43)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:209)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$CallableBuildOperationWorker.execute(DefaultBuildOperationRunner.java:204)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:66)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner$2.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:166)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.execute(DefaultBuildOperationRunner.java:59)
+	at org.gradle.internal.operations.DefaultBuildOperationRunner.call(DefaultBuildOperationRunner.java:53)
+	at org.gradle.execution.BuildOperationFiringBuildWorkerExecutor.execute(BuildOperationFiringBuildWorkerExecutor.java:40)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.lambda$executeTasks$10(DefaultBuildLifecycleController.java:313)
+	at org.gradle.internal.model.StateTransitionController.doTransition(StateTransitionController.java:266)
+	at org.gradle.internal.model.StateTransitionController.lambda$tryTransition$8(StateTransitionController.java:177)
+	at org.gradle.internal.work.DefaultSynchronizer.withLock(DefaultSynchronizer.java:46)
+	at org.gradle.internal.model.StateTransitionController.tryTransition(StateTransitionController.java:177)
+	at org.gradle.internal.build.DefaultBuildLifecycleController.executeTasks(DefaultBuildLifecycleController.java:304)
+	at org.gradle.internal.build.DefaultBuildWorkGraphController$DefaultBuildWorkGraph.runWork(DefaultBuildWorkGraphController.java:220)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.withLocks(DefaultWorkerLeaseService.java:263)
+	at org.gradle.internal.work.DefaultWorkerLeaseService.runAsWorkerThread(DefaultWorkerLeaseService.java:127)
+	at org.gradle.composite.internal.DefaultBuildController.doRun(DefaultBuildController.java:181)
+	at org.gradle.composite.internal.DefaultBuildController.access$000(DefaultBuildController.java:50)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.lambda$run$0(DefaultBuildController.java:198)
+	at org.gradle.internal.operations.CurrentBuildOperationRef.with(CurrentBuildOperationRef.java:85)
+	at org.gradle.composite.internal.DefaultBuildController$BuildOpRunnable.run(DefaultBuildController.java:198)
+	at org.gradle.internal.concurrent.ExecutorPolicy$CatchAndRecordFailures.onExecute(ExecutorPolicy.java:64)
+	at org.gradle.internal.concurrent.AbstractManagedExecutor$1.run(AbstractManagedExecutor.java:48)
+
+
+BUILD FAILED in 37s
+417 actionable tasks: 417 executed
