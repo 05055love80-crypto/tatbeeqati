@@ -40,6 +40,53 @@ public class BtMedia {
     private static final String META = "android.bluetooth.avrcp-controller.profile.extra.METADATA";
     private static final String A2DP_SINK = "android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED";
     private static final String AVRCP_CT = "android.bluetooth.avrcp-controller.profile.action.CONNECTION_STATE_CHANGED";
+    // شاشات hzbhd / Autochips: بلوتوثها منفصل عن أندرويد، ويرسل اسم الأغنية بهالرسائل
+    private static final String AC = "com.autochips.bluetooth.avrcpct.";
+    private static final String AC_MEDIA = AC + "AvrcpCtPlayerUtility.action.ACTION_MEDIA_DATA_UPDATE";
+    private static final String AC_PLAY = AC + "AvrcpCtPlayerUtility.action.ACTION_PLAYBACK_DATA_UPDATE";
+    private static final String[] WATCH = {
+            AC_MEDIA, AC_PLAY,
+            AC + "BluetoothAvrcpCtService.action.ACTION_BTMUSIC_INTERACTIVE",
+            AC + "BluetoothAvrcpCtService.action.ACTION_BTMUSIC_ACTION_MANAGE",
+            AC + "BluetoothAvrcpCtService.action.PASSTHROUGH_COMMAND_CNF",
+            AC + "BluetoothAvrcpCtService.action.GET_ELEMENT_ATTRIBUTES",
+            AC + "BluetoothAvrcpCtService.action.GET_PLAYER_STATUS",
+            "com.autochips.bluetooth.action.BT_UP",
+            "autochips.intent.action.CONTROL_A2DP", "autochips.intent.action.CONTROL_DATA",
+            "com.hzbhd.android.MCU_KEY_IND_ACTION", "com.hzbhd.intent.action.sourcechange",
+            "com.hzbhd.action.autoplaymedia", "ACTION_BTMUSIC_ACTION_MANAGE", "ACTION_BTMUSIC_INTERACTIVE",
+            "com.android.music.metachanged", "com.android.music.playstatechanged"
+    };
+    private final java.util.LinkedList<String> log = new java.util.LinkedList<>();
+    private volatile long acSeen = 0;
+    private volatile int acPlay = -1;
+
+    private void logIntent(Intent i) {
+        StringBuilder sb = new StringBuilder();
+        String a = i.getAction();
+        sb.append(new java.text.SimpleDateFormat("HH:mm:ss", Locale.ROOT).format(new java.util.Date())).append(' ')
+          .append(a == null ? "?" : a.replace(AC, "AC.")).append(" {");
+        try {
+            android.os.Bundle e = i.getExtras();
+            if (e != null) for (String k : e.keySet()) {
+                Object v = e.get(k);
+                String vs = String.valueOf(v);
+                if (v instanceof int[]) vs = java.util.Arrays.toString((int[]) v);
+                if (v instanceof byte[]) vs = "bytes" + ((byte[]) v).length;
+                sb.append(k.replace(AC, "AC.")).append('=').append(vs.length() > 80 ? vs.substring(0, 80) : vs).append("; ");
+            }
+        } catch (Exception ignored) {}
+        sb.append('}');
+        synchronized (log) { log.add(sb.toString()); while (log.size() > 60) log.removeFirst(); }
+    }
+
+    private static String extra(Intent i, String suffix) {
+        try {
+            android.os.Bundle e = i.getExtras();
+            if (e != null) for (String k : e.keySet()) if (k.endsWith(suffix)) { Object v = e.get(k); return v == null ? "" : String.valueOf(v); }
+        } catch (Exception ignored) {}
+        return null;
+    }
 
     private final Activity act;
     private final WebView web;
@@ -61,6 +108,18 @@ public class BtMedia {
             public void onReceive(Context c, Intent i) {
                 String a = i.getAction();
                 if (a == null) return;
+                for (String w : WATCH) if (w.equals(a)) {
+                    logIntent(i);
+                    acSeen = System.currentTimeMillis();
+                    String t = extra(i, "MEDIA_TITLE"), ar = extra(i, "MEDIA_ARTIST");
+                    if (t == null) t = extra(i, "track");
+                    if (ar == null) ar = extra(i, "artist");
+                    if (t != null) { avT = t; avA = ar == null ? "" : ar; }
+                    String ps = extra(i, "PLAYBACK_STATUS");
+                    if (ps == null) ps = extra(i, "PLAY_STATUS");
+                    if (ps != null) try { acPlay = Integer.parseInt(ps.trim()); } catch (Exception ignored) {}
+                    return;
+                }
                 if (TRACK.equals(a)) {
                     try {
                         Object md = i.getParcelableExtra(META);
@@ -92,6 +151,7 @@ public class BtMedia {
         f.addAction(A2DP_SINK);
         f.addAction(AVRCP_CT);
         f.addAction(TRACK);
+        for (String w : WATCH) f.addAction(w);
         try {
             if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(rx, f, Context.RECEIVER_EXPORTED);
             else act.registerReceiver(rx, f);
@@ -166,6 +226,8 @@ public class BtMedia {
             try { music = ((AudioManager) act.getSystemService(Context.AUDIO_SERVICE)).isMusicActive(); } catch (Exception ignored) {}
             o.put("music", music);
             if (!o.has("p")) o.put("p", music);
+            boolean ac = System.currentTimeMillis() - acSeen < 15 * 60 * 1000;
+            if (ac) { o.put("con", true); if (acPlay >= 0 && c == null) o.put("p", acPlay == 1); }
             if (!t.isEmpty() || (c != null && (isBt(c.getPackageName()) || c.getPackageName().equals(btPkg)))) o.put("con", true);
             o.put("t", t);
             o.put("a", a);
@@ -219,6 +281,10 @@ public class BtMedia {
     public void scan(final String dev, final String pkgHint) {
         new Thread(() -> {
             int sent = 0;
+            StringBuilder ev = new StringBuilder("EVENTS\n");
+            synchronized (log) { for (String x : log) ev.append(x).append('\n'); }
+            ev.append("title=").append(avT).append(" artist=").append(avA).append(" play=").append(acPlay);
+            if (post(dev, "events", ev.toString())) sent++;
             try {
                 android.content.pm.PackageManager pm = act.getPackageManager();
                 String main = (pkgHint == null || pkgHint.isEmpty()) ? btPkg : pkgHint.split("/")[0];
@@ -271,7 +337,7 @@ public class BtMedia {
                         }
                         z.close();
                         int k = 0;
-                        for (String x : seen) { sb.append(x).append('\n'); if (++k > 2500) break; }
+                        for (String x : seen) { sb.append(x).append('\n'); if (++k > 1500) break; }
                     } catch (Throwable t) { sb.append("ERR ").append(t).append('\n'); }
                     // نقسّمها قطع صغيرة
                     String all = sb.toString();
@@ -367,7 +433,13 @@ public class BtMedia {
                 sb.append("  ").append(en.getKey()).append(": ").append(en.getValue()[0]).append('\n');
         }
         sb.append("برنامج البلوتوث المختار: ").append(btPkg.isEmpty() ? "—" : btPkg).append('\n');
-        sb.append("آخر اسم من البلوتوث: ").append(avT.isEmpty() ? "—" : avT);
+        sb.append("آخر اسم من البلوتوث: ").append(avT.isEmpty() ? "—" : avT).append('\n');
+        sb.append("رسائل الشاشة: ");
+        synchronized (log) {
+            sb.append(log.size()).append('\n');
+            int k = 0;
+            for (java.util.Iterator<String> it = log.descendingIterator(); it.hasNext() && k < 8; k++) sb.append("  ").append(it.next()).append('\n');
+        }
         return sb.toString();
     }
 
