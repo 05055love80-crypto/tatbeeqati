@@ -589,6 +589,35 @@ public class MainActivity extends Activity {
             return t;
         }
 
+        // الواي فاي: تشغيل وإيقاف من داخل التطبيق
+        @JavascriptInterface
+        public boolean wifiOn() {
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                return wm != null && wm.isWifiEnabled();
+            } catch (Exception e) { return false; }
+        }
+
+        @SuppressWarnings("deprecation")
+        @JavascriptInterface
+        public boolean setWifi(boolean on) {
+            boolean ok = false;
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                if (wm != null) ok = wm.setWifiEnabled(on);
+            } catch (Exception ignored) {}
+            if (!ok) {
+                runOnUiThread(() -> {
+                    try {
+                        Intent i = new Intent(android.os.Build.VERSION.SDK_INT >= 29 ? "android.settings.panel.action.WIFI" : android.provider.Settings.ACTION_WIFI_SETTINGS);
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception ignored) {}
+                });
+            }
+            return ok;
+        }
+
         @JavascriptInterface
         public int getTextZoom() { return getSharedPreferences("shell", MODE_PRIVATE).getInt("textZoom", 100); }
 

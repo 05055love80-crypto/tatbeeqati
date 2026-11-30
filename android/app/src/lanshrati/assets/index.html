@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لانشراتي</title>
 <style>
-  @font-face{font-family:NoirF;src:url(o/sayarati/fonts/tajawal-400.ttf);font-weight:100 500}
+  @font-face{font-family:NoirF;src:url(o/sayarati/fonts/tajawal-400.ttf);font-weight:100 500}@font-face{font-family:SuhF;src:url(o/sayarati/fonts/reemkufi.ttf)}@font-face{font-family:PlexF;src:url(o/sayarati/fonts/plex-400.ttf);font-weight:100 500}@font-face{font-family:PlexF;src:url(o/sayarati/fonts/plex-700.ttf);font-weight:600 900}@font-face{font-family:ChangaF;src:url(o/sayarati/fonts/changa.ttf)}@font-face{font-family:MessiriF;src:url(o/sayarati/fonts/messiri.ttf)}@font-face{font-family:CairoF;src:url(o/sayarati/fonts/cairo.ttf)}@font-face{font-family:ReadexF;src:url(o/sayarati/fonts/readex.ttf)}@font-face{font-family:AlmaraiF;src:url(o/sayarati/fonts/almarai-400.ttf);font-weight:100 500}@font-face{font-family:AlmaraiF;src:url(o/sayarati/fonts/almarai-700.ttf);font-weight:600 900}
   @font-face{font-family:NoirF;src:url(o/sayarati/fonts/tajawal-700.ttf);font-weight:600 900}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
   html,body{margin:0;height:100%;overflow:hidden;background:#000}
@@ -255,6 +255,7 @@
   <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
   <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
   <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
+  <p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
   <p class="l">⬆️ التحديثات</p><div class="row" id="updRow"></div>
@@ -304,6 +305,11 @@ const boxTabs=(c,bd)=>'<div data-boxtabs style="display:flex;gap:6px;flex-shrink
 const ytCtl=(c,bd,bg,small)=>boxTabs(c,bd)+'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+(small?[['yt-10','⏪'],['ytpp','⏯'],['yt+10','⏩']]:[['ytback','↩'],['yt-10','⏪ 10'],['ytpp','⏯'],['yt+10','10 ⏩'],['ythome','🏠']]).map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
 const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
 
+/* أدوات الواجهات الجديدة (سهيل، مدار، لؤلؤة، سباق، غروب، فسيفساء) */
+const nStar=(w,c)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z" fill="'+c+'"/></svg>';
+const nStars=pts=>pts.map(([x,y,r,o])=>'<i style="position:absolute;left:'+x+'%;top:'+y+'px;width:'+r+'px;height:'+r+'px;border-radius:50%;background:#fff;opacity:'+o+'"></i>').join('');
+const wifiBtn=(c,bg,bd)=>'<button class="tap" data-act="wifi" data-wifi style="width:38px;height:38px;flex-shrink:0;border-radius:19px;border:'+(bd?'1px solid '+bd:'0')+';background:'+bg+';display:flex;align-items:center;justify-content:center;padding:0">'+ico(P.wifi,c,18)+'</button>';
+const nYt=(c,bd,bg,boxBg,h)=>ytBox(h||90,boxBg,c)+'<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>—</div>'+ytCtl(c,bd,bg,1);
 const THEMES={
 mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء هادية، ويوتيوب جنبها وبيانات الرحلة',f:['ساعة كبيرة','يوتيوب','الرحلة'],pv:'linear-gradient(135deg,#0b3d63,#000)',c:'#6fd3ff',
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at 75% 0%,#0b3d63 0%,#02070d 55%,#000 100%);color:#fff;display:flex;flex-direction:column;padding:18px 24px 10px;gap:14px">
@@ -488,6 +494,145 @@ noir:{n:'الأسود الاحترافي',d:'خريطة كبيرة بالاتج�
   </div>
   ${dockTpl('',a=>{const c=DC[a.k]||'#5e5ce6';return `<div class="tap" data-dock style="flex:1;border-radius:16px;${card};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px"><span style="width:46px;height:46px;border-radius:14px;background:linear-gradient(160deg,${c},${c}bb);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px ${c}40">${dIcon(a,'#fff')}</span><span style="font-size:14px;color:#c8ccd3">${esc(a.n)}</span></div>`}).replace('class="dock "','class="dock" style="height:104px;flex-shrink:0;display:flex;gap:10px;direction:ltr"')}
   ${credit('#4b505a')}</div>`}},
+suhail:{n:'سُهيل',d:'سماء ليل الصحراء ونجمة سهيل، ساعة كبيرة في دائرة تمشي مع ساعات اليوم',f:['ليل الصحراء','ساعة دائرية','يوتيوب'],pv:'linear-gradient(180deg,#0A0F1F,#121A33)',c:'#F2B544',
+ html:()=>{const A='#F2B544',card='background:#131B36;border:1px solid #222C52;border-radius:22px';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#0A0F1F;color:#EEF1F8;font-family:PlexF,Tajawal,sans-serif;overflow:hidden">
+  <svg width="100%" height="200" viewBox="0 0 1024 200" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0"><path d="M0 120 C160 70 300 150 460 110 C620 70 760 140 1024 90 L1024 200 L0 200 Z" fill="#121A33"/><path d="M0 160 C200 120 380 180 600 150 C780 125 900 170 1024 140 L1024 200 L0 200 Z" fill="#0E1529"/></svg>
+  ${nStars([[12,40,3,.6],[30,90,2,.5],[52,60,2,.4],[6,130,2,.5],[70,30,2,.5],[88,110,2,.4]])}
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:14px 24px 6px;gap:12px">
+   <div style="height:38px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">${nStar(22,A)}<span style="font-family:SuhF;font-size:25px;font-weight:700">سُهيل</span></div>
+    <div style="display:flex;align-items:center;gap:12px;font-size:15px;color:#B7BFD6"><span data-wx-line></span>${wifiBtn('#B7BFD6','#131B36','#222C52')}${themeBtn('#222C52',A)}</div></div>
+   <div data-row style="flex:1;min-height:0;display:flex;gap:20px;align-items:center">
+    <div style="width:376px;height:376px;flex-shrink:0;position:relative">
+     <svg width="376" height="376" viewBox="0 0 400 400" style="position:absolute;top:0;left:0">
+      <circle cx="200" cy="200" r="186" fill="none" stroke="#1C2547" stroke-width="2"/>
+      <circle cx="200" cy="200" r="168" fill="none" stroke="#2A3561" stroke-width="12" stroke-dasharray="1.5 7.3"/>
+      <circle data-dayarc cx="200" cy="200" r="186" fill="none" stroke="${A}" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 1169" transform="rotate(-90 200 200)"/>
+      <circle cx="200" cy="200" r="140" fill="#0F1630"/>
+      <path d="M200 2 L205 17 L220 22 L205 27 L200 42 L195 27 L180 22 L195 17 Z" fill="${A}"/></svg>
+     <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">
+      <div style="font-size:16px;color:#8C95B3" data-greet></div>
+      <div class="ltr" data-bc style="font-family:SuhF;font-size:84px;font-weight:500;line-height:1" data-time></div>
+      <div style="font-size:15px;color:${A}" data-date></div>
+      <div style="font-size:14px;color:#8C95B3" data-hijri></div></div></div>
+    <div style="flex:1;min-width:0;height:100%;display:flex;flex-direction:column;gap:12px">
+     <div data-ytp style="${card};flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'#2A3561','#1F2A55','linear-gradient(135deg,#1F2A55,#0F1630)',80)}</div>
+     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;height:92px;flex-shrink:0">
+      <div class="tap" data-act="nav" style="${card};padding:12px 16px;display:flex;align-items:center;gap:12px">${ico('M9 20V10a3 3 0 0 1 3-3h6 M15 3l4 4-4 4',A,34)}<div><div style="font-size:13px;color:#8C95B3">السرعة</div><div style="font-size:24px;font-weight:700"><span data-speed>0</span> <small style="font-size:13px">كم/س</small></div></div></div>
+      <div style="${card};padding:12px 16px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:13px;color:#8C95B3">الرحلة</div><div style="font-size:24px;font-weight:700"><span data-trip>0</span> <small style="font-size:13px">كم</small></div></div></div></div></div>
+   ${dockTpl('',a=>`<div class="tap" data-dock style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">${dIcon(a,'#EEF1F8')}<div style="font-size:13px;color:#B7BFD6">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:68px;flex-shrink:0;display:flex;direction:ltr;background:rgba(19,27,54,.88);border:1px solid #222C52;border-radius:24px;padding:0 8px"')}
+   ${credit('#6F7896')}</div></div>`}},
+
+madar:{n:'مدار',d:'كوكب في النص فيه الساعة، وتطبيقاتك تدور حوله على مدار مضيء',f:['فضاء','تطبيقات تدور','يوتيوب'],pv:'radial-gradient(circle at 50% 50%,#1B2D5C,#05060E 65%)',c:'#3FE0D0',
+ html:()=>{const A='#3FE0D0',V='#B37BFF',card='background:#0D1430;border:1px solid #1E2A4D;border-radius:24px',n=S.dock.length;
+ const orbit=S.dock.map((a,i)=>{const r=(-90+i*360/n)*Math.PI/180,c=i%2?V:A;return `<div class="tap" data-dock style="position:absolute;left:calc(50% + ${(44*Math.cos(r)).toFixed(2)}% - 46px);top:calc(50% + ${(37*Math.sin(r)).toFixed(2)}% - 32px);width:92px;display:flex;flex-direction:column;align-items:center;gap:5px"><span style="width:64px;height:64px;border-radius:50%;background:#0D1430;border:1.5px solid ${c};display:flex;align-items:center;justify-content:center;box-shadow:0 0 18px ${c}55">${dIcon(a,'#EAF2FF')}</span><span style="font-size:13px;color:#C9D3EE;white-space:nowrap">${esc(a.n)}</span></div>`}).join('');
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#05060E;color:#EAF2FF;font-family:ChangaF,Tajawal,sans-serif;overflow:hidden">
+  ${nStars([[8,60,2,.6],[29,110,1,.5],[68,70,2,.5],[94,150,1,.6],[16,540,1,.4],[86,520,2,.4],[50,30,1,.5]])}
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:14px 20px 6px;gap:10px">
+   <div style="height:40px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:10px">${ico('M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8z',A,26)}<span style="font-size:26px;font-weight:700">مدار</span></div>
+    <div style="display:flex;align-items:center;gap:12px;font-size:15px;color:#9AA6C8"><span data-wx-line></span>${wifiBtn('#9AA6C8','#0D1430','#1E2A4D')}${themeBtn('#1E2A4D',A)}</div></div>
+   <div data-row style="flex:1;min-height:0;display:flex;gap:16px">
+    <div style="flex:1;min-width:0;position:relative">
+     <svg width="100%" height="100%" style="position:absolute;top:0;left:0"><ellipse cx="50%" cy="50%" rx="44%" ry="37%" fill="none" stroke="#1E2A4D" stroke-width="2"/><ellipse cx="50%" cy="50%" rx="31%" ry="26%" fill="none" stroke="#151E3B" stroke-width="1.5" stroke-dasharray="3 8"/></svg>
+     <div style="position:absolute;left:50%;top:50%;width:220px;height:220px;margin:-110px 0 0 -110px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1B2D5C,#0A0F24 70%);border:2px solid ${A}59;box-shadow:0 0 0 14px ${V}14;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div class="ltr" data-bc style="font-size:62px;font-weight:600;line-height:1" data-time></div>
+      <div style="font-size:14px;color:${A};margin-top:4px" data-greet></div>
+      <div style="font-size:13px;color:#9AA6C8;margin-top:2px" data-date></div></div>
+     ${orbit}</div>
+    <div data-ytp style="width:calc(300px * var(--ytw,1));max-width:42%;flex-shrink:0;${card};padding:12px;display:flex;flex-direction:column;gap:8px">
+     <div style="display:flex;justify-content:space-between;font-size:13px;color:#9AA6C8"><span>يوتيوب</span><span><span data-speed>0</span> كم/س</span></div>
+     ${nYt(A,'#1E2A4D','#17204A','linear-gradient(135deg,#17204A,#0A0F24)',100)}</div></div>
+   ${credit('#6F7BA0')}</div></div>`}},
+
+pearl:{n:'لؤلؤة',d:'ألوان الرمل وأزرق البحر مع سفينة شراعية، وبطاقات بيضاء ناعمة',f:['فاتح ومريح','بحر الخليج','يوتيوب'],pv:'linear-gradient(90deg,#F4EFE6 55%,#0F5C6E 55%)',c:'#0F5C6E',
+ html:()=>{const A='#0F5C6E',card='background:#FFFFFF;border-radius:24px;box-shadow:0 2px 10px rgba(60,40,10,.06)';
+ const tint=[['#DCEFF1','#0F5C6E'],['#FBE3DC','#B5452B'],['#E3F1E1','#2F6B3A'],['#F3EAD6','#8A6420'],['#E6E4F6','#4B3F9C'],['#ECEAE5','#3E4A50']];
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#F4EFE6;color:#1D2B33;font-family:MessiriF,Tajawal,sans-serif;display:flex;gap:18px;padding:18px 20px 6px">
+  <div style="width:380px;flex-shrink:0;border-radius:32px;background:${A};color:#FFFDF8;position:relative;overflow:hidden;padding:24px 28px;display:flex;flex-direction:column">
+   <div style="display:flex;align-items:center;justify-content:space-between;position:relative">
+    <div style="display:flex;align-items:center;gap:10px"><svg width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="#FFFDF8"/><circle cx="9.5" cy="9.5" r="2.5" fill="#fff"/><circle cx="12" cy="12" r="8" fill="none" stroke="#E9DCC5" stroke-width="1.5"/></svg><span style="font-size:26px;font-weight:700">لؤلؤة</span></div>
+    ${wifiBtn('#FFFDF8','rgba(255,255,255,.14)')}</div>
+   <div class="ltr" data-bc style="position:relative;margin-top:40px;font-size:100px;font-weight:500;line-height:1;text-align:right" data-time></div>
+   <div style="position:relative;margin-top:10px;font-size:18px;color:#CFE6EA" data-date></div>
+   <div style="position:relative;margin-top:4px;font-size:15px;color:#CFE6EA" data-hijri></div>
+   <div style="position:relative;margin-top:14px;font-size:16px" data-wx-line></div>
+   <svg viewBox="0 0 440 170" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:150px">
+    <path d="M300 92 L300 40 L345 92 Z" fill="#FFFDF8" opacity=".9"/><path d="M296 96 L300 30 L262 96 Z" fill="#E9DCC5" opacity=".9"/><path d="M250 100 L356 100 L342 114 L262 114 Z" fill="#E9DCC5"/>
+    <path d="M0 110 C60 96 110 124 170 110 C230 96 280 124 340 110 C380 101 410 110 440 104 L440 170 L0 170 Z" fill="#000" opacity=".18"/>
+    <path d="M0 138 C70 124 130 150 200 138 C270 126 330 152 440 132 L440 170 L0 170 Z" fill="#000" opacity=".22"/></svg></div>
+  <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:12px">
+   <div style="height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+    <div style="font-size:24px;font-weight:700"><span data-greet></span></div>
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-size:15px;color:#5E6B72"><span data-speed>0</span> كم/س</span>${themeBtn('#D9CDB8',A)}</div></div>
+   <div data-ytp style="${card};flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'#E2D9C8','#F4EFE6','linear-gradient(135deg,#E9DCC5,#F4EFE6)',90)}</div>
+   ${dockTpl('',(a,i)=>{const t=tint[i%6];return `<div class="tap" data-dock style="flex:1;${card};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><span style="width:46px;height:46px;border-radius:16px;background:${t[0]};display:flex;align-items:center;justify-content:center">${dIcon(a,t[1])}</span><div style="font-size:14px;font-weight:700;white-space:nowrap">${esc(a.n)}</div></div>`}).replace('class="dock "','class="dock" style="height:100px;flex-shrink:0;display:flex;gap:10px;direction:ltr"')}
+   ${credit('#5E6B72')}</div></div>`}},
+
+race:{n:'سباق',d:'رياضي بالأسود والأحمر، عدّاد سرعة كبير وأزرار مائلة مثل سيارات السباق',f:['رياضي','عدّاد كبير','يوتيوب'],pv:'linear-gradient(120deg,#0B0B0D 60%,#E10600 60%,#E10600 66%,#0B0B0D 66%)',c:'#E10600',
+ html:()=>{const R='#E10600';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#0B0B0D;color:#F5F5F5;font-family:CairoF,Tajawal,sans-serif;overflow:hidden">
+  <svg width="210" height="140" viewBox="0 0 300 200" style="position:absolute;right:0;bottom:0"><path d="M260 200 L100 40 L150 40 L310 200 Z" fill="${R}" opacity=".9"/><path d="M196 200 L36 40 L58 40 L218 200 Z" fill="${R}" opacity=".5"/></svg>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:12px 24px 6px;gap:10px">
+   <div style="height:44px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;align-items:center;gap:12px"><span style="display:flex;gap:4px"><i style="width:8px;height:26px;background:${R};transform:skewX(-18deg)"></i><i style="width:8px;height:26px;background:${R};opacity:.6;transform:skewX(-18deg)"></i><i style="width:8px;height:26px;background:${R};opacity:.3;transform:skewX(-18deg)"></i></span><span style="font-size:28px;font-weight:800">سباق</span></div>
+    <div style="display:flex;align-items:center;gap:14px"><span style="font-size:15px;color:#A9A9B2" data-wx-line></span><span class="ltr" style="font-size:28px;font-weight:800" data-time></span>${wifiBtn('#A9A9B2','#1D1D22')}${themeBtn('#2A2A31','#F5F5F5',4)}</div></div>
+   <div data-row style="flex:1;min-height:0;display:flex;gap:20px">
+    <div style="width:470px;flex-shrink:0;position:relative">
+     <svg width="470" height="366" viewBox="0 0 540 420" style="position:absolute;top:0;left:0">
+      <circle cx="270" cy="230" r="200" fill="none" stroke="#1D1D22" stroke-width="26" stroke-dasharray="942 1257" transform="rotate(135 270 230)"/>
+      <circle data-sarc="942" cx="270" cy="230" r="200" fill="none" stroke="#F5F5F5" stroke-width="26" stroke-dasharray="0 1257" transform="rotate(135 270 230)" opacity=".92"/>
+      <circle cx="270" cy="230" r="200" fill="none" stroke="${R}" stroke-width="26" stroke-dasharray="0 754 188 1257" transform="rotate(135 270 230)"/>
+      <circle cx="270" cy="230" r="200" fill="none" stroke="#0B0B0D" stroke-width="28" stroke-dasharray="3 28.4" transform="rotate(135 270 230)"/>
+      <circle cx="270" cy="230" r="168" fill="none" stroke="#2A2A31" stroke-width="2"/></svg>
+     <div style="position:absolute;left:0;right:0;top:70px;display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:14px;color:#A9A9B2;letter-spacing:2px">كم / س</div>
+      <div style="font-size:124px;font-weight:800;line-height:1.05" data-speed>0</div>
+      <div style="height:38px;padding:0 16px;display:flex;align-items:center;background:${R};font-size:15px;font-weight:800;transform:skewX(-12deg)" data-lim>الحد ${S.lim}</div></div>
+     <div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:26px;font-size:14px;color:#A9A9B2">
+      <span>الرحلة <b style="color:#F5F5F5"><span data-trip>0</span> كم</b></span><span>المدة <b style="color:#F5F5F5" data-dur>0:00</b></span><span>المتوسط <b style="color:#F5F5F5" data-avg>0</b></span></div></div>
+    <div data-ytp style="flex:1;min-width:0;background:#16161A;border-top:4px solid ${R};padding:12px;display:flex;flex-direction:column;gap:8px">${nYt('#F5F5F5','#2A2A31','#1D1D22','linear-gradient(135deg,#1D1D22,#0B0B0D)',90)}</div></div>
+   ${dockTpl('',(a,i)=>`<div class="tap" data-dock style="flex:1;height:58px;display:flex;align-items:center;justify-content:center;gap:10px;background:${i?'#1D1D22':R};transform:skewX(-10deg)"><span style="display:flex;transform:skewX(10deg)">${dIcon(a,'#F5F5F5')}</span><span style="font-size:16px;font-weight:800;transform:skewX(10deg);white-space:nowrap">${esc(a.n)}</span></div>`).replace('class="dock "','class="dock" style="height:58px;flex-shrink:0;display:flex;gap:10px;direction:ltr;padding:0 6px"')}
+   ${credit('#8E8E98')}</div></div>`}},
+
+ghurub:{n:'غروب',d:'منظر غروب شمس وجبال، وبطاقات زجاجية شفافة فوقه',f:['غروب الشمس','زجاج شفاف','يوتيوب'],pv:'linear-gradient(180deg,#3B2466,#C2477A 50%,#F28A4B 80%,#FBC46A)',c:'#FFD98A',
+ html:()=>{const G='background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;color:#fff;font-family:AlmaraiF,Tajawal,sans-serif;overflow:hidden;background:linear-gradient(180deg,#3B2466 0%,#C2477A 45%,#F28A4B 75%,#FBC46A 100%)">
+  <svg width="100%" height="100%" viewBox="0 0 1024 600" preserveAspectRatio="xMidYMax slice" style="position:absolute;top:0;left:0">
+   <circle cx="300" cy="370" r="96" fill="#FFD98A" opacity=".95"/>
+   <path d="M0 400 L120 330 L230 390 L360 300 L480 380 L600 320 L760 400 L880 340 L1024 390 L1024 600 L0 600 Z" fill="#8A3A6A"/>
+   <path d="M0 460 C150 410 300 480 470 440 C640 400 800 470 1024 430 L1024 600 L0 600 Z" fill="#5A2656"/>
+   <path d="M0 520 C200 490 380 540 600 510 C800 485 920 520 1024 505 L1024 600 L0 600 Z" fill="#33173F"/></svg>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:16px 22px 6px;gap:14px">
+   <div style="height:50px;flex-shrink:0;border-radius:25px;${G};display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 20px">
+    <span style="font-size:20px;font-weight:800">غروب</span>
+    <div style="display:flex;align-items:center;gap:10px;font-size:15px"><span data-date></span><span>·</span><span data-wx-line></span>${wifiBtn('#fff','rgba(255,255,255,.18)')}${themeBtn('rgba(255,255,255,.45)','#fff',17)}</div></div>
+   <div data-row style="flex:1;min-height:0;display:flex;justify-content:space-between;gap:20px">
+    <div style="text-shadow:0 2px 18px rgba(60,20,80,.35);padding-top:6px">
+     <div class="ltr" data-bc style="font-size:122px;font-weight:800;line-height:1;letter-spacing:-2px;text-align:right" data-time></div>
+     <div style="font-size:22px;margin-top:10px" data-greet></div>
+     <div style="font-size:17px;margin-top:6px;opacity:.9" data-hijri></div>
+     <div style="font-size:17px;margin-top:14px"><span data-speed>0</span> كم/س · الرحلة <span data-trip>0</span> كم</div></div>
+    <div data-ytp style="width:calc(340px * var(--ytw,1));max-width:52%;border-radius:26px;${G};padding:12px;display:flex;flex-direction:column;gap:8px">${nYt('#fff','rgba(255,255,255,.4)','rgba(255,255,255,.14)','rgba(40,10,50,.35)',90)}</div></div>
+   ${dockTpl('',a=>`<div class="tap" data-dock style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px"><span style="width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center">${dIcon(a,'#fff')}</span><div style="font-size:13px">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:86px;flex-shrink:0;display:flex;direction:ltr;border-radius:28px;'+G+';padding:0 8px"')}
+   ${credit('rgba(255,255,255,.85)')}</div></div>`}},
+
+mosaic:{n:'فسيفساء',d:'مربعات كبيرة بألوان قوية، الساعة واليوتيوب وكل تطبيق في مربع',f:['ألوان قوية','مربعات كبيرة','يوتيوب'],pv:'conic-gradient(from 90deg,#F6C343 0 25%,#2F6FED 0 50%,#F2603D 0 75%,#1FA971 0)',c:'#F6C343',
+ html:()=>{const CL=['#2F6FED','#F2603D','#1FA971','#7B5CF0','#26262B','#E0A100'];
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#141416;color:#fff;font-family:ReadexF,Tajawal,sans-serif;display:flex;flex-direction:column;padding:16px 18px 6px;gap:12px">
+  <div data-grid style="flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,var(--ytwfr,1fr));gap:12px">
+   <div style="border-radius:28px;background:#F6C343;color:#141416;padding:22px 26px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:22px;font-weight:700">فسيفساء</span><span style="display:flex;gap:8px">${wifiBtn('#141416','rgba(0,0,0,.08)')}${themeBtn('rgba(0,0,0,.25)','#141416',17)}</span></div>
+    <div><div class="ltr" data-bc style="font-size:112px;font-weight:700;line-height:.95;letter-spacing:-3px;text-align:right" data-time></div>
+     <div style="font-size:20px;font-weight:500;margin-top:10px" data-greet></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:15px"><span data-date></span><span data-wx-line></span></div></div>
+   <div data-ytp style="border-radius:28px;background:#F2603D;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0">
+    <div style="display:flex;justify-content:space-between;font-size:14px"><span>يوتيوب</span><span><span data-speed>0</span> كم/س</span></div>
+    ${nYt('#fff','rgba(255,255,255,.5)','rgba(255,255,255,.18)','rgba(0,0,0,.18)',90)}</div></div>
+  ${dockTpl('',(a,i)=>`<div class="tap" data-dock style="flex:1;border-radius:24px;background:${CL[i%6]};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">${dIcon(a,'#fff')}<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:118px;flex-shrink:0;display:flex;gap:12px;direction:ltr"')}
+  ${credit('#8A8A92')}</div>`}},
+
 hadi:{n:'ثيم هادي',d:'الواجهة الهادية بكل خياراتها، موسيقى ويوتيوب وأزرار كبيرة',f:['هادي ومريح','موسيقى','أزرار كبيرة'],pv:'linear-gradient(135deg,#0f1f24,#1c3a3f)',c:'#8fd3c1',page:'hadi.html'},
 mushaghli:{n:'مشغّلي',d:'المشغّل الكبير ويوتيوب في الواجهة، مع الأوامر الصوتية وقطعة الفحص',f:['يوتيوب','أوامر صوتية','قطعة الفحص'],pv:'linear-gradient(135deg,#1c2b57,#3a1630)',c:'#7cb7ff',page:'o/mushaghli/index.html'},
 fakhama:{n:'فخامة',d:'الأرض تدور خلف الواجهة، إضاءة حيّة ومساعد صوتي وبطاقات قيادة',f:['الأرض تدور','إضاءة حيّة','مساعد صوتي'],pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',page:'o/fakhama/index.html'},
@@ -532,6 +677,9 @@ function tick(){
   setAll('[data-sec]',String(sec).padStart(2,'0'));setAll('[data-hhs]',String(h));setAll('[data-mms]',m);
   if(q('[data-bh]')){q('[data-bh]').setAttribute('transform','rotate('+((d.getHours()%12)*30+d.getMinutes()/2)+' 100 100)');q('[data-bm]').setAttribute('transform','rotate('+(d.getMinutes()*6+sec/10)+' 100 100)');q('[data-bs]').setAttribute('transform','rotate('+(sec*6)+' 100 100)')}
   if(q('[data-ring]'))q('[data-ring]').setAttribute('stroke-dashoffset',540.35*(1-sec/60));
+  setAll('[data-greet]',d.getHours()<12?'صباح الخير':'مساء الخير');
+  if(q('[data-dayarc]'))q('[data-dayarc]').setAttribute('stroke-dasharray',(1168.7*(d.getHours()*60+d.getMinutes())/1440).toFixed(1)+' 1169');
+  if(sec%3===0)wifiPaint();
   
 }
 
@@ -555,6 +703,7 @@ function onPos(p){
 }
 function showDrive(){
   setAll('[data-speed]',speed);setAll('[data-trip]',T.km.toFixed(1));
+  $('screen').querySelectorAll('[data-sarc]').forEach(c=>{const L=+c.dataset.sarc;c.setAttribute('stroke-dasharray',(L*Math.min(speed,220)/220).toFixed(1)+' 9999')});
   const m=Math.floor(T.sec/60);setAll('[data-dur]',Math.floor(m/60)+':'+String(m%60).padStart(2,'0'));
   setAll('[data-avg]',T.sec>60?Math.round(T.km/(T.sec/3600)):0);
   const sb=$('screen').querySelector('[data-speedbar]');if(sb)sb.style.width=Math.min(100,speed/200*100)+'%';
@@ -650,9 +799,17 @@ function act(k){
     case 'music':if(!openPkgs(KNOWN.music)&&APP)Android.openIntent('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end')||toast('ما لقيت تطبيق موسيقى');break;
     case 'apps':openApps(null);break;
     case 'bt':APP?Android.openSettings('android.settings.BLUETOOTH_SETTINGS'):toast('يشتغل في السيارة');break;
-    case 'wifi':APP?Android.openSettings('android.settings.WIFI_SETTINGS'):toast('يشتغل في السيارة');break;
+    case 'wifi':wifiToggle();break;
   }
 }
+/* الواي فاي: تشغيل وإيقاف من الواجهة والإعدادات */
+const wifiIs=()=>APP&&Android.wifiOn?Android.wifiOn():st.get('wifiDemo',true);
+function wifiPaint(){const on=wifiIs();$('screen').querySelectorAll('[data-wifi]').forEach(b=>{b.style.opacity=on?'1':'.4';b.title=on?'الواي فاي شغّال':'الواي فاي مطفي'});
+  const r=$('wifiRow');if(r)r.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===(on?0:1)))}
+function wifiSet(on){if(!APP){st.set('wifiDemo',on);wifiPaint();toast(on?'شغّلت الواي فاي':'طفيت الواي فاي');return}
+  if(!Android.setWifi){Android.openSettings('android.settings.WIFI_SETTINGS');return}
+  const ok=Android.setWifi(on);toast(ok?(on?'شغّلت الواي فاي ✅':'طفيت الواي فاي'):'شغّله أو طفّه من الصفحة اللي فتحت');setTimeout(wifiPaint,1500)}
+function wifiToggle(){wifiSet(!wifiIs())}
 let DEV=null,pickIdx=null;
 function loadDev(cb){if(DEV)return cb();if(!APP){DEV=[];return cb()}$('appsGrid').innerHTML='<p style="opacity:.7">لحظة…</p>';setTimeout(()=>{try{DEV=JSON.parse(Android.listApps()).sort((a,b)=>a.n.localeCompare(b.n,'ar'))}catch(e){DEV=[]}cb()},50)}
 function drawApps(){const g=$('appsGrid'),q=$('appsS').value.trim().toLowerCase();g.innerHTML='';
@@ -666,7 +823,7 @@ function pickFor(i){pickIdx=i;$('appsTitle').textContent='اختر بدل «'+S.
 $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
-const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
+const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
@@ -710,6 +867,12 @@ const EDS={
  qiyadati:[['radio','الراديو','[data-row]>:nth-child(1)'],['gauge','العدّاد','[data-row]>:nth-child(2)'],['stats','بيانات القيادة','[data-row]>:nth-child(3)'],['dock','الأزرار','.dock']],
  darbi:[['clock','الساعة والسرعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
  noir:[['c1','الساعة واليوتيوب','[data-grid]>:nth-child(1)'],['map','الخريطة','[data-grid]>:nth-child(2)'],['dock','الأزرار','.dock']],
+ suhail:[['clock','الساعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ madar:[['orbit','المدار','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]']],
+ pearl:[['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ race:[['gauge','العدّاد','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ ghurub:[['clock','الساعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
+ mosaic:[['clock','الساعة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
  lanshari:[['c1','الساعة','[data-grid]>:nth-child(1)'],['yt','اليوتيوب','[data-grid]>:nth-child(2)'],['c3','السرعة','[data-grid]>:nth-child(3)'],['c4','الراديو','[data-grid]>:nth-child(4)'],['dock','الأزرار','.dock']]};
 const GRIDB={noir:[1,2.25],bmw:[1.35,1,.9],lanshari:[1,1,1,1]};
 let ED=false;
@@ -779,6 +942,7 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   drawWpGrid();rowOpts('wpDimRow',[[.1,'واضحة جدًا'],[.25,'واضحة'],[.45,'هادية']],st.get('wpDim',.25),v=>{st.set('wpDim',v);render()});
   rowOpts('updRow',[[true,'تلقائي'],[false,'يدوي']],st.get('autoUpd',true),v=>{st.set('autoUpd',v);if(v)checkUpd(false)});
   $('updMsg').textContent='نسختك الحالية: v'+VER;
+  rowOpts('wifiRow',[[true,'تشغيل'],[false,'إيقاف']],wifiIs(),v=>wifiSet(v));
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});
@@ -810,24 +974,22 @@ $('updChk').onclick=()=>checkUpd(true);
 $('updGo').onclick=doUpd;
 $('updLater').onclick=()=>{st.set('skipV',NEWV);$('updBar').classList.remove('show')};
 if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),4000);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
-/* ===== الاشتراك: 14 يوم تجربة، بعدها 30 ريال في السنة ===== */
+/* ===== الاشتراك: واجهتين مجانية دايمًا، والباقي 30 ريال في السنة (بدون فترة تجريبية) ===== */
 const TRIAL_DAYS=14,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://tatbeeqati-app.pages.dev/buy.html',MAIL='05055love80@gmail.com';
 const DEVID=APP&&Android.deviceId?Android.deviceId():'TESTSCREEN';
 const fmtDev=d=>d.replace(/(.{4})(.{4})(.*)/,'$1-$2-$3');
 function trialStart(){if(APP&&Android.trialStart)return Android.trialStart();let t=st.get('trial',0);if(!t){t=Date.now();st.set('trial',t)}return t}
 function lic(){const L=st.get('lic',null),now=Date.now();
   if(L&&L.dev===DEVID&&new Date(L.exp+'T23:59:59').getTime()>=now)return{state:'sub',exp:L.exp,until:new Date(L.exp+'T23:59:59').getTime()};
-  const end=trialStart()+TRIAL_DAYS*864e5,left=Math.ceil((end-now)/864e5);
-  return left>0?{state:'trial',left,until:end}:{state:'locked',until:1}}
+  return{state:'locked',until:1}}
 function licSync(){const l=lic();st.set('until',l.until);return l}
 function licBadge(){const l=licSync(),b=$('licBadge');
   if(l.state==='sub'){b.className='lic ok';b.textContent='✓ مشترك لين '+l.exp}
-  else if(l.state==='trial'){b.className='lic tr';b.textContent='🎁 تجربة مجانية · باقي '+l.left+' يوم · اشترك'}
-  else{b.className='lic';b.textContent='🔒 انتهت التجربة · اشترك'}
+  else{b.className='lic';b.textContent='🔒 مجانية: دربي ولانشري · اشترك وتنفتح كل الواجهات'}
   b.onclick=()=>openSub(false)}
 function openSub(lock){const l=lic();$('devId').textContent=fmtDev(DEVID);$('subM').textContent='';$('subM').className='m';
   $('subT').textContent=lock?'هذي الواجهة للمشتركين 🔒':(l.state==='sub'?'أنت مشترك ✓':'اشترك في لانشراتي');
-  $('subS').textContent=lock?'انتهت التجربة. اشترك وتنفتح لك كل الواجهات سنة كاملة، ودربي ولانشري تبقى مجانية لك دايمًا':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
+  $('subS').textContent=lock?'اشترك وتنفتح لك كل الواجهات سنة كاملة، ودربي ولانشري مجانية لك دايمًا':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
   $('subX').style.display='';$('subEsc').style.display='none';$('subOv').classList.add('show')}
 $('subX').onclick=()=>$('subOv').classList.remove('show');
 $('payBtn').onclick=()=>{const u=PAY+'?dev='+DEVID;APP?Android.openIntent(u):open(u)};
@@ -847,7 +1009,7 @@ $('actBtn').onclick=async()=>{const code=$('codeIn').value.trim();if(code.replac
     else $('subM').textContent=j.msg||'الكود ما اشتغل'}
   catch(e){$('subM').textContent='تأكد إن النت شغّال وجرّب مرة ثانية'}
   $('actBtn').disabled=false;$('actBtn').textContent='فعّل'};
-/* لو انتهت التجربة والواجهة الحالية مدفوعة، ننقله لواجهة مجانية */
+/* لو الواجهة الحالية مدفوعة وهو مو مشترك، ننقله لواجهة مجانية */
 function licGuard(){if(licSync().state==='locked'&&!FREE.includes(S.theme)){S.theme='darbi';st.set('theme','darbi');history.replaceState(null,'','index.html');render();if(!$('themeOv').classList.contains('show'))openSub(true)}}
 setInterval(licGuard,60000);
 
@@ -879,7 +1041,7 @@ function refreshAll(){tick();showWx();showDrive();showRadio()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')setTimeout(openThemes,300);
 setTimeout(licGuard,800);
-if(!S.theme){S.theme='mercedes';st.set('theme','mercedes');setTimeout(openThemes,400)}
+if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 </script>
 <style>[data-topbar]{display:none!important}</style>
 <script src="ln-dock.js"></script>
