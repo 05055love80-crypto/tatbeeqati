@@ -195,6 +195,124 @@ public class BtMedia {
             am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
             am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0));
         } catch (Exception ignored) {}
+        // بعض الشاشات: نرسل زر الوسائط لبرنامج البلوتوث نفسه
+        if (!btPkg.isEmpty()) {
+            for (int act2 : new int[]{KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) {
+                try {
+                    Intent i = new Intent(Intent.ACTION_MEDIA_BUTTON).setPackage(btPkg);
+                    i.putExtra(Intent.EXTRA_KEY_EVENT, new KeyEvent(act2, code));
+                    act.sendBroadcast(i);
+                } catch (Exception ignored) {}
+            }
+        }
+        // وأوامر مخصّصة لقيناها في برنامج البلوتوث (من الفحص)
+        String[] cust = custom.get(cmd);
+        if (cust != null) for (String a : cust) { try { act.sendBroadcast(new Intent(a)); } catch (Exception ignored) {} }
+    }
+
+    private final Map<String, String[]> custom = new java.util.HashMap<>();
+    /** الواجهة تعطينا أوامر خاصة بالشاشة: cmd = "pp" أو "next" أو "prev"، والأوامر مفصولة بفاصلة */
+    @JavascriptInterface public void setCustom(String cmd, String actions) { custom.put(cmd, actions == null || actions.isEmpty() ? null : actions.split(",")); }
+
+    /** يفحص برنامج البلوتوث (وبرامج الشركة) ويرسل أسماء الأوامر لموقع أبو نواف عشان نعرف كيف نتحكم فيه */
+    @JavascriptInterface
+    public void scan(final String dev, final String pkgHint) {
+        new Thread(() -> {
+            int sent = 0;
+            try {
+                android.content.pm.PackageManager pm = act.getPackageManager();
+                String main = (pkgHint == null || pkgHint.isEmpty()) ? btPkg : pkgHint.split("/")[0];
+                String vendor = main.contains(".") ? main.substring(0, main.lastIndexOf('.')) : main;
+                java.util.List<String> pk = new java.util.ArrayList<>();
+                for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
+                    String p = ai.packageName;
+                    if (p.equals(main) || p.startsWith(vendor + ".") || isBt(p)) pk.add(p);
+                }
+                if (!pk.contains(main) && !main.isEmpty()) pk.add(0, main);
+                for (String p : pk) {
+                    StringBuilder sb = new StringBuilder();
+                    try {
+                        android.content.pm.PackageInfo pi = pm.getPackageInfo(p, android.content.pm.PackageManager.GET_RECEIVERS | android.content.pm.PackageManager.GET_SERVICES | android.content.pm.PackageManager.GET_ACTIVITIES);
+                        sb.append("PKG ").append(p).append(" v").append(pi.versionName).append('\n');
+                        if (pi.receivers != null) for (android.content.pm.ActivityInfo r : pi.receivers) sb.append("R ").append(r.name).append(r.exported ? " +" : "").append('\n');
+                        if (pi.services != null) for (android.content.pm.ServiceInfo r : pi.services) sb.append("S ").append(r.name).append(r.exported ? " +" : "").append('\n');
+                        if (pi.activities != null) for (android.content.pm.ActivityInfo r : pi.activities) sb.append("A ").append(r.name).append(r.exported ? " +" : "").append('\n');
+                        java.util.zip.ZipFile z = new java.util.zip.ZipFile(pi.applicationInfo.sourceDir);
+                        java.util.Set<String> seen = new java.util.LinkedHashSet<>();
+                        java.util.Enumeration<? extends java.util.zip.ZipEntry> en = z.entries();
+                        boolean deep = p.equals(main) || p.startsWith(vendor + ".");
+                        while (en.hasMoreElements()) {
+                            java.util.zip.ZipEntry e = en.nextElement();
+                            String n = e.getName();
+                            boolean man = n.equals("AndroidManifest.xml"), dex = n.endsWith(".dex");
+                            if (!man && !(dex && deep)) continue;
+                            byte[] buf = readAll(z.getInputStream(e), 40 << 20);
+                            if (man) {
+                                // نصوص المانيفست (UTF-16)
+                                StringBuilder w = new StringBuilder();
+                                for (int i = 0; i + 1 < buf.length; i += 2) {
+                                    int ch = (buf[i] & 0xff) | ((buf[i + 1] & 0xff) << 8);
+                                    if (ch >= 0x20 && ch < 0x7f) w.append((char) ch);
+                                    else { if (w.length() >= 6 && w.indexOf(".") > 0) seen.add("M " + w); w.setLength(0); }
+                                }
+                            } else {
+                                StringBuilder w = new StringBuilder();
+                                for (byte bb : buf) {
+                                    int ch = bb & 0xff;
+                                    if (ch >= 0x20 && ch < 0x7f) w.append((char) ch);
+                                    else {
+                                        String x = w.toString();
+                                        if (x.length() >= 8 && x.length() <= 140 && x.indexOf(' ') < 0 && x.matches("(?i).*(action|play|pause|next|prev|music|id3|title|artist|song|track|a2dp|avrcp|media|connect|key_?event|broadcast|bt_).*")
+                                                && x.matches("[A-Za-z0-9_.$/:-]+") && !x.startsWith("Landroid") && !x.startsWith("Ljava") && !x.startsWith("Lkotlin")) seen.add("D " + x);
+                                        w.setLength(0);
+                                    }
+                                }
+                            }
+                        }
+                        z.close();
+                        int k = 0;
+                        for (String x : seen) { sb.append(x).append('\n'); if (++k > 2500) break; }
+                    } catch (Throwable t) { sb.append("ERR ").append(t).append('\n'); }
+                    // نقسّمها قطع صغيرة
+                    String all = sb.toString();
+                    for (int i = 0, part = 0; i < all.length(); i += 80000, part++) {
+                        if (post(dev, p + "#" + part, all.substring(i, Math.min(all.length(), i + 80000)))) sent++;
+                    }
+                }
+            } catch (Throwable ignored) {}
+            final int fs = sent;
+            ui.post(() -> web.evaluateJavascript("window.onScan&&window.onScan(" + fs + ")", null));
+        }).start();
+    }
+
+    private static byte[] readAll(java.io.InputStream in, int max) throws java.io.IOException {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[65536];
+        int n;
+        while ((n = in.read(b)) > 0 && o.size() < max) o.write(b, 0, n);
+        in.close();
+        return o.toByteArray();
+    }
+
+    private static boolean post(String dev, String part, String text) {
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://tatbeeqati-app.pages.dev/api/diag").openConnection();
+            c.setRequestMethod("POST");
+            c.setDoOutput(true);
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(20000);
+            c.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+            JSONObject o = new JSONObject();
+            o.put("dev", dev);
+            o.put("part", part);
+            o.put("text", text);
+            c.getOutputStream().write(o.toString().getBytes("UTF-8"));
+            int code = c.getResponseCode();
+            c.disconnect();
+            return code == 200;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /** يفتح صفحة الإذن عشان لانشراتي يقدر يقرأ اسم الأغنية */
