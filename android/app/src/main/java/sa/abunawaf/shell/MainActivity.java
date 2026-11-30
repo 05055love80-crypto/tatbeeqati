@@ -131,7 +131,8 @@ public class MainActivity extends Activity {
 
             @Override
             public void onPageFinished(WebView v, String url) {
-                v.evaluateJavascript(creditScript(), null);
+                // لانشراتي: الحقوق في الإعدادات بس، مو على الواجهة
+                if (!"lanshrati".equals(BuildConfig.APK_NAME)) v.evaluateJavascript(creditScript(), null);
             }
         });
 

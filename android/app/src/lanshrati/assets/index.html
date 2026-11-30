@@ -286,7 +286,7 @@
   <p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div>
   <p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div>
   <p class="l">⏭️ تخطّي إعلانات يوتيوب</p><div class="row" id="adRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">يشتغل في كل الواجهات من الصفحة الجاية في يوتيوب. استخدامه على مسؤوليتك.</div>
-  <p class="l">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div>
+  <p class="l" id="wpTitle">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div>
   <input type="file" id="wpFile" accept="image/*" hidden>
   <p class="l">وضوح الخلفية</p><div class="row" id="wpDimRow"></div>
   <p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div>
@@ -337,11 +337,11 @@ if(!S.dock)S.dock=DEF_DOCK;
 /* ========== الثيمات ========== */
 const dockTpl=(cls,itemFn)=>'<div class="dock '+cls+'">'+S.dock.map((a,i)=>itemFn(a,i)).join('')+'</div>';
 const dIcon=(a,c)=>a.img?'<img src="'+a.img+'" style="width:28px;height:28px">':ico(P[a.k]||P.apps,c,28);
-const credit=c=>'<div style="height:18px;flex-shrink:0;text-align:center;font-size:13.5px;opacity:.9;color:'+c+'">برمجة أبو نواف · الإصدار '+VER+'</div>';
+const credit=c=>''; /* الحقوق والإصدار صارت في الإعدادات بس، مو على الواجهة */
 const themeBtn=(bd,col,rad)=>'<button class="tap" data-act="themes" style="height:34px;display:flex;align-items:center;padding:0 14px;border-radius:'+(rad||17)+'px;border:1px solid '+bd+';background:transparent;color:'+col+';font-size:16px;font-weight:700">الثيمات</button>';
-const boxTabs=(c,bd)=>'<div data-boxtabs style="display:flex;gap:6px;flex-shrink:0">'+[['yt','يوتيوب'],['music','موسيقى'],['map','خرائط']].map(([k,l])=>'<button class="tap" data-act="box:'+k+'" data-box="'+k+'" data-c="'+c+'" style="flex:1;height:36px;border-radius:12px;border:1px solid '+bd+';background:transparent;color:'+c+';font-size:15px;font-weight:800;white-space:nowrap;padding:0 4px">'+l+'</button>').join('')+'</div>';
+const boxTabs=(c,bd)=>'<div data-boxtabs style="display:flex;gap:6px;flex-shrink:0">'+[['yt','يوتيوب'],['bt','بلوتوث'],['map','خرائط']].map(([k,l])=>'<button class="tap" data-act="box:'+k+'" data-box="'+k+'" data-c="'+c+'" style="flex:1;height:36px;border-radius:12px;border:1px solid '+bd+';background:transparent;color:'+c+';font-size:15px;font-weight:800;white-space:nowrap;padding:0 4px">'+l+'</button>').join('')+'</div>';
 const ytCtl=(c,bd,bg,small)=>boxTabs(c,bd)+'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+(small?[['yt-10','⏪'],['ytpp','⏯'],['yt+10','⏩']]:[['ytback','↩'],['yt-10','⏪ 10'],['ytpp','⏯'],['yt+10','10 ⏩'],['ythome','🏠']]).map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
-const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="yt" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
+const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="ytbox" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
 
 /* أدوات الواجهات الجديدة (سهيل، مدار، لؤلؤة، سباق، غروب، فسيفساء) */
 const nStar=(w,c)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z" fill="'+c+'"/></svg>';
@@ -850,15 +850,22 @@ const YVS=[['m','يوتيوب','https://m.youtube.com/',''],['pc','يوتيوب 
 function yvSet(k,load){const v=YVS.find(x=>x[0]===k)||YVS[0];st.set('yv',v[0]);if(NYT&&NYT.setMode)NYT.setMode(load?v[2]:'',v[3])}
 if(NYT){const k0=st.get('yv','m');if(k0!=='m')yvSet(k0,true)}
 else (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
-let nyLast='',BOX=st.get('boxMode','yt');
+let nyLast='',BOX=st.get('boxMode','yt');if(BOX==='music')BOX='yt';
 const NMP=(APP&&window.MPN&&typeof MPN.show!=='undefined')?window.MPN:null;
-const curBr=()=>BOX==='map'?NMP:NYT;
+const curBr=()=>BOX==='map'?NMP:BOX==='bt'?null:NYT;
 function boxSet(k){BOX=k;st.set('boxMode',k);nyLast='';
   if(k==='music'&&NYT){NYT.setMode('https://music.youtube.com/','')}
   else if(k==='yt'&&NYT){const v=YVS.find(x=>x[0]===(st.get('yv','m')==='music'?'m':st.get('yv','m')))||YVS[0];NYT.setMode(v[2],v[3])}
   if(!APP)toast('يشتغل في شاشة السيارة');paintTabs();nySync()}
 function paintTabs(){$('screen').querySelectorAll('[data-box]').forEach(b=>{const on=b.dataset.box===BOX,c=b.dataset.c;b.style.background=on?c:'transparent';b.style.color=on?'#05080e':c});
-  $('screen').querySelectorAll('.ytEmpty span').forEach(e=>e.textContent=BOX==='map'?'الخرائط':BOX==='music'?'يوتيوب ميوزك':'اضغط وشغّل مقطع')}
+  $('screen').querySelectorAll('.ytEmpty').forEach(e=>{if(!e.dataset.o)e.dataset.o=e.innerHTML;const c=e.style.color||'#fff';
+    e.innerHTML=BOX==='bt'?ico(P.bt,c,44)+'<span>موسيقى البلوتوث</span><small style="opacity:.75;font-size:13px">اضغط عشان تفتح البلوتوث</small>':e.dataset.o;
+    const sp=e.querySelector('span');if(sp&&BOX!=='bt')sp.textContent=BOX==='map'?'الخرائط':'اضغط وشغّل مقطع'})}
+/* بلوتوث: يفتح برنامج موسيقى البلوتوث حق الشاشة، وإذا ما لقاه يفتح إعدادات البلوتوث */
+function btOpen(){if(!APP){toast('يشتغل في شاشة السيارة');return}
+  loadDev(()=>{const a=(DEV||[]).find(x=>/بلوتوث|bluetooth|bt ?music|蓝牙/i.test(x.n)||/bt.?music|btmusic|bluetooth/i.test(x.pkg));
+    if(a&&Android.openApp(a.pkg))return;Android.openSettings('android.settings.BLUETOOTH_SETTINGS')})}
+const btKey=c=>{if(APP)try{Android.mediaKey(c)}catch(e){}};
 function nySync(){if(!NYT&&!NMP)return;const h=$('screen').querySelector('.ytHost');
   const show=h&&!ED&&!document.querySelector('.ov.show')&&!document.hidden;
   const br=curBr(),other=br===NYT?NMP:NYT;
@@ -873,8 +880,9 @@ const nyRun=c=>{try{NYT.run(c)}catch(e){}};
 function ytId(s){const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(s))return s;return null}
 function placePlayer(){
   host=$('screen').querySelector('.ytHost');setAll('[data-yt-title]',YTTITLE);
-  if(NYT){if(host){const e=host.querySelector('.ytEmpty span');if(e)e.textContent='جاري فتح يوتيوب…'}nyLast='';setTimeout(nySync,50);return}
-  if(!host||!YTID||!apiReady)return;
+  paintTabs();
+  if(NYT){if(host&&BOX!=='bt'){const e=host.querySelector('.ytEmpty span');if(e)e.textContent='جاري فتح يوتيوب…'}nyLast='';setTimeout(nySync,50);return}
+  if(!host||!YTID||!apiReady||BOX==='bt')return;
   if(player){try{player.destroy()}catch(e){}player=null}
   const d=document.createElement('div');host.appendChild(d);
   player=new YT.Player(d,{videoId:YTID,playerVars:{autoplay:st.get('ytPlaying',false)?1:0,playsinline:1,rel:0,controls:1},events:{
@@ -887,7 +895,7 @@ function ytOv(){$('ytNat').style.display=NYT?'':'none';$('ytOld').style.display=
   $('ytIn').value='';const H=$('ytHist');H.innerHTML='';st.get('ytHist',[]).forEach(id=>{const b=document.createElement('button');b.textContent='▶ youtu.be/'+id;b.className='ltr';b.onclick=()=>{playYt(id);$('ytOv').classList.remove('show')};H.appendChild(b)});$('ytOv').classList.add('show')}
 $('ytHome').onclick=()=>{try{NYT.home()}catch(e){}$('ytOv').classList.remove('show')};
 $('ytBack').onclick=()=>{try{NYT.back()}catch(e){}$('ytOv').classList.remove('show')};
-$('ytPlay').onclick=()=>{const v=$('ytIn').value.trim(),id=ytId(v);if(NYT){if(id)NYT.load('https://m.youtube.com/watch?v='+id);else if(v)NYT.load('https://m.youtube.com/results?search_query='+encodeURIComponent(v));else{toast('اكتب وش تبي أو الصق رابط');return}$('ytOv').classList.remove('show');return}if(id){playYt(id);$('ytOv').classList.remove('show')}else if(v)ytSearch(v);else toast('الصق رابط يوتيوب')};
+$('ytPlay').onclick=()=>{const v=$('ytIn').value.trim(),id=ytId(v);if(BOX!=='yt'&&(id||v))boxSet('yt');if(NYT){if(id)NYT.load('https://m.youtube.com/watch?v='+id);else if(v)NYT.load('https://m.youtube.com/results?search_query='+encodeURIComponent(v));else{toast('اكتب وش تبي أو الصق رابط');return}$('ytOv').classList.remove('show');return}if(id){playYt(id);$('ytOv').classList.remove('show')}else if(v)ytSearch(v);else toast('الصق رابط يوتيوب')};
 function ytSearch(v){const u='https://www.youtube.com/results?search_query='+encodeURIComponent(v);APP?Android.openIntent(u):open(u)}
 $('ytSearch').onclick=()=>{const v=$('ytIn').value.trim();v?ytSearch(v):toast('اكتب وش تبي تدوّر')};
 $('ytStop').onclick=()=>{pauseYt();YTID=null;st.set('ytLast',null);YTTITLE='—';st.set('ytTitle','—');if(player){try{player.destroy()}catch(e){}player=null}render();$('ytOv').classList.remove('show')};
@@ -905,11 +913,12 @@ function act(k){
     case 'themes':openThemes();break;
     case 'nav':if(!openPkgs(KNOWN.nav)&&APP)Android.openIntent('geo:0,0?q=')||toast('ما لقيت تطبيق خرائط');break;
     case 'yt':ytOv();break;
+    case 'ytbox':if(BOX==='bt'){btOpen();break}ytOv();break;
     case 'ythome':curBr()?curBr().home():ytOv();break;
     case 'ytback':curBr()?curBr().back():ytOv();break;
-    case 'yt-10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
-    case 'yt+10':if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
-    case 'ytpp':if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
+    case 'yt-10':if(BOX==='bt'){btKey(88);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
+    case 'yt+10':if(BOX==='bt'){btKey(87);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
+    case 'ytpp':if(BOX==='bt'){btKey(85);break}if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
     case 'radio':AU.paused?(AU.src?AU.play():playStation(rIdx)):AU.pause();break;
     case 'radioList':radioList();break;
     case 'rPlay':AU.paused?(AU.src?AU.play().catch(()=>{}):playStation(rIdx)):AU.pause();break;
@@ -968,18 +977,20 @@ function openThemes(){GF='all';$('gDet').classList.remove('show');drawGrid();con
 $('hUse').onclick=()=>{if(FOC===S.theme&&!THEMES[FOC].page&&location.hash!=='#pick'){$('themeOv').classList.remove('show');return}applyTheme(FOC)};
 function rowOpts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
 /* ===== خلفيات الواجهة ===== */
-const WPS=[['none','الأصلية'],['desert','ليل الصحراء'],['sunset','غروب'],['aurora','شفق'],['city','مدينة الليل'],['sea','بحر'],['galaxy','مجرّة'],['mountains','جبال'],['waves','أمواج'],['palms','نخيل'],['custom','📷 من جهازك']];
-const wpUrl=k=>k==='custom'?st.get('wpCustom',''):'wp/'+k+'.jpg';
-function applyWp(){const r=$('screen').firstElementChild;if(!r)return;const k=st.get('wp','none');
+/* كل ثيم له خلفياته الخاصة بألوانه، واختيار الخلفية ينحفظ لكل ثيم لحاله */
+const WPS=[['none','الأصلية'],['t1','سماء'],['t2','مدينة'],['t3','كثبان'],['t4','خطوط ضوء'],['custom','📷 من جهازك']];
+const wpKey=()=>'wp:'+S.theme,wpGet=()=>st.get(wpKey(),'none');
+const wpUrl=k=>k==='custom'?st.get('wpCustom',''):'wp/'+S.theme+'-'+k+'.jpg';
+function applyWp(){const r=$('screen').firstElementChild;if(!r)return;const k=wpGet();
   if(k==='none'||(k==='custom'&&!st.get('wpCustom','')))return;
   const d=st.get('wpDim',.1);r.style.background='linear-gradient(rgba(0,0,0,'+d+'),rgba(0,0,0,'+d+')),url("'+wpUrl(k)+'") center/cover no-repeat'}
-function drawWpGrid(){const cur=st.get('wp','none');
-  $('wpGrid').innerHTML=WPS.map(w=>{const bg=w[0]==='none'?'linear-gradient(135deg,#0b3d63,#000)':w[0]==='custom'?(st.get('wpCustom','')?'url("'+st.get('wpCustom','')+'")':'linear-gradient(135deg,#333,#111)'):'url(wp/'+w[0]+'.jpg)';
+function drawWpGrid(){const cur=wpGet();const tl=$('wpTitle');if(tl)tl.textContent='🖼️ خلفيات ثيم «'+((THEMES[S.theme]||{}).n||'')+'»';
+  $('wpGrid').innerHTML=WPS.map(w=>{const bg=w[0]==='none'?'linear-gradient(135deg,#0b3d63,#000)':w[0]==='custom'?(st.get('wpCustom','')?'url("'+st.get('wpCustom','')+'")':'linear-gradient(135deg,#333,#111)'):'url('+wpUrl(w[0])+')';
     return '<button data-w="'+w[0]+'" class="'+(w[0]===cur?'on':'')+'"><i style=\'background-image:'+bg+'\'></i><span>'+w[1]+'</span></button>'}).join('');
-  $('wpGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(k==='custom'){$('wpFile').click();return}st.set('wp',k);drawWpGrid();render();toast(k==='none'?'رجعت الخلفية الأصلية':'تم تغيير الخلفية ✅')})}
+  $('wpGrid').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.w;if(k==='custom'){$('wpFile').click();return}st.set(wpKey(),k);drawWpGrid();render();toast(k==='none'?'رجعت الخلفية الأصلية':'تم تغيير الخلفية ✅')})}
 $('wpFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();const u=URL.createObjectURL(f);
   img.onload=()=>{const c=document.createElement('canvas'),sc=Math.min(1,1280/img.width);c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-    try{st.set('wpCustom',c.toDataURL('image/jpeg',.82));st.set('wp','custom');drawWpGrid();render();toast('تم وضع صورتك خلفية ✅')}catch(x){toast('الصورة كبيرة، جرّب صورة ثانية')}URL.revokeObjectURL(u)};img.src=u;e.target.value=''};
+    try{st.set('wpCustom',c.toDataURL('image/jpeg',.82));st.set(wpKey(),'custom');drawWpGrid();render();toast('تم وضع صورتك خلفية ✅')}catch(x){toast('الصورة كبيرة، جرّب صورة ثانية')}URL.revokeObjectURL(u)};img.src=u;e.target.value=''};
 /* تكبير وتصغير عناصر الواجهة */
 const EDS={
  mercedes:[['clock','الساعة','[data-row]>:nth-child(1)'],['yt','اليوتيوب','[data-ytp]'],['dock','الأزرار','.dock']],
@@ -1066,7 +1077,7 @@ function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',i
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});
-  $('about').textContent='لانشراتي · برمجة أبو نواف · الإصدار '+VER;$('setOv').classList.add('show')}
+  $('about').innerHTML='لانشراتي · برمجة أبو نواف · الإصدار '+VER+'<br>جميع الحقوق محفوظة © المبرمج أبو نواف';$('setOv').classList.add('show')}
 /* ===== التحديث التلقائي: يتحقق من آخر نسخة وينزّلها ===== */
 const REL='https://api.github.com/repos/05055love80-crypto/tatbeeqati/releases/latest';
 const APK='https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/lanshrati.apk';

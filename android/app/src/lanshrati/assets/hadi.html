@@ -205,10 +205,27 @@
 
   <section class="card player">
     <div class="tabs">
-      <button class="tab on" data-v="music">🎵 الموسيقى</button>
-      <button class="tab" data-v="yt">▶ يوتيوب</button>
+      <button class="tab on" data-v="yt">▶ يوتيوب</button>
+      <button class="tab" data-v="bt">🎧 بلوتوث</button>
+      <button class="tab" data-v="map">📍 خرائط</button>
     </div>
-    <div class="view" id="musicView">
+    <div class="view" id="btView" hidden>
+      <div class="disc" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></div>
+      <div class="song">موسيقى البلوتوث</div><div class="sub">شغّل من جوالك وتحكّم من هنا</div>
+      <div class="controls">
+        <button class="btn" data-mk="88" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+        <button class="btn big" data-mk="85" aria-label="تشغيل أو إيقاف"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn" data-mk="87" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button>
+      </div>
+      <button class="pick" id="btOpen">🎧 افتح البلوتوث</button>
+    </div>
+    <div class="view" id="mapView" hidden>
+      <div class="disc" style="display:flex;align-items:center;justify-content:center"><svg viewBox="0 0 24 24" style="width:42%;height:42%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z M12 7a3 3 0 1 0 0 6a3 3 0 1 0 0-6z"/></svg></div>
+      <div class="song">الخرائط</div>
+      <button class="pick" id="mapG">📍 خرائط قوقل</button>
+      <button class="pick" id="mapW">🚗 ويز</button>
+    </div>
+    <div class="view" id="musicView" hidden>
       <div class="disc" id="disc"></div>
       <div style="max-width:100%">
         <div class="song" id="song">ما فيه أغاني بعد</div>
@@ -224,7 +241,7 @@
       <input type="file" id="files" accept="audio/*" multiple hidden>
       <audio id="audio"></audio>
     </div>
-    <div class="view" id="ytView" hidden>
+    <div class="view" id="ytView">
       <div class="ytwrap"><div class="ytbox" id="ytBox"><div class="ytempty"><svg viewBox="0 0 24 24"><path d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>حط رابط مقطع من يوتيوب تحت واضغط تشغيل</div></div></div>
       <div class="controls">
         <button class="btn" id="ytPrev" aria-label="المقطع السابق"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
@@ -543,10 +560,17 @@ $('homeBtn').onclick=()=>go('intent:#Intent;action=android.settings.HOME_SETTING
 const audio=$('audio');
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-  $('musicView').hidden=t.dataset.v!=='music'; $('ytView').hidden=t.dataset.v!=='yt';
-  if(t.dataset.v==='yt'&&!audio.paused) audio.pause();
-  if(t.dataset.v==='music') ytCmd('pauseVideo');
+  ['yt','bt','map'].forEach(v=>$(v+'View').hidden=t.dataset.v!==v);
+  if(!audio.paused) audio.pause();
 });
+/* بلوتوث وخرائط: نفس طريقة باقي اللانشرات */
+document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{if(APP){try{Android.mediaKey(+b.dataset.mk)}catch(e){}}else toast('يشتغل في شاشة السيارة')});
+$('btOpen').onclick=()=>{if(!APP){toast('يشتغل في شاشة السيارة');return}
+  let L=[];try{L=JSON.parse(Android.listApps())}catch(e){}
+  const a=L.find(x=>/بلوتوث|bluetooth|bt ?music|蓝牙/i.test(x.n)||/bt.?music|btmusic|bluetooth/i.test(x.pkg));
+  if(a&&Android.openApp(a.pkg))return;Android.openSettings('android.settings.BLUETOOTH_SETTINGS')};
+$('mapG').onclick=()=>{if(APP&&Android.openApp('com.google.android.apps.maps'))return;openUrl('geo:0,0?q=')};
+$('mapW').onclick=()=>{if(APP&&Android.openApp('com.waze'))return;toast('ويز مو موجود في الجهاز')};
 
 /* ================= مشغل الأغاني ================= */
 const PLAY='<path d="M8 5v14l11-7z"/>', PAUSE='<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
