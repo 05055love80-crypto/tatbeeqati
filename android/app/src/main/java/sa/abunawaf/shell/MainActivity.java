@@ -44,6 +44,7 @@ import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -526,6 +527,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean openApp(String pkg) {
             try {
+                Intent c = compIntent(pkg);
+                if (c != null) { startActivity(c); return true; }
                 Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
                 if (i == null) i = getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
                 if (i == null) return false;
@@ -786,26 +789,46 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** "الحزمة/الشاشة": بعض شاشات السيارة تحط كذا تطبيق (بلوتوث، راديو، موسيقى) في حزمة وحدة، فنفتح الشاشة نفسها */
+    static Intent compIntent(String v) {
+        if (v == null || v.indexOf('/') < 0) return null;
+        String[] a = v.split("/", 2);
+        Intent i = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER);
+        i.setComponent(new android.content.ComponentName(a[0], a[1]));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        return i;
+    }
+
     String appsJson() {
         JSONArray out = new JSONArray();
-        try {
-            PackageManager pm = getPackageManager();
-            Set<String> seen = new HashSet<>();
-            String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
-            for (String cat : cats) {
-                Intent i = new Intent(Intent.ACTION_MAIN).addCategory(cat);
-                List<ResolveInfo> list = pm.queryIntentActivities(i, 0);
-                for (ResolveInfo r : list) {
-                    String p = r.activityInfo.packageName;
-                    if (p.equals(getPackageName()) || !seen.add(p)) continue;
-                    JSONObject o = new JSONObject();
-                    o.put("n", r.loadLabel(pm).toString());
-                    o.put("pkg", p);
-                    o.put("img", iconData(r.loadIcon(pm)));
-                    out.put(o);
+        PackageManager pm = getPackageManager();
+        String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};
+        List<ResolveInfo> all = new ArrayList<>();
+        java.util.Map<String, Integer> perPkg = new java.util.HashMap<>();
+        Set<String> seen = new HashSet<>();
+        for (String cat : cats) {
+            try {
+                for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(cat), 0)) {
+                    String p = r.activityInfo.packageName, k = p + "/" + r.activityInfo.name;
+                    if (p.equals(getPackageName()) || !seen.add(k)) continue;
+                    all.add(r);
+                    perPkg.put(p, perPkg.containsKey(p) ? perPkg.get(p) + 1 : 1);
                 }
-            }
-        } catch (Exception ignored) {}
+            } catch (Throwable ignored) {}
+        }
+        // كل تطبيق لحاله: لو صار خطأ في واحد ما يوقف الباقي
+        for (ResolveInfo r : all) {
+            try {
+                String p = r.activityInfo.packageName;
+                JSONObject o = new JSONObject();
+                o.put("n", r.loadLabel(pm).toString());
+                o.put("pkg", perPkg.get(p) > 1 ? p + "/" + r.activityInfo.name : p);
+                String img = "";
+                try { img = iconData(r.loadIcon(pm)); } catch (Throwable ignored) {}
+                o.put("img", img);
+                out.put(o);
+            } catch (Throwable ignored) {}
+        }
         return out.toString();
     }
 

@@ -345,6 +345,8 @@ public class Compat {
 
         boolean launch(String pkg) {
             try {
+                Intent c = MainActivity.compIntent(pkg);
+                if (c != null) { act.startActivity(c); return true; }
                 PackageManager pm = act.getPackageManager();
                 Intent i = pm.getLaunchIntentForPackage(pkg);
                 if (i == null) i = pm.getLeanbackLaunchIntentForPackage(pkg);
