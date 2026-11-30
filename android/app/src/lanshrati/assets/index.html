@@ -890,7 +890,17 @@ function btAppsDraw(e,c){const w=e.querySelector('[data-btapps]');if(!w)return;c
     b.onclick=ev=>{ev.stopPropagation();if(held)return;if(!APP){toast('يشتغل في شاشة السيارة');return}if(!Android.openApp(a.pkg))toast(a.n+' مو موجود')};w.appendChild(b)});
   const add=document.createElement('button');add.className='tap';add.textContent='+';add.title='أضف تطبيق';
   add.style.cssText='width:46px;height:46px;border-radius:12px;border:1px dashed '+c+';background:transparent;color:'+c+';font-size:26px;font-weight:300;padding:0;line-height:1';
-  add.onclick=ev=>{ev.stopPropagation();btPickApp('add')};w.appendChild(add)}
+  add.onclick=ev=>{ev.stopPropagation();btPickApp('add')};w.appendChild(add);
+  const chk=document.createElement('button');chk.className='tap';chk.textContent='🔍 فحص';chk.title='فحص البلوتوث';
+  chk.style.cssText='height:46px;border-radius:12px;border:1px solid '+c+';background:transparent;color:'+c+';font-size:14px;font-weight:700;padding:0 10px';
+  chk.onclick=ev=>{ev.stopPropagation();btShowDbg()};w.appendChild(chk)}
+/* فحص البلوتوث: يطلع ورقة فوق الواجهة فيها وش يشوف لانشراتي، عشان أبو نواف يصوّرها */
+function btShowDbg(){let t='';if(!HAS_BTM()){toast('يشتغل في شاشة السيارة');return}try{BTM.setBtPkg(st.get('btPkg',''))}catch(e){}
+  try{t=BTM.debug()}catch(e){t='ما قدرت أفحص: '+e}
+  let d=$('btDbgOv');if(!d){d=document.createElement('div');d.id='btDbgOv';d.style.cssText='position:fixed;inset:0;z-index:99990;background:rgba(5,8,14,.94);color:#fff;padding:18px 22px;overflow:auto;direction:rtl;font-size:15px;line-height:1.7';
+    d.onclick=()=>d.remove();document.body.appendChild(d)}
+  d.innerHTML='<b style="font-size:18px">🎧 فحص البلوتوث</b><div style="opacity:.75;margin:4px 0 10px">صوّر هذي الصفحة وأرسلها لأبو نواف/Claude · اضغط أي مكان عشان تقفلها</div><pre style="white-space:pre-wrap;font-family:inherit;margin:0"></pre>';
+  d.querySelector('pre').textContent=t}
 /* ===== مشغّل البلوتوث =====
    - تضغط المربع: يفتح برنامج البلوتوث حق الشاشة (اللي يشغّل الصوت). أول مرة لو ما عرفه يخليك تختاره
    - أول ما يشبك الجوال: المربع يصير بلوتوث، ويفتح برنامج البلوتوث لحظة عشان يطلع الصوت، ويرجع للانشراتي
