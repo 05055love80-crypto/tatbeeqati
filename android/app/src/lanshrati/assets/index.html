@@ -189,6 +189,44 @@
   #updMsg button{color:#fff}
   @supports not (aspect-ratio:1/1){.grid3 .card i{height:0;padding-top:58.6%}.wpg button i{height:0;padding-top:56.25%}.hImg{height:0;padding-top:35%}}
 </style>
+<style>
+/* ===== الواجهات الاحترافية المتحركة ===== */
+@font-face{font-family:ReadexF;src:url(o/sayarati/fonts/readex.ttf);font-weight:160 700}
+.lpTw{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:lpTw 4s ease-in-out infinite}
+@keyframes lpTw{0%,100%{opacity:.2}50%{opacity:.95}}
+.lpEarth{position:absolute;left:-288px;top:330px;width:1600px;height:1600px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(150,210,255,.55),0 0 30px 6px rgba(90,170,255,.55),0 0 120px 30px rgba(60,140,255,.28)}
+.lpTex,.lpLit{position:absolute;top:0;right:0;bottom:0;left:0;background:url(o/fakhama/earth.webp) 0 -880px/auto 2600px repeat-x;animation:lpSp 300s linear infinite;will-change:background-position}
+.lpTex{filter:saturate(1.15) brightness(1.1)}
+.lpLit{background-image:url(o/fakhama/lights.webp);mix-blend-mode:screen;opacity:.9;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 48%);mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 48%)}
+.lpShade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(0,4,16,.85) 0%,rgba(0,4,16,.55) 30%,rgba(0,4,16,0) 52%),radial-gradient(circle at 50% 0%,rgba(140,200,255,.25),transparent 30%)}
+@keyframes lpSp{to{background-position:-5200px -880px}}
+.lpHalo{position:absolute;left:-40px;top:20px;width:560px;height:560px;border-radius:50%;background:radial-gradient(circle,rgba(220,225,255,.24),rgba(160,170,230,.08) 45%,transparent 70%);animation:lpHl 8s ease-in-out infinite}
+@keyframes lpHl{50%{transform:scale(1.06);opacity:.8}}
+.lpMoon,.lpMedge{position:absolute;left:30px;top:80px;width:420px;height:420px;border-radius:50%}
+#screen.flip .lpMoon,#screen.flip .lpMedge,#screen.flip .lpHalo{left:auto;right:30px}
+.lpMoon{overflow:hidden;animation:lpLb 40s ease-in-out infinite alternate}
+@keyframes lpLb{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.lpMtex{position:absolute;top:0;right:0;bottom:0;left:0;background:url(moon.jpg) 0 0/auto 100% repeat-x;animation:lpMs 220s linear infinite}
+@keyframes lpMs{to{background-position:-840px 0}}
+.lpMshade{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:radial-gradient(circle at 34% 32%,rgba(255,255,250,.3) 0%,transparent 40%),radial-gradient(circle at 50% 50%,transparent 55%,rgba(10,12,25,.5) 72%,rgba(5,6,14,.9) 100%),linear-gradient(115deg,transparent 52%,rgba(6,8,20,.5) 70%,rgba(4,5,12,.88) 85%)}
+.lpMedge{box-shadow:0 0 50px 8px rgba(225,230,255,.2),inset 0 0 0 1px rgba(255,255,255,.08)}
+.lpCloud{position:absolute;left:0;height:60px;border-radius:50%;background:radial-gradient(ellipse,rgba(190,200,240,.2),transparent 70%);animation:lpCd linear infinite}
+@keyframes lpCd{from{transform:translateX(-500px)}to{transform:translateX(1300px)}}
+.lpStreaks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%)}
+.lpStreaks b{position:absolute;left:50%;top:45%;width:0;height:0}
+.lpStreaks i{position:absolute;left:0;top:-1px;width:180px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;animation:lpZm linear infinite}
+@keyframes lpZm{0%{opacity:0;transform:translateX(40px) scaleX(.06)}20%{opacity:.55}100%{opacity:0;transform:translateX(620px) scaleX(1)}}
+.lpSweep{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0deg,transparent 200deg,rgba(255,90,110,.55) 260deg,transparent 262deg);-webkit-mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);animation:lpSw 6s ease-in-out infinite;opacity:.8}
+@keyframes lpSw{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+.lpBlob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.95;will-change:transform}
+.lpB1{width:620px;height:620px;left:-120px;top:-180px;background:#2fb8ff;animation:lpM1 24s ease-in-out infinite alternate}
+.lpB2{width:560px;height:560px;right:-140px;top:-120px;background:#8a5cff;animation:lpM2 28s ease-in-out infinite alternate}
+.lpB3{width:640px;height:520px;left:220px;bottom:-260px;background:#ff6fb0;animation:lpM3 30s ease-in-out infinite alternate}
+.lpB4{width:420px;height:420px;left:420px;top:120px;background:#3df0c8;opacity:.6;animation:lpM1 34s ease-in-out -10s infinite alternate-reverse}
+@keyframes lpM1{to{transform:translate(220px,120px) scale(1.15)}}
+@keyframes lpM2{to{transform:translate(-240px,160px) scale(.9)}}
+@keyframes lpM3{to{transform:translate(-200px,-120px) scale(1.2)}}
+</style>
 </head>
 <body>
 <div id="stage"><div id="screen"></div><div id="edL"></div></div>
@@ -310,6 +348,11 @@ const nStar=(w,c)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path 
 const nStars=pts=>pts.map(([x,y,r,o])=>'<i style="position:absolute;left:'+x+'%;top:'+y+'px;width:'+r+'px;height:'+r+'px;border-radius:50%;background:#fff;opacity:'+o+'"></i>').join('');
 const wifiBtn=(c,bg,bd)=>'<button class="tap" data-act="wifi" data-wifi style="width:38px;height:38px;flex-shrink:0;border-radius:19px;border:'+(bd?'1px solid '+bd:'0')+';background:'+bg+';display:flex;align-items:center;justify-content:center;padding:0">'+ico(P.wifi,c,18)+'</button>';
 const nYt=(c,bd,bg,boxBg,h)=>ytBox(h||90,boxBg,c)+'<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>—</div>'+ytCtl(c,bd,bg,1);
+/* أدوات الواجهات الاحترافية (مدار الأرض، القمر، سرعة، حرير) */
+const lpStars=(n,h,seed)=>{let s=seed||7,r=()=>(s=(s*9301+49297)%233280)/233280,o='';for(let i=0;i<n;i++){const z=(r()*1.6+.5).toFixed(1);o+='<i class="lpTw" style="left:'+(r()*100).toFixed(1)+'%;top:'+Math.round(r()*h)+'px;width:'+z+'px;height:'+z+'px;animation-duration:'+(3+r()*5).toFixed(1)+'s;animation-delay:-'+(r()*5).toFixed(1)+'s"></i>'}return o};
+const lpStreaks=()=>{let s=9,r=()=>(s=(s*9301+49297)%233280)/233280,o='';const C=['#ff4d6d','#ff9a5c','#ffffff','#ffd27a','#ff6b9a'];for(let i=0;i<28;i++)o+='<b style="transform:rotate('+Math.round(r()*360)+'deg)"><i style="background:linear-gradient(90deg,transparent,'+C[i%5]+');animation-duration:'+(1.3+r()*1.6).toFixed(2)+'s;animation-delay:-'+(r()*3).toFixed(2)+'s"></i></b>';return o};
+const lpKv=(l,v,u,col)=>'<div style="'+(col?'margin-bottom:16px':'')+'"><div style="font-size:13px;opacity:.78">'+l+'</div><div class="ltr" style="font-size:26px;font-weight:300;margin-top:2px;text-align:right">'+v+(u?' <small style="font-size:13px">'+u+'</small>':'')+'</div></div>';
+const lpDock=(bg,bd,ic,tx)=>dockTpl('',a=>`<div class="tap" data-dock style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px">${dIcon(a,ic)}<div style="font-size:13px;color:${tx}">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:72px;flex-shrink:0;display:flex;direction:ltr;background:'+bg+';border:1px solid '+bd+';border-radius:22px;padding:0 8px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)"');
 const THEMES={
 mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء هادية، ويوتيوب جنبها وبيانات الرحلة',f:['ساعة كبيرة','يوتيوب','الرحلة'],pv:'linear-gradient(135deg,#0d76c6,#0b0b0b)',c:'#a4e3ff',
  html:()=>`<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(ellipse at 75% 0%,#0d76c6 0%,#082446 55%,#0b0b0b 100%);color:#ffffff;display:flex;flex-direction:column;padding:18px 24px 10px;gap:14px">
@@ -633,6 +676,83 @@ mosaic:{n:'فسيفساء',d:'مربعات كبيرة بألوان قوية، ا
   ${dockTpl('',(a,i)=>`<div class="tap" data-dock style="flex:1;border-radius:24px;background:${CL[i%6]};padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;min-width:0">${dIcon(a,'#fff')}<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:118px;flex-shrink:0;display:flex;gap:12px;direction:ltr"')}
   ${credit('#8A8A92')}</div>`}},
 
+orbit:{n:'مدار الأرض',d:'الأرض من الفضاء تدور على مهلها وأنوار المدن تبان في جهة الليل، بستايل الشاشات الفخمة',f:['الأرض تدور','خط رفيع فاخر','يوتيوب'],pv:'radial-gradient(circle at 50% 120%,#1d4f9c,#02050d 70%)',c:'#7cc4ff',
+ html:()=>{const A='#7cc4ff',G='background:rgba(10,22,48,.62);border:1px solid rgba(140,200,255,.24);border-radius:24px';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(1200px 500px at 50% 120%,#0f3070 0%,#071634 45%,#03070f 80%);color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
+  ${lpStars(90,330,13)}
+  <div class="lpEarth"><div class="lpTex"></div><div class="lpLit"></div><div class="lpShade"></div></div>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:18px 26px 6px;gap:12px">
+   <div data-row style="flex:1;min-height:0;display:flex;gap:24px;align-items:flex-start">
+    <div style="flex:1;min-width:0">
+     <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#bcd9f5"><span data-wx-line></span>${wifiBtn('#d6e9ff','rgba(10,22,48,.6)','rgba(140,200,255,.3)')}${themeBtn('rgba(140,200,255,.35)','#d6e9ff')}</div>
+     <div class="ltr" data-bc style="font-size:128px;font-weight:200;line-height:.95;letter-spacing:-3px;text-align:right;margin-top:6px" data-time></div>
+     <div style="font-size:20px;margin-top:8px" data-date></div><div style="font-size:15px;color:#b9d3ee" data-hijri></div>
+     <div style="display:flex;gap:30px;margin-top:18px">${lpKv('السرعة','<span data-speed>0</span>','كم/س')}${lpKv('الرحلة','<span data-trip>0</span>','كم')}${lpKv('مدة القيادة','<span data-dur>0:00</span>','')}</div></div>
+    <div data-ytp style="${G};width:340px;flex-shrink:0;padding:14px;display:flex;flex-direction:column;gap:9px">${nYt(A,'rgba(140,200,255,.3)','rgba(124,196,255,.14)','linear-gradient(135deg,#123a6a,#061328)',130)}</div></div>
+   ${lpDock('rgba(4,12,30,.66)','rgba(140,200,255,.22)','#e8f3ff','#bcd9f5')}
+   ${credit('#b9dcff')}</div></div>`}},
+
+qamar:{n:'القمر',d:'قمر كبير بتفاصيل سطحه يدور ويتمايل، والسحب تعدّي من قدامه، ومربعات زجاج للسرعة والرحلة',f:['قمر متحرك','زجاج فاخر','يوتيوب'],pv:'radial-gradient(circle at 25% 45%,#9a9aa2,#232a44 40%,#0b0e1a)',c:'#e9e4d0',
+ html:()=>{const A='#e9e4d0',T='background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(700px 600px at 22% 45%,#353f62 0%,#1a2138 45%,#0c1020 80%);color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
+  ${lpStars(110,520,31)}
+  <div class="lpHalo"></div><div class="lpMoon"><div class="lpMtex"></div><div class="lpMshade"></div></div><div class="lpMedge"></div>
+  <div class="lpCloud" style="top:300px;width:520px;animation-duration:110s;animation-delay:-40s"></div><div class="lpCloud" style="top:180px;width:380px;animation-duration:140s;animation-delay:-100s"></div>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:18px 26px 6px;gap:12px">
+   <div data-row style="flex:1;min-height:0;display:flex;gap:20px">
+    <div style="width:500px;flex-shrink:0;display:flex;flex-direction:column;gap:12px">
+     <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+      <div><div style="display:flex;align-items:center;gap:10px">${wifiBtn('#eceaf4','rgba(255,255,255,.08)','rgba(255,255,255,.16)')}${themeBtn('rgba(255,255,255,.25)','#eceaf4')}</div>
+       <div style="font-size:19px;margin-top:10px" data-date></div><div style="font-size:14px;color:#c9cbe0" data-hijri></div><div style="font-size:14px;color:#c9cbe0" data-wx-line></div></div>
+      <div class="ltr" data-bc style="font-size:112px;font-weight:200;line-height:.95;letter-spacing:-3px" data-time></div></div>
+     <div style="display:flex;gap:12px">${['السرعة|<span data-speed>0</span>|كم/س','الرحلة|<span data-trip>0</span>|كم','المتوسط|<span data-avg>0</span>|كم/س'].map(x=>{const [l,v,u]=x.split('|');return `<div style="${T};flex:1;padding:10px 14px"><div style="font-size:13px;color:#c9cbe0">${l}</div><div style="font-size:24px;font-weight:300;margin-top:2px" class="ltr">${v} <small style="font-size:12px">${u}</small></div></div>`}).join('')}</div>
+     <div data-ytp style="${T};flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'rgba(255,255,255,.2)','rgba(255,255,255,.1)','linear-gradient(135deg,#3a4366,#1a1f35)',70)}</div></div>
+    <div style="flex:1"></div></div>
+   ${lpDock('rgba(18,22,40,.66)','rgba(255,255,255,.14)','#f4f2fa','#c9cbe0')}
+   ${credit('#d8d6e8')}</div></div>`}},
+
+sura:{n:'سرعة',d:'عدّاد سرعة كبير بإضاءة وردية وخطوط ضوء تطير كأنك ماشي، مع بيانات الرحلة ويوتيوب',f:['عدّاد كبير','خطوط ضوء','الرحلة'],pv:'radial-gradient(circle at 50% 42%,#6a2a55,#1a0f24 70%)',c:'#ff5a78',
+ html:()=>{const A='#ff5a78',G='background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px';
+ let tk='';for(let a=0;a<=270;a+=13.5){const big=a%54===0,rad=(135+a)*Math.PI/180,r1=big?150:158,r2=166;tk+='<line x1="'+(200+r1*Math.cos(rad)).toFixed(1)+'" y1="'+(200+r1*Math.sin(rad)).toFixed(1)+'" x2="'+(200+r2*Math.cos(rad)).toFixed(1)+'" y2="'+(200+r2*Math.sin(rad)).toFixed(1)+'" stroke="rgba(255,255,255,'+(big?.8:.35)+')" stroke-width="'+(big?2.5:1.5)+'"/>'}
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(700px 440px at 50% 42%,#62285a 0%,#331839 45%,#190e24 85%);color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
+  <div class="lpStreaks">${lpStreaks()}</div>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:16px 24px 6px;gap:10px">
+   <div data-row style="flex:1;min-height:0;display:flex;gap:18px;align-items:center">
+    <div style="width:250px;flex-shrink:0">
+     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px">${wifiBtn('#f6dce4','rgba(255,255,255,.07)','rgba(255,255,255,.16)')}${themeBtn('rgba(255,255,255,.25)','#f6dce4')}</div>
+     ${lpKv('مسافة الرحلة','<span data-trip>0</span>','كم',1)}${lpKv('مدة القيادة','<span data-dur>0:00</span>','',1)}${lpKv('متوسط السرعة','<span data-avg>0</span>','كم/س',1)}
+     <div style="font-size:15px;color:#ecd0da" data-wx-line></div></div>
+    <div style="width:400px;height:400px;flex-shrink:0;position:relative">
+     <svg width="400" height="400" viewBox="0 0 400 400" style="position:absolute;top:0;left:0"><defs><linearGradient id="lpg1" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#ff3d6e"/><stop offset=".6" stop-color="#ff8a5c"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs>
+      <circle cx="200" cy="200" r="186" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="18" stroke-dasharray="876 1169" transform="rotate(135 200 200)" stroke-linecap="round"/>
+      <circle data-sarc="876" cx="200" cy="200" r="186" fill="none" stroke="url(#lpg1)" stroke-width="18" stroke-dasharray="0 1169" transform="rotate(135 200 200)" stroke-linecap="round"/>${tk}</svg>
+     <div class="lpSweep"></div>
+     <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+      <div style="font-size:14px;color:#ecd0da">كم/س</div><div class="ltr" style="font-size:118px;font-weight:200;line-height:1" data-speed>0</div>
+      <div style="margin-top:6px;padding:4px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.25);font-size:13px">الحد <span data-lim>120</span></div>
+      <div class="ltr" data-bc style="margin-top:18px;font-size:32px;font-weight:300" data-time></div><div style="font-size:14px;color:#ecd0da" data-date></div><div style="font-size:13px;color:#ecd0da" data-hijri></div></div></div>
+    <div data-ytp style="${G};flex:1;min-width:0;align-self:stretch;margin:8px 0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'rgba(255,255,255,.2)','rgba(255,90,120,.14)','linear-gradient(135deg,#4a1a3c,#1a0c20)',90)}</div></div>
+   ${lpDock('rgba(24,12,28,.72)','rgba(255,255,255,.12)','#fbeef2','#ecd0da')}
+   ${credit('#e8c9d2')}</div></div>`}},
+
+harir:{n:'حرير',d:'ألوان فاتحة تتموّج في الخلفية وفوقها مربعات زجاج للساعة والطقس والواي فاي ويوتيوب',f:['ألوان تتموّج','زجاج فاتح','واضحة جدًا'],pv:'linear-gradient(135deg,#2fb8ff,#8a5cff 55%,#ff6fb0)',c:'#ffffff',
+ html:()=>{const GL='background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);border-radius:26px;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)';
+ return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:#2a3a8a;color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
+  <div class="lpBlob lpB1"></div><div class="lpBlob lpB2"></div><div class="lpBlob lpB3"></div><div class="lpBlob lpB4"></div>
+  <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:18px 24px 6px;gap:12px">
+   <div data-row style="flex:1;min-height:0;display:flex;gap:16px">
+    <div style="width:430px;flex-shrink:0;display:flex;flex-direction:column;gap:14px">
+     <div style="${GL};flex:1.2;padding:16px 22px;position:relative">
+      <div style="position:absolute;top:14px;left:16px;display:flex;gap:8px">${themeBtn('rgba(255,255,255,.55)','#fff')}</div>
+      <div class="ltr" data-bc style="font-size:104px;font-weight:200;line-height:.95;letter-spacing:-3px;text-align:right" data-time></div>
+      <div style="font-size:19px;margin-top:8px" data-date></div><div style="font-size:14px;opacity:.9" data-hijri></div></div>
+     <div style="flex:1;display:flex;gap:14px">
+      <div style="${GL};flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:13px;opacity:.9">الطقس</div><div style="font-size:30px;font-weight:300;margin-top:4px" data-wx-big>—</div><div style="font-size:13px;opacity:.9;margin-top:2px">السرعة <b><span data-speed>0</span></b> · الرحلة <b><span data-trip>0</span></b></div></div>
+      <div style="${GL};width:120px;flex-shrink:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">${wifiBtn('#2a3a9a','#fff')}<div style="font-size:13px">واي فاي</div></div></div></div>
+    <div data-ytp style="${GL};flex:1;min-width:0;padding:14px;display:flex;flex-direction:column;gap:9px">${nYt('#ffffff','rgba(255,255,255,.5)','rgba(255,255,255,.2)','linear-gradient(135deg,rgba(20,30,90,.55),rgba(60,20,90,.45))',140)}</div></div>
+   ${lpDock('rgba(255,255,255,.2)','rgba(255,255,255,.42)','#ffffff','#ffffff')}
+   ${credit('#ffffff')}</div></div>`}},
+
 hadi:{n:'ثيم هادي',d:'الواجهة الهادية بكل خياراتها، موسيقى ويوتيوب وأزرار كبيرة',f:['هادي ومريح','موسيقى','أزرار كبيرة'],pv:'linear-gradient(135deg,#0f1f24,#1c3a3f)',c:'#8fd3c1',page:'hadi.html'},
 mushaghli:{n:'مشغّلي',d:'المشغّل الكبير ويوتيوب في الواجهة، مع الأوامر الصوتية وقطعة الفحص',f:['يوتيوب','أوامر صوتية','قطعة الفحص'],pv:'linear-gradient(135deg,#1c2b57,#3a1630)',c:'#7cb7ff',page:'o/mushaghli/index.html'},
 fakhama:{n:'فخامة',d:'الأرض تدور خلف الواجهة، إضاءة حيّة ومساعد صوتي وبطاقات قيادة',f:['الأرض تدور','إضاءة حيّة','مساعد صوتي'],pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',page:'o/fakhama/index.html'},
@@ -823,7 +943,7 @@ function pickFor(i){pickIdx=i;$('appsTitle').textContent='اختر بدل «'+S.
 $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
-const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
+const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['orbit','qamar','sura','harir','suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
