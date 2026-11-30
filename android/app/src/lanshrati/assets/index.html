@@ -302,6 +302,8 @@
   <button class="big" id="homeBtn">🏠 خلّه الشاشة الرئيسية للسيارة</button>
   <button class="big" id="fsBtn" style="background:rgba(255,255,255,.1)">⛶ ملء الشاشة</button>
   <button class="big" id="tripBtn" style="background:rgba(255,255,255,.1)">↺ صفّر بيانات الرحلة</button>
+  <button class="big" id="btDbgBtn" style="background:rgba(255,255,255,.1)">🎧 فحص البلوتوث</button>
+  <pre id="btDbg" style="display:none;white-space:pre-wrap;direction:rtl;text-align:right;font-size:13px;line-height:1.6;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;margin-top:8px"></pre>
   <p style="text-align:center;opacity:.6;font-size:13px;margin-top:18px" id="about"></p>
 </div></div>
 <div id="toast"></div>
@@ -903,11 +905,11 @@ function btOpen(){if(!APP){toast('يشتغل في شاشة السيارة');retu
 function btActivate(){if(!APP)return;btFind(k=>{if(!k||!Android.openApp(k))return;st.set('btPkg',k);
   setTimeout(()=>{try{BTM.front()}catch(e){}},2500);setTimeout(()=>{try{BTM.ctl('play')}catch(e){}},3500)})}
 const btKey=c=>{const m={85:'pp',87:'next',88:'prev'}[c];if(HAS_BTM())try{BTM.ctl(m);setTimeout(btPoll,600);return}catch(e){}if(APP&&window.Native)try{Native.mediaKey(c)}catch(e){}};
-function btPoll(){if(BOX!=='bt'||!HAS_BTM())return;let i={};try{i=JSON.parse(BTM.info())}catch(e){return}
+function btPoll(){if(BOX!=='bt'||!HAS_BTM())return;let i={};try{if(BTM.setBtPkg)BTM.setBtPkg(st.get('btPkg',''));i=JSON.parse(BTM.info())}catch(e){return}
   if(i.bt&&i.pkg&&!st.get('btPkg',''))st.set('btPkg',i.pkg);
   $('screen').querySelectorAll('.ytEmpty').forEach(e=>{const t=e.querySelector('[data-btt]'),a=e.querySelector('[data-bta]'),p=e.querySelector('[data-btp]');if(!t)return;
-    t.textContent=i.t||(i.con?'الجوال شابك ✓':'موسيقى البلوتوث');
-    a.textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':'شبّك جوالك بلوتوث، أو اضغط هنا');
+    t.textContent=i.t||(i.con?'الجوال شابك ✓':i.music?'فيه صوت شغّال 🎵':'موسيقى البلوتوث');
+    a.textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':i.music?'تحكّم من الأزرار تحت':'شبّك جوالك بلوتوث، أو اضغط هنا');
     p.style.display=i.perm?'none':'';p.onclick=ev=>{ev.stopPropagation();BTM.perm()}})}
 setInterval(btPoll,1500);
 let btLast=0;window.onBt=s=>{const now=Date.now();
@@ -1000,6 +1002,8 @@ function drawApps(){const g=$('appsGrid'),q=$('appsS').value.trim().toLowerCase(
         if(!st.get('btPkg','')||/بلوتوث|bluetooth|\bbt\b|蓝牙/i.test(a.n))st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');paintTabs();toast('تمت إضافة «'+a.n+'» ✅');return}
       if(pickBt){pickBt=false;st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');Android.openApp(a.pkg);toast('تم ✅ صار هذا برنامج البلوتوث');return}if(pickIdx!==null){S.dock[pickIdx]=a.e?{k:a.k,n:a.n}:{n:a.n,pkg:a.pkg,img:a.img};st.set('dock',S.dock);pickIdx=null;$('appsOv').classList.remove('show');render();toast('تم ✅')}else Android.openApp(a.pkg)};g.appendChild(b)})}
 let pickBt=false;
+$('btDbgBtn').onclick=()=>{const d=$('btDbg');if(!HAS_BTM()){toast('يشتغل في شاشة السيارة');return}try{BTM.setBtPkg(st.get('btPkg',''))}catch(e){}
+  try{d.textContent='شغّل أغنية من جوالك بلوتوث، وبعدين صوّر هذا وأرسله لي:\n\n'+BTM.debug()}catch(e){d.textContent='ما قدرت أفحص: '+e}d.style.display=''};
 function openApps(){pickIdx=null;pickBt=false;$('appsTitle').textContent='كل التطبيقات';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
 function pickFor(i){pickIdx=i;pickBt=false;$('appsTitle').textContent='اختر بدل «'+S.dock[i].n+'»';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)}
 $('appsS').oninput=drawApps;

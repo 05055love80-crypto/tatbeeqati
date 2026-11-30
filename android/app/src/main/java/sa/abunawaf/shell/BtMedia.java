@@ -26,6 +26,7 @@ import android.webkit.WebView;
 import org.json.JSONObject;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Locale;
 
 /**
@@ -45,6 +46,11 @@ public class BtMedia {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private BroadcastReceiver rx;
     private volatile String avT = "", avA = "";
+    private volatile String btPkg = "";
+
+    /** الواجهة تقول لنا وش برنامج البلوتوث اللي اختاره المستخدم */
+    @JavascriptInterface public void setBtPkg(String p) { btPkg = p == null ? "" : p.split("/")[0]; }
+
 
     BtMedia(Activity a, WebView w) { act = a; web = w; }
 
@@ -118,7 +124,8 @@ public class BtMedia {
             int bs = -1;
             for (MediaController c : l) {
                 if (act.getPackageName().equals(c.getPackageName())) continue;
-                int sc = (isBt(c.getPackageName()) ? 2 : 0) + (playing(c) ? 1 : 0);
+                String cp = c.getPackageName();
+                int sc = (cp.equals(btPkg) ? 4 : 0) + (isBt(cp) ? 2 : 0) + (playing(c) ? 1 : 0);
                 if (sc > bs) { bs = sc; best = c; }
             }
             return best;
@@ -146,6 +153,20 @@ public class BtMedia {
                     if (!t2.isEmpty()) { t = t2; a = a2; }
                 }
             }
+            // ما فيه اسم من المشغّل؟ ناخذه من إشعار برنامج البلوتوث (بعض الشاشات كذا)
+            if (t.isEmpty()) {
+                synchronized (BtListener.LAST) {
+                    for (Map.Entry<String, String[]> en : BtListener.LAST.entrySet()) {
+                        String p = en.getKey();
+                        if (p.equals(btPkg) || isBt(p)) { t = en.getValue()[0]; a = en.getValue()[1]; o.put("npkg", p); }
+                    }
+                }
+            }
+            boolean music = false;
+            try { music = ((AudioManager) act.getSystemService(Context.AUDIO_SERVICE)).isMusicActive(); } catch (Exception ignored) {}
+            o.put("music", music);
+            if (!o.has("p")) o.put("p", music);
+            if (!t.isEmpty() || (c != null && (isBt(c.getPackageName()) || c.getPackageName().equals(btPkg)))) o.put("con", true);
             o.put("t", t);
             o.put("a", a);
         } catch (Exception ignored) {}
@@ -196,6 +217,40 @@ public class BtMedia {
                 act.startActivity(new Intent(act, act.getClass()).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK));
             } catch (Exception ignored) {}
         });
+    }
+
+    /** تشخيص: وش يشوف لانشراتي من البلوتوث والمشغّلات (عشان نعرف طريقة شاشتك) */
+    @JavascriptInterface
+    public String debug() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("الإذن: ").append(granted() ? "مفعّل" : "مو مفعّل").append('\n');
+        try {
+            BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+            sb.append("بلوتوث أندرويد: ").append(ad == null ? "ما فيه" : (ad.isEnabled() ? "شغّال" : "مطفي")).append('\n');
+            if (ad != null) for (int p : new int[]{1, 2, 11, 12, 16}) {
+                try { sb.append("  ملف ").append(p).append(": ").append(ad.getProfileConnectionState(p)).append('\n'); } catch (Exception ignored) {}
+            }
+        } catch (Exception e) { sb.append("بلوتوث: خطأ\n"); }
+        try {
+            if (granted()) {
+                MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
+                List<MediaController> l = m.getActiveSessions(new ComponentName(act.getPackageName(), "sa.abunawaf.shell.BtListener"));
+                sb.append("المشغّلات: ").append(l.size()).append('\n');
+                for (MediaController c : l) {
+                    MediaMetadata md = c.getMetadata();
+                    sb.append("  ").append(c.getPackageName()).append(playing(c) ? " ▶ " : " ⏸ ")
+                      .append(md == null ? "" : s(md.getString(MediaMetadata.METADATA_KEY_TITLE))).append('\n');
+                }
+            }
+        } catch (Exception e) { sb.append("المشغّلات: خطأ\n"); }
+        synchronized (BtListener.LAST) {
+            sb.append("الإشعارات: ").append(BtListener.LAST.size()).append('\n');
+            for (Map.Entry<String, String[]> en : BtListener.LAST.entrySet())
+                sb.append("  ").append(en.getKey()).append(": ").append(en.getValue()[0]).append('\n');
+        }
+        sb.append("برنامج البلوتوث المختار: ").append(btPkg.isEmpty() ? "—" : btPkg).append('\n');
+        sb.append("آخر اسم من البلوتوث: ").append(avT.isEmpty() ? "—" : avT);
+        return sb.toString();
     }
 
     /** هل فيه جوال شابك بلوتوث للصوت؟ */
