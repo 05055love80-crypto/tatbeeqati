@@ -57,7 +57,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .sts span{font-size:16px;font-weight:700;color:var(--txt);direction:ltr}
 .sts button{background:none;border:0;color:inherit;font:inherit;display:flex;align-items:center;gap:6px;padding:4px;cursor:pointer}
 /* ===== البطاقات ===== */
-.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - var(--cw)/2);scrollbar-width:none;--cw:min(46vw,470px);align-items:stretch}
+.rail{display:flex;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px calc(50% - var(--cw)/2);scrollbar-width:none;--cw:calc((100vw - 36px - 28px)/3);align-items:stretch}
 .rail::-webkit-scrollbar{display:none}
 .cd{flex:0 0 var(--cw);scroll-snap-align:center;border-radius:30px;position:relative;overflow:hidden;padding:22px 24px;display:flex;flex-direction:column;gap:10px;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.06) 45%,rgba(10,16,28,.35));backdrop-filter:blur(6px);border:1px solid var(--line);
