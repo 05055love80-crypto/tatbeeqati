@@ -282,6 +282,7 @@ draw();
 (function(){
   const S='https://tatbeeqati-app.pages.dev',g=id=>document.getElementById(id);
   const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثاني'};
+  const RL=m=>{const r=String(m.reach||'').trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r))return 'mailto:'+r+'?subject='+encodeURIComponent('رد من أبو نواف — تطبيقاتي')+'&body='+encodeURIComponent('هلا '+(m.name||'')+'،\n\nبخصوص رسالتك: «'+String(m.body||'').slice(0,200)+'»\n\n');const d=r.replace(/[^\d]/g,'');if(d.length>=9&&/^[+\d\s-]+$/.test(r))return 'https://wa.me/'+(d.startsWith('05')?'966'+d.slice(1):d);if(/^@?[\w.]{2,}$/.test(r))return 'https://www.tiktok.com/@'+r.replace(/^@/,'');return ''};
   const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const L=k=>{try{return localStorage.getItem(k)}catch(x){return null}},W=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(x){}};
   const btn=g('inBtn'),badge=g('inN'),box=g('inBox');
@@ -295,7 +296,7 @@ draw();
       if(!d.ok){if(d.error==='pass'){W('tq_admin',null);g('inLogin').style.display='block';box.textContent='كلمة السر غلط'}else box.textContent='صار خطأ: '+(d.msg||d.error);return}
       const seen=+L('tq_seen')||0;W('tq_seen',String(Date.now()));badge.style.display='none';
       if(!d.items.length){box.textContent='ما فيه رسائل للحين';return}
-      box.innerHTML=d.items.map(m=>'<div class="im'+(m.t>seen?' new':'')+'"><div class="h"><span>'+(m.t>seen?'🆕 ':'')+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+new Date(m.t).toLocaleString('ar-SA')+'</span></div><p>'+e(m.body)+'</p><div class="f">'+(e(m.name)||'بدون اسم')+(m.reach?' · للرد: '+e(m.reach):'')+(m.cc?' · '+e(m.cc):'')+'</div><button data-id="'+m.id+'">🗑️ احذف</button></div>').join('');
+      box.innerHTML=d.items.map(m=>'<div class="im'+(m.t>seen?' new':'')+'"><div class="h"><span>'+(m.t>seen?'🆕 ':'')+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+new Date(m.t).toLocaleString('ar-SA')+'</span></div><p>'+e(m.body)+'</p><div class="f">'+(e(m.name)||'بدون اسم')+(m.reach?' · للرد: '+e(m.reach):'')+(m.cc?' · '+e(m.cc):'')+'</div>'+(RL(m)?'<a href="'+e(RL(m))+'" target="_blank" style="display:inline-block;margin-top:8px;margin-inline-end:6px;font-size:13px;padding:6px 12px;border-radius:12px;background:#0a84ff;color:#fff;text-decoration:none">✉️ رد عليه</a>':'')+'<button data-id="'+m.id+'">🗑️ احذف</button></div>').join('');
       box.querySelectorAll('button[data-id]').forEach(b=>b.onclick=()=>{if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='اضغط مرة ثانية للحذف';return}
         fetch(S+'/api/messages?id='+b.dataset.id,{method:'DELETE',headers:{'X-Pass':encodeURIComponent(L('tq_admin')||'')}}).then(load)});
     }).catch(()=>box.textContent='تأكد من الإنترنت')}
