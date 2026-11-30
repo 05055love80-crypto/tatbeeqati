@@ -23,12 +23,15 @@
   function add() {
     if (document.querySelector('[data-lnbtn]')) return true;
     var d = findDock(); if (!d) return false;
-    var list = items(d), src = list[list.length - 1], b = src.cloneNode(true);
+    var list = items(d), real = list.filter(function (x) { return x.textContent.indexOf('أضف') < 0 && +getComputedStyle(x).opacity > 0.9; });
+    var src = (real.length ? real : list)[(real.length ? real : list).length - 1], b = src.cloneNode(true);
+    b.style.opacity = '1';
     b.removeAttribute('id'); b.removeAttribute('onclick'); b.removeAttribute('href');
     for (var k in b.dataset) delete b.dataset[k];
     ['act', 'on', 'active', 'sel', 'cur'].forEach(function (c) { b.classList.remove(c); });
     b.setAttribute('data-lnbtn', '1');
     b.querySelectorAll('[id]').forEach(function (x) { x.removeAttribute('id'); });
+    b.querySelectorAll('button,a,.del,[aria-label]').forEach(function (x) { x.remove(); });
     var ic = b.querySelector('svg,i,img');
     if (ic) { var s = document.createElement('span'); s.innerHTML = LOGO; var sv = s.firstChild; var cl = ic.getAttribute('class'); if (cl) sv.setAttribute('class', cl); ic.parentNode.replaceChild(sv, ic); }
     if (!ic) { var sp = [].filter.call(b.querySelectorAll('span,i,b'), function (x) { return !x.children.length && x.textContent.trim().length <= 2; })[0]; if (sp) sp.innerHTML = LOGO; }

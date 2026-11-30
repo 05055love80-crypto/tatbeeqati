@@ -182,7 +182,7 @@
   .row button{background:#eef2f7;color:#0f172a}
   .row button.on{background:#2f8cff;color:#fff}
   .big{color:#fff}
-  #fsBtn,#tripBtn{background:#e2e8f0!important;color:#0f172a!important}
+  #fsBtn,#tripBtn,#btDbgBtn{background:#e2e8f0!important;color:#0f172a!important}
   .list button{background:#fff;color:#0f172a;box-shadow:0 0 0 1px #e5e9f2}
   .list button.on{background:#2f8cff;color:#fff}
   .wpg button{background:#fff;color:#0f172a;box-shadow:0 0 0 1px #e5e9f2}
@@ -342,14 +342,16 @@ const dIcon=(a,c)=>a.img?'<img src="'+a.img+'" style="width:28px;height:28px">':
 const credit=c=>''; /* الحقوق والإصدار صارت في الإعدادات بس، مو على الواجهة */
 const themeBtn=(bd,col,rad)=>'<button class="tap" data-act="themes" style="height:34px;display:flex;align-items:center;padding:0 14px;border-radius:'+(rad||17)+'px;border:1px solid '+bd+';background:transparent;color:'+col+';font-size:16px;font-weight:700">الثيمات</button>';
 const boxTabs=(c,bd)=>'<div data-boxtabs style="display:flex;gap:6px;flex-shrink:0">'+[['yt','يوتيوب'],['bt','بلوتوث'],['map','خرائط']].map(([k,l])=>'<button class="tap" data-act="box:'+k+'" data-box="'+k+'" data-c="'+c+'" style="flex:1;height:36px;border-radius:12px;border:1px solid '+bd+';background:transparent;color:'+c+';font-size:15px;font-weight:800;white-space:nowrap;padding:0 4px">'+l+'</button>').join('')+'</div>';
-const ytCtl=(c,bd,bg,small)=>boxTabs(c,bd)+'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+(small?[['yt-10','⏪'],['ytpp','⏯'],['yt+10','⏩']]:[['ytback','↩'],['yt-10','⏪ 10'],['ytpp','⏯'],['yt+10','10 ⏩'],['ythome','🏠']]).map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
+const YTI={rw:'M11 6v12l-8-6z M20 6v12l-8-6z',ff:'M4 6v12l8-6z M13 6v12l8-6z',pp:'M3 5v14l9-7z M14 5h3v14h-3z M19 5h2v14h-2z',bk:'M9 14l-5-5 5-5 M4 9h10a6 6 0 0 1 0 12h-3',hm:'M3 11l9-8 9 8 M5 9v11h14V9'};
+const ytIc=(l,c)=>l.replace(/\{(\w+)\}/g,(m,k)=>'<svg width="22" height="22" viewBox="0 0 24 24" style="vertical-align:-5px" fill="'+(k==='bk'||k==='hm'?'none':c)+'" stroke="'+(k==='bk'||k==='hm'?c:'none')+'" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+YTI[k]+'"/></svg>');
+const ytCtl=(c,bd,bg,small)=>boxTabs(c,bd)+'<div class="ltr" data-ytctl style="display:flex;gap:6px;flex-shrink:0">'+(small?[['yt-10','{rw}'],['ytpp','{pp}'],['yt+10','{ff}']]:[['ytback','{bk}'],['yt-10','{rw} 10'],['ytpp','{pp}'],['yt+10','10 {ff}'],['ythome','{hm}']]).map(([k,l])=>[k,ytIc(l,k==='ytpp'?'#05080e':c)]).map(([k,l])=>'<button class="tap" data-act="'+k+'" style="flex:'+(k==='ytpp'?1.4:1)+';height:42px;border-radius:12px;border:1px solid '+bd+';background:'+(k==='ytpp'?c:(bg||'transparent'))+';color:'+(k==='ytpp'?'#05080e':c)+';font-size:15px;font-weight:800;white-space:nowrap;min-width:0;padding:0 2px">'+l+'</button>').join('')+'</div>';
 const ytBox=(h,bg,c)=>'<div class="ytHost tap" data-act="ytbox" style="flex:1 1 auto;min-height:'+h+'px;border-radius:12px;background:'+bg+'"><div class="ytEmpty" style="color:'+c+'">'+ico(P.yt,c,40,1)+'<span>اضغط وشغّل مقطع</span></div></div>';
 
 /* أدوات الواجهات الجديدة (سهيل، مدار، لؤلؤة، سباق، غروب، فسيفساء) */
 const nStar=(w,c)=>'<svg width="'+w+'" height="'+w+'" viewBox="0 0 24 24"><path d="M12 1 L14 10 L23 12 L14 14 L12 23 L10 14 L1 12 L10 10 Z" fill="'+c+'"/></svg>';
 const nStars=pts=>pts.map(([x,y,r,o])=>'<i style="position:absolute;left:'+x+'%;top:'+y+'px;width:'+r+'px;height:'+r+'px;border-radius:50%;background:#fff;opacity:'+o+'"></i>').join('');
 const wifiBtn=(c,bg,bd)=>'<button class="tap" data-act="wifi" data-wifi style="width:38px;height:38px;flex-shrink:0;border-radius:19px;border:'+(bd?'1px solid '+bd:'0')+';background:'+bg+';display:flex;align-items:center;justify-content:center;padding:0">'+ico(P.wifi,c,18)+'</button>';
-const nYt=(c,bd,bg,boxBg,h)=>ytBox(h||90,boxBg,c)+'<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>—</div>'+ytCtl(c,bd,bg,1);
+const nYt=(c,bd,bg,boxBg,h)=>ytBox(h||90,boxBg,c)+'<div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>جاهز للتشغيل</div>'+ytCtl(c,bd,bg,1);
 /* أدوات الواجهات الاحترافية (مدار الأرض، القمر، سرعة، حرير) */
 const lpStars=(n,h,seed)=>{let s=seed||7,r=()=>(s=(s*9301+49297)%233280)/233280,o='';for(let i=0;i<n;i++){const z=(r()*1.6+.5).toFixed(1);o+='<i class="lpTw" style="left:'+(r()*100).toFixed(1)+'%;top:'+Math.round(r()*h)+'px;width:'+z+'px;height:'+z+'px;animation-duration:'+(3+r()*5).toFixed(1)+'s;animation-delay:-'+(r()*5).toFixed(1)+'s"></i>'}return o};
 const lpStreaks=()=>{let s=9,r=()=>(s=(s*9301+49297)%233280)/233280,o='';const C=['#ff4d6d','#ff9a5c','#ffffff','#ffd27a','#ff6b9a'];for(let i=0;i<28;i++)o+='<b style="transform:rotate('+Math.round(r()*360)+'deg)"><i style="background:linear-gradient(90deg,transparent,'+C[i%5]+');animation-duration:'+(1.3+r()*1.6).toFixed(2)+'s;animation-delay:-'+(r()*3).toFixed(2)+'s"></i></b>';return o};
@@ -371,7 +373,7 @@ mercedes:{n:'فخم أزرق',d:'ساعة كبيرة بإضاءة زرقاء ه�
     <div style="width:100%;max-width:400px;margin-top:12px">${miniRadio('#ffffff','#2995d8','rgba(26,140,216,0.2)','#d6f0fe','#8fd6ff')}</div></div>
    <div data-ytp style="flex:var(--ytw,1);min-width:0;border-radius:20px;background:rgba(17,93,153,0.55);border:1px solid #6cc8f0;box-shadow:0 0 40px rgba(108,200,240,0.25);padding:18px;display:flex;flex-direction:column;gap:10px">
     <div style="font-size:16px;color:#d6f0fe">يُشغّل الآن · يوتيوب</div>${ytBox(190,'linear-gradient(135deg,#1d73b1,#0f497a)','#a4e3ff')}
-    <div style="font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>${ytCtl('#a4e3ff','#2995d8','rgba(25,100,155,0.6)')}</div>
+    <div style="font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>جاهز للتشغيل</div>${ytCtl('#a4e3ff','#2995d8','rgba(25,100,155,0.6)')}</div>
   </div>
   ${dockTpl('',a=>`<div class="tap" data-dock style="flex:1;max-width:132px;height:72px;border-radius:16px;background:rgba(25,100,155,0.7);border:1px solid #259fdb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px">${dIcon(a,'#a4e3ff')}<div style="font-size:15px;color:#e2f5ff">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="display:flex;gap:12px;justify-content:center;direction:ltr"')}
   ${credit('#80a9c2')}</div>`},
@@ -401,7 +403,7 @@ bmw:{n:'ملاحة',d:'خريطة أو ساعة بأربعة أشكال، مع �
    <div style="border-radius:20px;background:#223b64;border:1px solid #36537e;padding:16px;display:flex;flex-direction:column;gap:12px">
     <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;color:#e0e6ef">يوتيوب</span><button class="tap" data-act="yt" style="font-size:16px;color:#afcfff;background:none;border:0">فتح</button></div>
     ${ytBox(90,'#254d8c','#ffffff')}
-    <div style="font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>
+    <div style="font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>جاهز للتشغيل</div>
     ${ytCtl('#f5f7fb','#3e6093','#254d8c')}</div>
    <div style="border-radius:20px;background:#223b64;border:1px solid #36537e;padding:18px;display:flex;flex-direction:column;gap:12px">
     <span style="font-size:16px;color:#e0e6ef">الرحلة</span>
@@ -476,7 +478,7 @@ darbi:{n:'دربي',d:'طريق أخضر هادي، يوتيوب بأزرار ك
      ${miniRadio('#ebfdf8','#33ae8f','rgba(24,115,97,0.85)','#b6e9da','#7cf0d1')}</div>
     <div data-ytp style="width:calc(330px * var(--ytw,1));max-width:56%;border-radius:16px;background:rgba(24,115,97,0.85);border:1px solid #33ae8f;padding:14px;display:flex;flex-direction:column;gap:10px">
      <div style="font-size:15px;color:#b6e9da">يوتيوب</div>${ytBox(250,'linear-gradient(135deg,#24957b,#155c4d)','#7cf0d1')}
-     <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>
+     <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>جاهز للتشغيل</div>
      ${ytCtl('#7cf0d1','#33ae8f')}</div>
    </div>
    ${dockTpl('',a=>`<div class="tap" data-dock style="flex:1;border-radius:33px;background:rgba(24,115,97,0.9);border:1px solid #33ae8f;display:flex;align-items:center;justify-content:center;gap:8px">${dIcon(a,'#7cf0d1')}<div style="font-size:16px;color:#ebfdf8">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:66px;display:flex;gap:10px;direction:ltr"')}
@@ -497,7 +499,7 @@ lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة �
     <div><div class="ltr" style="font-size:30px;font-weight:800;text-align:right" data-time></div><div style="font-size:15px" data-date></div></div></div>
    <div style="border-radius:20px;background:linear-gradient(180deg,#c86bff,#e04fa0);padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:8px">
     <div style="font-size:17px;font-weight:700">يوتيوب</div>${ytBox(110,'#1a0a20','#ff6fb5')}
-    <div style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>—</div>${ytCtl('#fff','rgba(255,255,255,.45)','rgba(0,0,0,.18)',1)}</div>
+    <div style="font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" data-yt-title>جاهز للتشغيل</div>${ytCtl('#fff','rgba(255,255,255,.45)','rgba(0,0,0,.18)',1)}</div>
    <div style="border-radius:20px;background:linear-gradient(180deg,#5cc8ff,#3a7ee8);padding:18px;display:flex;flex-direction:column;justify-content:space-between">
     <div style="font-size:17px;font-weight:700">السرعة</div>
     <div style="text-align:center"><div style="font-size:64px;font-weight:800;line-height:1" data-speed>0</div><div style="font-size:16px">كم/س</div></div>
@@ -532,7 +534,7 @@ noir:{n:'الأسود الاحترافي',d:'خريطة كبيرة بالاتج�
      <div style="font-size:15px;color:#dddfe4" data-hijri></div></div>
     <div data-ytp style="${card};padding:12px;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px">
      ${ytBox(70,'linear-gradient(135deg,#663c51,#2d3446)','#ffa199')}
-     <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>—</div>
+     <div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex-shrink:0" data-yt-title>جاهز للتشغيل</div>
      ${ytCtl('#f7f8f9','#4f586d','#41495c',1)}</div></div>
    <div class="tap" data-act="nav" style="${card};position:relative;overflow:hidden">
     <svg width="100%" height="100%" viewBox="0 0 680 410" preserveAspectRatio="xMidYMid slice" style="position:absolute;top:0;left:0">
@@ -858,7 +860,7 @@ function radioList(){const L=$('radioList');L.innerHTML=STATIONS.length?'':'<p s
   STATIONS.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.n;if(i===rIdx&&!AU.paused)b.className='on';b.onclick=()=>{playStation(i);$('radioOv').classList.remove('show')};L.appendChild(b)});$('radioOv').classList.add('show')}
 
 /* يوتيوب */
-let player=null,apiReady=false,YTID=st.get('ytLast',null),YTTITLE=st.get('ytTitle','—'),host=null;
+let player=null,apiReady=false,YTID=st.get('ytLast',null),YTTITLE=st.get('ytTitle','جاهز للتشغيل'),host=null;
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;placePlayer()};
 /* يوتيوب داخل المربع نفسه، بنفس طريقة فخامة (موقع يوتيوب الحقيقي داخل الشاشة) */
 const NYT=(APP&&window.YTN&&typeof YTN.show!=='undefined')?window.YTN:null;
