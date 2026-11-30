@@ -72,7 +72,7 @@ drawLog();
   const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثاني'};
   const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const box=document.getElementById('inbox');
-  function load(){const pw=document.getElementById('pass').value;if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
+  function load(){const pw=encodeURIComponent(document.getElementById('pass').value.trim());if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
     box.textContent='لحظة…';
     fetch('/api/messages',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
       if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':'صندوق الرسائل يتجهز';return}
@@ -88,7 +88,7 @@ drawLog();
   const box=document.getElementById('stBox');
   const F=c=>c&&c.length===2&&c!=='XX'?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'🌐';
   const T=(n,l)=>'<div style="flex:1;min-width:120px;background:rgba(255,255,255,.07);border-radius:14px;padding:12px;text-align:center"><div style="font-size:30px;font-weight:800">'+n+'</div><div style="font-size:13px;opacity:.8">'+l+'</div></div>';
-  function load(){const pw=document.getElementById('pass').value;if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
+  function load(){const pw=encodeURIComponent(document.getElementById('pass').value.trim());if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
     box.textContent='لحظة…';
     fetch('/api/installs',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
       if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':'العدّاد يتجهز';return}

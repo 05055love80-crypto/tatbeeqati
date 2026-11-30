@@ -2,7 +2,8 @@
 import { out, opts, day, cc, clip, body } from '../../lib/db.js';
 export const onRequestOptions = opts;
 const OWNER = ['VETW5XPWJZ']; // شاشة أبو نواف ما تنحسب
-const admin = (request, env) => env.ADMIN_PASS && request.headers.get('X-Pass') === env.ADMIN_PASS;
+const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
+const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 async function ready(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run();
 }

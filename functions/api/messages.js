@@ -1,6 +1,7 @@
 import { out, opts, who, cc, clip, body } from '../../lib/db.js';
 export const onRequestOptions = opts;
-const admin = (request, env) => env.ADMIN_PASS && request.headers.get('X-Pass') === env.ADMIN_PASS;
+const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
+const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 // يرسل الزائر رسالة
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return out({ ok: false, error: 'no-db' });

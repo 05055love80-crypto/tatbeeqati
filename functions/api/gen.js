@@ -4,7 +4,7 @@ export async function onRequestPost({ request, env }) {
   const secret = secretOf(env);
   if (!secret) return json({ ok: false, msg: 'لازم تضيف كلمة السر ADMIN_PASS في إعدادات Cloudflare' }, 503);
   let b = {}; try { b = await request.json() } catch (e) {}
-  if (String(b.pass || '') !== secret) return json({ ok: false, msg: 'كلمة السر غلط' }, 403);
+  if (String(b.pass || '').trim() !== String(secret).trim()) return json({ ok: false, msg: 'كلمة السر غلط' }, 403);
   const dev = cleanDev(b.dev);
   if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' });
   const days = Math.max(1, Math.min(3660, parseInt(b.days, 10) || 365));
