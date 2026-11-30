@@ -564,7 +564,8 @@ document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
   if(!audio.paused) audio.pause();
 });
 /* بلوتوث وخرائط: نفس طريقة باقي اللانشرات */
-document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{if(APP){try{Android.mediaKey(+b.dataset.mk)}catch(e){}}else toast('يشتغل في شاشة السيارة')});
+document.querySelectorAll('[data-mk]').forEach(b=>b.onclick=()=>{if(!APP){toast('يشتغل في شاشة السيارة');return}const m={85:'pp',87:'next',88:'prev'}[b.dataset.mk];
+  try{if(window.BTM){BTM.ctl(m);return}}catch(e){}try{Native.mediaKey(+b.dataset.mk)}catch(e){}});
 $('btOpen').onclick=()=>{if(!APP){toast('يشتغل في شاشة السيارة');return}
   let L=[];try{L=JSON.parse(Android.listApps())}catch(e){}
   const a=L.find(x=>/بلوتوث|bluetooth|bt ?music|蓝牙/i.test(x.n)||/bt.?music|btmusic|bluetooth/i.test(x.pkg));

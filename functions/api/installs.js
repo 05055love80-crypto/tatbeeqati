@@ -17,7 +17,9 @@ export async function onRequestPost({ request, env }) {
   const d = day(), ver = clip(b.ver, 20), sub = b.sub ? 1 : 0;
   await env.DB.prepare('INSERT INTO installs(dev,app,first,last,ver,sub,cc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(dev) DO UPDATE SET last=excluded.last, ver=excluded.ver, sub=excluded.sub')
     .bind(dev, 'lanshrati', d, d, ver, sub, cc(request)).run();
-  return out({ ok: true });
+  // نرجّع أول يوم ظهرت فيه الشاشة، عشان التجربة المجانية ما ترجع لو حذف التطبيق ونزّله من جديد
+  const r = await env.DB.prepare('SELECT first FROM installs WHERE dev=?').bind(dev).first();
+  return out({ ok: true, first: r ? r.first : d });
 }
 // الأرقام (لك بس، بكلمة السر)
 export async function onRequestGet({ request, env }) {

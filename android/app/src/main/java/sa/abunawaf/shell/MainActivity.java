@@ -53,6 +53,7 @@ import java.util.Set;
  * تفتح صفحة التطبيق (assets/index.html) وتعطيها أدوات الجهاز عن طريق كائن Android.
  */
 public class MainActivity extends Activity {
+    private BtMedia btMedia;
 
     private static final String HOME = "https://appassets.androidplatform.net/assets/index.html";
     private static final int REQ_FILE = 11;
@@ -180,6 +181,8 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         compat = new Compat(this, root, web);
         compat.attach();
+        // لانشراتي: مشغّل البلوتوث داخل الواجهة
+        if ("lanshrati".equals(BuildConfig.APK_NAME)) { btMedia = new BtMedia(this, web); btMedia.attach(); }
         // إضافات خاصة ببعض التطبيقات (مثل ويدجتي): كلاس Extra موجود بس في التطبيق اللي يحتاجه
         try {
             Class.forName("sa.abunawaf.shell.Extra")
@@ -309,6 +312,7 @@ public class MainActivity extends Activity {
     protected void onDestroy() {
         try { unregisterReceiver(dlReceiver); } catch (Exception ignored) {}
         if (compat != null) compat.destroy();
+        if (btMedia != null) btMedia.destroy();
         super.onDestroy();
     }
 

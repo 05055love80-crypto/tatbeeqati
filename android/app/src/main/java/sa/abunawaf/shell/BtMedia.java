@@ -1,0 +1,213 @@
+package sa.abunawaf.shell;
+
+import android.app.Activity;
+import android.bluetooth.BluetoothAdapter;
+import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothProfile;
+import android.content.BroadcastReceiver;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.media.AudioManager;
+import android.media.MediaMetadata;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.provider.Settings;
+import android.view.KeyEvent;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import org.json.JSONObject;
+
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * مشغّل البلوتوث في لانشراتي • برمجة أبو نواف
+ * - يعرف إذا الجوال شبك بلوتوث ويقول للواجهة (window.onBt)
+ * - يقرأ اسم الأغنية والفنان من مشغّل البلوتوث (بعد ما يفعّل المستخدم الإذن مرة وحدة)
+ * - يتحكم بالتشغيل والإيقاف والتالي والسابق
+ */
+public class BtMedia {
+    private static final String TRACK = "android.bluetooth.avrcp-controller.profile.action.TRACK_EVENT";
+    private static final String META = "android.bluetooth.avrcp-controller.profile.extra.METADATA";
+    private static final String A2DP_SINK = "android.bluetooth.a2dp-sink.profile.action.CONNECTION_STATE_CHANGED";
+    private static final String AVRCP_CT = "android.bluetooth.avrcp-controller.profile.action.CONNECTION_STATE_CHANGED";
+
+    private final Activity act;
+    private final WebView web;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private BroadcastReceiver rx;
+    private volatile String avT = "", avA = "";
+
+    BtMedia(Activity a, WebView w) { act = a; web = w; }
+
+    void attach() {
+        web.addJavascriptInterface(this, "BTM");
+        rx = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context c, Intent i) {
+                String a = i.getAction();
+                if (a == null) return;
+                if (TRACK.equals(a)) {
+                    try {
+                        Object md = i.getParcelableExtra(META);
+                        if (md instanceof MediaMetadata) {
+                            MediaMetadata m = (MediaMetadata) md;
+                            avT = s(m.getString(MediaMetadata.METADATA_KEY_TITLE));
+                            avA = s(m.getString(MediaMetadata.METADATA_KEY_ARTIST));
+                        }
+                    } catch (Exception ignored) {}
+                    return;
+                }
+                int st = -1;
+                if (BluetoothDevice.ACTION_ACL_CONNECTED.equals(a)) st = 1;
+                else if (BluetoothDevice.ACTION_ACL_DISCONNECTED.equals(a)) st = 0;
+                else {
+                    int s2 = i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
+                    if (s2 == BluetoothProfile.STATE_CONNECTED) st = 1;
+                    else if (s2 == BluetoothProfile.STATE_DISCONNECTED) st = 0;
+                    if (st >= 0) st += A2DP_SINK.equals(a) ? 10 : 20;
+                }
+                if (st < 0) return;
+                final int fs = st;
+                ui.post(() -> web.evaluateJavascript("window.onBt&&window.onBt(" + fs + ")", null));
+            }
+        };
+        IntentFilter f = new IntentFilter();
+        f.addAction(BluetoothDevice.ACTION_ACL_CONNECTED);
+        f.addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED);
+        f.addAction(A2DP_SINK);
+        f.addAction(AVRCP_CT);
+        f.addAction(TRACK);
+        try {
+            if (Build.VERSION.SDK_INT >= 33) act.registerReceiver(rx, f, Context.RECEIVER_EXPORTED);
+            else act.registerReceiver(rx, f);
+        } catch (Exception ignored) {}
+    }
+
+    void destroy() { try { act.unregisterReceiver(rx); } catch (Exception ignored) {} }
+
+    private static String s(String v) { return v == null ? "" : v; }
+
+    private static boolean isBt(String p) { return p != null && p.toLowerCase(Locale.ROOT).matches(".*(bt|bluetooth|blue).*"); }
+
+    private boolean granted() {
+        String e = Settings.Secure.getString(act.getContentResolver(), "enabled_notification_listeners");
+        return e != null && e.contains(act.getPackageName());
+    }
+
+    private static boolean playing(MediaController c) {
+        PlaybackState ps = c.getPlaybackState();
+        return ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** نختار المشغّل الأنسب: البلوتوث أول، وبعدين اللي شغّال الحين */
+    private MediaController pick() {
+        if (Build.VERSION.SDK_INT < 21 || !granted()) return null;
+        try {
+            MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            List<MediaController> l = m.getActiveSessions(new ComponentName(act.getPackageName(), "sa.abunawaf.shell.MediaListener"));
+            MediaController best = null;
+            int bs = -1;
+            for (MediaController c : l) {
+                if (act.getPackageName().equals(c.getPackageName())) continue;
+                int sc = (isBt(c.getPackageName()) ? 2 : 0) + (playing(c) ? 1 : 0);
+                if (sc > bs) { bs = sc; best = c; }
+            }
+            return best;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @JavascriptInterface
+    public String info() {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("perm", granted());
+            o.put("con", connected());
+            MediaController c = pick();
+            String t = avT, a = avA;
+            if (c != null) {
+                o.put("pkg", c.getPackageName());
+                o.put("bt", isBt(c.getPackageName()));
+                o.put("p", playing(c));
+                MediaMetadata m = c.getMetadata();
+                if (m != null) {
+                    String t2 = s(m.getString(MediaMetadata.METADATA_KEY_TITLE));
+                    String a2 = s(m.getString(MediaMetadata.METADATA_KEY_ARTIST));
+                    if (!t2.isEmpty()) { t = t2; a = a2; }
+                }
+            }
+            o.put("t", t);
+            o.put("a", a);
+        } catch (Exception ignored) {}
+        return o.toString();
+    }
+
+    @JavascriptInterface
+    public void ctl(String cmd) {
+        MediaController c = pick();
+        if (c != null) {
+            try {
+                MediaController.TransportControls tc = c.getTransportControls();
+                switch (cmd) {
+                    case "next": tc.skipToNext(); return;
+                    case "prev": tc.skipToPrevious(); return;
+                    case "play": tc.play(); return;
+                    default: if (playing(c)) tc.pause(); else tc.play(); return;
+                }
+            } catch (Exception ignored) {}
+        }
+        int code = "next".equals(cmd) ? KeyEvent.KEYCODE_MEDIA_NEXT : "prev".equals(cmd) ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                : "play".equals(cmd) ? KeyEvent.KEYCODE_MEDIA_PLAY : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+        try {
+            AudioManager am = (AudioManager) act.getSystemService(Context.AUDIO_SERVICE);
+            long t = SystemClock.uptimeMillis();
+            am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_DOWN, code, 0));
+            am.dispatchMediaKeyEvent(new KeyEvent(t, t, KeyEvent.ACTION_UP, code, 0));
+        } catch (Exception ignored) {}
+    }
+
+    /** يفتح صفحة الإذن عشان لانشراتي يقدر يقرأ اسم الأغنية */
+    @JavascriptInterface
+    public void perm() {
+        ui.post(() -> {
+            try {
+                act.startActivity(new Intent("android.settings.ACTION_NOTIFICATION_LISTENER_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception e) {
+                try { act.startActivity(new Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    /** يرجّع لانشراتي قدّام بعد ما نفتح برنامج البلوتوث لحظة عشان يشغّل الصوت */
+    @JavascriptInterface
+    public void front() {
+        ui.post(() -> {
+            try {
+                act.startActivity(new Intent(act, act.getClass()).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT | Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) {}
+        });
+    }
+
+    /** هل فيه جوال شابك بلوتوث للصوت؟ */
+    @JavascriptInterface
+    public boolean connected() {
+        try {
+            BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+            if (ad == null || !ad.isEnabled()) return false;
+            for (int p : new int[]{11, 12, 16, BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
+                try { if (ad.getProfileConnectionState(p) == BluetoothProfile.STATE_CONNECTED) return true; } catch (Exception ignored) {}
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+}
