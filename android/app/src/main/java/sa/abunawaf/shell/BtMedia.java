@@ -113,7 +113,7 @@ public class BtMedia {
         if (Build.VERSION.SDK_INT < 21 || !granted()) return null;
         try {
             MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
-            List<MediaController> l = m.getActiveSessions(new ComponentName(act.getPackageName(), "sa.abunawaf.shell.MediaListener"));
+            List<MediaController> l = m.getActiveSessions(new ComponentName(act.getPackageName(), "sa.abunawaf.shell.BtListener"));
             MediaController best = null;
             int bs = -1;
             for (MediaController c : l) {

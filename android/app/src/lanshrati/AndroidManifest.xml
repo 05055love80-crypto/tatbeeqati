@@ -15,7 +15,7 @@
             </intent-filter>
         </activity>
         <!-- يسمح للانشراتي يقرأ اسم الأغنية من مشغّل البلوتوث ويتحكم فيه -->
-        <service android:name="sa.abunawaf.shell.MediaListener" android:label="لانشراتي - مشغّل البلوتوث"
+        <service android:name="sa.abunawaf.shell.BtListener" android:label="لانشراتي - مشغّل البلوتوث"
             android:exported="true" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
             <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
         </service>
