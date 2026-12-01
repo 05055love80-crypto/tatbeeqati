@@ -277,6 +277,7 @@
 <div class="ov" id="radioOv"><h2>محطات الراديو <button data-close="radioOv">✕</button></h2><div class="body"><div class="list" id="radioList"></div></div></div>
 <div class="ov" id="appsOv"><h2><span id="appsTitle">كل التطبيقات</span> <button data-close="appsOv">✕</button></h2><input id="appsS" placeholder="ابحث…"><div class="body"><div class="grid" id="appsGrid"></div></div></div>
 <div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
+  <p class="l">▶️ تطبيق اليوتيوب (اضغط مطوّل على أي واحد عشان تشيله)</p><div class="row" id="ytAppRow"></div>
   <p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div>
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
   <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
@@ -880,16 +881,27 @@ if(NYT){const k0=st.get('yv','m');if(k0!=='m')yvSet(k0,true)}
 else (function(){const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';document.head.appendChild(s)})();
 let nyLast='',BOX=st.get('boxMode','yt');if(BOX==='music')BOX='yt';
 const NMP=(APP&&window.MPN&&typeof MPN.show!=='undefined')?window.MPN:null;
-const curBr=()=>BOX==='map'?NMP:BOX==='bt'?null:NYT;
+/* يوتيوب من تطبيقك: تختار أي يوتيوب منزّل عندك من الإعدادات، والمربع يعرض اسم المقطع والفنان وتتحكم فيه */
+const ytApp=()=>st.get('ytApp',''),ytExt=()=>BOX==='yt'&&!!ytApp()&&APP;
+const ytAppName=()=>{const a=st.get('ytApps',[]).find(x=>x.pkg===ytApp());return a?a.n:'يوتيوب'};
+function ytAppOpen(pkg){pkg=pkg||ytApp();if(!APP){toast('يشتغل في شاشة السيارة');return}if(!Android.openApp(pkg))toast('ما لقيت التطبيق، اختره من الإعدادات')}
+const ytExtKey=m=>{if(HAS_BTM())try{BTM.setBtPkg(ytApp());BTM.ctl(m);setTimeout(btPoll,600);return}catch(e){}if(window.Native)try{Native.mediaKey({pp:85,next:87,prev:88}[m])}catch(e){}};
+const curBr=()=>BOX==='map'?NMP:BOX==='bt'||ytExt()?null:NYT;
 function boxSet(k){BOX=k;st.set('boxMode',k);nyLast='';
   if(k==='music'&&NYT){NYT.setMode('https://music.youtube.com/','')}
   else if(k==='yt'&&NYT){const v=YVS.find(x=>x[0]===(st.get('yv','m')==='music'?'m':st.get('yv','m')))||YVS[0];NYT.setMode(v[2],v[3])}
   if(!APP)toast('يشتغل في شاشة السيارة');paintTabs();nySync();btPoll()}
 function paintTabs(){$('screen').querySelectorAll('[data-box]').forEach(b=>{const on=b.dataset.box===BOX,c=b.dataset.c;b.style.background=on?c:'transparent';b.style.color=on?'#05080e':c});
   $('screen').querySelectorAll('.ytEmpty').forEach(e=>{if(!e.dataset.o)e.dataset.o=e.innerHTML;const c=e.style.color||'#fff';
-    e.innerHTML=BOX==='bt'?ico(P.bt,c,30)+'<span data-btt style="max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">موسيقى البلوتوث</span><small data-bta style="opacity:.8;font-size:13px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">اضغط عشان تفتح البلوتوث</small><small data-btp class="tap" style="display:none;margin-top:4px;font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid '+c+'">فعّل أسماء الأغاني ⚙️</small><div data-btapps class="ltr" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;max-width:96%"></div>':e.dataset.o;
-    const sp=e.querySelector('span');if(sp&&BOX!=='bt')sp.textContent=BOX==='map'?'الخرائط':'اضغط وشغّل مقطع';
-    if(BOX==='bt')btAppsDraw(e,c)})}
+    const ext=ytExt();e.innerHTML=BOX==='bt'||ext?(ext?ico(P.yt,c,30,1):ico(P.bt,c,30))+'<span data-btt style="max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(ext?esc(ytAppName()):'موسيقى البلوتوث')+'</span><small data-bta style="opacity:.8;font-size:13px;max-width:94%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+(ext?'اضغط وافتحه، وشغّل أي مقطع':'اضغط عشان تفتح البلوتوث')+'</small><small data-btp class="tap" style="display:none;margin-top:4px;font-size:12px;padding:5px 10px;border-radius:10px;border:1px solid '+c+'">فعّل أسماء الأغاني ⚙️</small><div data-btapps class="ltr" style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center;max-width:96%"></div>':e.dataset.o;
+    const sp=e.querySelector('span');if(sp&&BOX!=='bt'&&!ext)sp.textContent=BOX==='map'?'الخرائط':'اضغط وشغّل مقطع';
+    if(BOX==='bt')btAppsDraw(e,c);else if(ext)ytAppsDraw(e,c)})}
+/* أيقونات تطبيقات اليوتيوب اللي أضفتها: تضغط وحدة تصير هي المختارة وتنفتح */
+function ytAppsDraw(e,c){const w=e.querySelector('[data-btapps]');if(!w)return;const L=st.get('ytApps',[]);w.innerHTML='';if(L.length<2)return;
+  L.forEach(a=>{const b=document.createElement('button');b.className='tap';b.title=a.n;
+    b.style.cssText='width:42px;height:42px;border-radius:12px;border:'+(a.pkg===ytApp()?'2px solid '+c:'1px solid rgba(255,255,255,.25)')+';background:rgba(255,255,255,.12);padding:4px;display:flex;align-items:center;justify-content:center';
+    b.innerHTML=a.img?'<img src="'+a.img+'" style="width:30px;height:30px">':'<span style="font-size:11px;color:'+c+'">'+esc(a.n.slice(0,6))+'</span>';
+    b.onclick=ev=>{ev.stopPropagation();st.set('ytApp',a.pkg);paintTabs();ytAppOpen(a.pkg)};w.appendChild(b)})}
 /* خانات التطبيقات في شاشة البلوتوث: تضيف أي تطبيق تبيه (بلوتوث أو غيره) بزر +، وتضغط مطوّل عشان تشيله */
 function btAppsDraw(e,c){const w=e.querySelector('[data-btapps]');if(!w)return;const L=st.get('btApps',[]);w.innerHTML='';
   L.forEach((a,i)=>{const b=document.createElement('button');b.className='tap';b.title=a.n;
@@ -933,7 +945,8 @@ function btActivate(){if(!APP)return;btFind(k=>{if(!k||!Android.openApp(k))retur
   setTimeout(()=>{try{BTM.front()}catch(e){}},2500);setTimeout(()=>{try{BTM.ctl('play')}catch(e){}},3500)})}
 let btCtlOk=false;
 const btKey=c=>{if(APP&&!btCtlOk){btOpen();return}const m={85:'pp',87:'next',88:'prev'}[c];if(HAS_BTM())try{BTM.ctl(m);setTimeout(btPoll,600);return}catch(e){}if(APP&&window.Native)try{Native.mediaKey(c)}catch(e){}};
-function btPoll(){if(BOX!=='bt'||!HAS_BTM())return;let i={};try{if(BTM.setBtPkg)BTM.setBtPkg(st.get('btPkg',''));i=JSON.parse(BTM.info())}catch(e){return}
+function btPoll(){const ext=ytExt();if((BOX!=='bt'&&!ext)||!HAS_BTM())return;let i={};try{if(BTM.setBtPkg)BTM.setBtPkg(ext?ytApp():st.get('btPkg',''));i=JSON.parse(BTM.info())}catch(e){return}
+  if(ext){ytExtPaint(i);return}
   if(i.bt&&i.pkg&&!st.get('btPkg',''))st.set('btPkg',i.pkg);
   btCtlOk=!!(i.pkg||i.t);
   $('screen').querySelectorAll('.ytEmpty').forEach(e=>{const t=e.querySelector('[data-btt]'),a=e.querySelector('[data-bta]'),p=e.querySelector('[data-btp]');if(!t)return;
@@ -941,6 +954,12 @@ function btPoll(){if(BOX!=='bt'||!HAS_BTM())return;let i={};try{if(BTM.setBtPkg)
     a.textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':i.music?'اضغط هنا عشان تتحكّم بالأغنية':'شبّك جوالك بلوتوث، أو اضغط هنا');
     p.style.display=i.perm?'none':'';p.onclick=ev=>{ev.stopPropagation();BTM.perm()}})}
 setInterval(btPoll,1500);
+function ytExtPaint(i){const mine=i.pkg===ytApp(),t=mine&&i.t?i.t:'',a=mine?i.a||'':'';
+  if(t&&t!==YTTITLE){YTTITLE=t;setAll('[data-yt-title]',t+(a?' · '+a:''))}else if(!t)setAll('[data-yt-title]',ytAppName());
+  $('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!(mine&&i.p)));
+  $('screen').querySelectorAll('.ytEmpty').forEach(e=>{const x=e.querySelector('[data-btt]'),y=e.querySelector('[data-bta]'),p=e.querySelector('[data-btp]');if(!x)return;
+    x.textContent=t||ytAppName();y.textContent=t?(a||'')+(i.p===false?' · موقّف':''):'اضغط وافتحه، وشغّل أي مقطع';
+    p.style.display=i.perm?'none':'';p.onclick=ev=>{ev.stopPropagation();BTM.perm()}})}
 let btLast=0;window.onBt=s=>{const now=Date.now();
   if(s===0||s===10||s===20){btPoll();return}
   if(BOX!=='bt')boxSet('bt');btPoll();
@@ -956,7 +975,7 @@ function nySync(){if(!NYT&&!NMP)return;const h=$('screen').querySelector('.ytHos
   const key=[r.left-ox,r.top-oy,r.width,r.height].map(x=>Math.round(x*d)).join(',');if(key===nyLast)return;nyLast=key;
   const k=key.split(',').map(Number);try{other&&other.hide()}catch(e){}br.show(k[0],k[1],k[2],k[3])}
 if(NYT||NMP){setInterval(nySync,400);document.addEventListener('visibilitychange',nySync);addEventListener('resize',()=>{nyLast='';nySync()});
-  setInterval(()=>{try{const i=JSON.parse(window.X&&X.ytInfo?X.ytInfo()||'{}':'{}');const t=i.t||'يوتيوب';if(t!==YTTITLE){YTTITLE=t;setAll('[data-yt-title]',t)}$('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!i.p))}catch(e){}},1500)}
+  setInterval(()=>{if(ytExt())return;try{const i=JSON.parse(window.X&&X.ytInfo?X.ytInfo()||'{}':'{}');const t=i.t||'يوتيوب';if(t!==YTTITLE){YTTITLE=t;setAll('[data-yt-title]',t)}$('screen').querySelectorAll('[data-wave]').forEach(w=>w.classList.toggle('off',!i.p))}catch(e){}},1500)}
 const nyRun=c=>{try{NYT.run(c)}catch(e){}};
 function ytId(s){const m=s.match(/(?:youtu\.be\/|v=|shorts\/|embed\/|live\/)([\w-]{11})/);if(m)return m[1];if(/^[\w-]{11}$/.test(s))return s;return null}
 function placePlayer(){
@@ -993,13 +1012,13 @@ function act(k){
   switch(k){
     case 'themes':openThemes();break;
     case 'nav':if(!openPkgs(KNOWN.nav)&&APP)Android.openIntent('geo:0,0?q=')||toast('ما لقيت تطبيق خرائط');break;
-    case 'yt':ytOv();break;
-    case 'ytbox':if(BOX==='bt'){btOpen();break}ytOv();break;
+    case 'yt':if(ytApp()&&APP){ytAppOpen();break}ytOv();break;
+    case 'ytbox':if(BOX==='bt'){btOpen();break}if(ytExt()){ytAppOpen();break}ytOv();break;
     case 'ythome':curBr()?curBr().home():ytOv();break;
     case 'ytback':curBr()?curBr().back():ytOv();break;
-    case 'yt-10':if(BOX==='bt'){btKey(88);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
-    case 'yt+10':if(BOX==='bt'){btKey(87);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
-    case 'ytpp':if(BOX==='bt'){btKey(85);break}if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
+    case 'yt-10':if(ytExt()){ytExtKey('prev');break}if(BOX==='bt'){btKey(88);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime=Math.max(0,v.currentTime-10)");break}try{player.seekTo(Math.max(0,player.getCurrentTime()-10),true)}catch(e){}break;
+    case 'yt+10':if(ytExt()){ytExtKey('next');break}if(BOX==='bt'){btKey(87);break}if(NYT){nyRun("var v=document.querySelector('video');if(v)v.currentTime+=10");break}try{player.seekTo(player.getCurrentTime()+10,true)}catch(e){}break;
+    case 'ytpp':if(ytExt()){ytExtKey('pp');break}if(BOX==='bt'){btKey(85);break}if(NYT){nyRun("var v=document.querySelector('video');if(v){v.paused?v.play():v.pause()}");break}try{player.getPlayerState()===1?player.pauseVideo():player.playVideo()}catch(e){ytOv()}break;
     case 'radio':AU.paused?(AU.src?AU.play():playStation(rIdx)):AU.pause();break;
     case 'radioList':radioList();break;
     case 'rPlay':AU.paused?(AU.src?AU.play().catch(()=>{}):playStation(rIdx)):AU.pause();break;
@@ -1027,7 +1046,9 @@ function drawApps(){const g=$('appsGrid'),q=$('appsS').value.trim().toLowerCase(
   if(pickIdx!==null){const base=DEF_DOCK.map(d=>({...d,e:1}));list=base.concat(list)}
   if(!list.length){g.innerHTML='<p style="opacity:.7">هذا يشتغل في شاشة السيارة</p>';return}
   list.forEach(a=>{const b=document.createElement('button');b.innerHTML=(a.img?'<img src="'+a.img+'">':ico(P[a.k]||P.apps,'#2f8cff',40))+'<span>'+esc(a.n)+'</span>';
-    b.onclick=()=>{if(pickBt==='add'){pickBt=false;const M=st.get('btApps',[]).filter(x=>x.pkg!==a.pkg);M.push({n:a.n,pkg:a.pkg,img:a.img});st.set('btApps',M.slice(-8));
+    b.onclick=()=>{if(pickBt==='yt'){pickBt=false;const M=st.get('ytApps',[]).filter(x=>x.pkg!==a.pkg);M.push({n:a.n,pkg:a.pkg,img:a.img});st.set('ytApps',M.slice(-10));st.set('ytApp',a.pkg);
+        $('appsOv').classList.remove('show');ytAppRowDraw();nyLast='';paintTabs();nySync();toast('تم ✅ زر اليوتيوب يفتح «'+a.n+'»');return}
+      if(pickBt==='add'){pickBt=false;const M=st.get('btApps',[]).filter(x=>x.pkg!==a.pkg);M.push({n:a.n,pkg:a.pkg,img:a.img});st.set('btApps',M.slice(-8));
         if(!st.get('btPkg','')||/بلوتوث|bluetooth|\bbt\b|蓝牙/i.test(a.n))st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');paintTabs();toast('تمت إضافة «'+a.n+'» ✅');return}
       if(pickBt){pickBt=false;st.set('btPkg',a.pkg);$('appsOv').classList.remove('show');Android.openApp(a.pkg);toast('تم ✅ صار هذا برنامج البلوتوث');return}if(pickIdx!==null){S.dock[pickIdx]=a.e?{k:a.k,n:a.n}:{n:a.n,pkg:a.pkg,img:a.img};st.set('dock',S.dock);pickIdx=null;$('appsOv').classList.remove('show');render();toast('تم ✅')}else Android.openApp(a.pkg)};g.appendChild(b)})}
 let pickBt=false;
@@ -1144,7 +1165,14 @@ function layoutApply(){const sc=$('screen');sc.classList.toggle('flip',!!st.get(
   const w={s:.75,m:1,l:1.45}[st.get('ytw','m')]||1;sc.style.setProperty('--ytw',w);sc.style.setProperty('--ytwfr',w+'fr');
   sc.style.setProperty('--cz',{s:.8,m:1,l:1.2}[st.get('cz','m')]||1);edApply()}
 $('edBtn')&&0;
-function openSet(){const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
+function ytAppRowDraw(){const R=$('ytAppRow');if(!R)return;const L=st.get('ytApps',[]),cur=ytApp();R.innerHTML='';
+  const mk=(txt,on,fn,hold)=>{const b=document.createElement('button');b.textContent=txt;if(on)b.className='on';let t=null,h=false;
+    b.onpointerdown=()=>{h=false;if(hold)t=setTimeout(()=>{h=true;hold()},800)};b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.onclick=()=>{if(!h)fn()};R.appendChild(b)};
+  mk('داخل المربع',!cur,()=>{st.set('ytApp','');ytAppRowDraw();nyLast='';paintTabs();nySync();toast('رجع اليوتيوب داخل المربع')});
+  L.forEach(a=>mk(a.n,a.pkg===cur,()=>{st.set('ytApp',a.pkg);ytAppRowDraw();nyLast='';paintTabs();nySync();toast('زر اليوتيوب يفتح «'+a.n+'»')},
+    ()=>{st.set('ytApps',st.get('ytApps',[]).filter(x=>x.pkg!==a.pkg));if(ytApp()===a.pkg)st.set('ytApp','');ytAppRowDraw();paintTabs();toast('انشال «'+a.n+'»')}));
+  mk('＋ أضف يوتيوب',false,()=>{pickIdx=null;pickBt='yt';$('appsTitle').textContent='اختر تطبيق اليوتيوب اللي نزّلته';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)})}
+function openSet(){ytAppRowDraw();const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
   rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
   rowOpts('fontRow',[[90,'صغير'],[100,'وسط'],[120,'كبير']],APP?Android.getTextZoom():100,v=>{APP?Android.setTextZoom(v):toast('يشتغل في السيارة')});

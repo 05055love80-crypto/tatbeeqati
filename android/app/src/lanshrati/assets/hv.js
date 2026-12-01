@@ -34,10 +34,10 @@ function hvClock(p){var c=hvGet('Clock','flip');
  var ln='<i style="position:absolute;left:0;right:0;top:50%;height:2px;background:'+p.cd+'"></i>';
  return '<div class="ltr" style="display:flex;justify-content:center;align-items:center;gap:8px;height:92px"><div style="'+b+'"><span data-hhs></span>'+ln+'</div><b style="font-size:34px;color:'+p.a+'">:</b><div style="'+b+'"><span data-mms></span>'+ln+'</div></div>'}
 function hvIsDark(s){var L=window.HV_LOGOS||[];for(var i=0;i<L.length;i++)if(L[i][0]===s)return !!L[i][3];return false}
-function hvLogoFx(p,s){var m=hvGet('LogoFx','auto');if(m==='white'||(m==='auto'&&p.k!=='day'&&hvIsDark(s)))return 'brightness(0) invert(1) ';if(m==='accent')return 'brightness(0) invert(1) drop-shadow(0 0 0 '+p.a+') ';return ''}
+function hvLogoSrc(p,s){var m=hvGet('LogoFx','auto');return (m==='white'||(m==='auto'&&p.k!=='day'&&hvIsDark(s))?'logos/w/':'logos/')+s+'.webp'}
 function hvLogoHtml(p){var s=hvGet('Logo','');
  if(!s)return '<div style="width:300px;height:150px;border-radius:24px;border:2px dashed '+p.a+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:'+p.tx+'"><div style="font-size:22px;font-weight:700">شعار سيارتك</div><div style="font-size:15px;color:'+p.t2+'">اضغط هنا واختر من 435 شعار</div></div>';
- return '<img src="logos/'+s+'.webp" style="max-width:380px;max-height:150px;display:block;filter:'+hvLogoFx(p,s)+'drop-shadow(0 8px 22px rgba(0,0,0,.45))"><img src="logos/'+s+'.webp" style="max-width:380px;max-height:150px;display:block;transform:scaleY(-1);opacity:.16;filter:'+hvLogoFx(p,s)+'none;margin-top:4px;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)">'}
+ return '<img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))"><img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;transform:scaleY(-1);opacity:.16;margin-top:4px;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)">'}
 function hvSide(p){
  var ic=function(d){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+p.t2+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};
  var items=(S.dock||[]).slice(0,5).map(function(a){return '<div class="tap" data-dock style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center">'+dIcon(a,p.t2)+'</div>'}).join('');
