@@ -173,7 +173,7 @@ let APPS=[
   {id:'hammil',    pkg:'sa.abunawaf.hammil',    apk:'hammil',     n:'حمّل',          d:'تحميل الملفات من أي رابط',                c:'phone'},
   {id:'monadhif',  pkg:'com.monadhif.app',  apk:'monadhif',   n:'منظّف',         d:'شوف وش ماخذ المساحة ونظّف',              c:'phone'},
 ];
-let LATEST='', cat='all';
+let LATEST='', cat='all', VJ=null;
 const $=id=>document.getElementById(id);
 let tt;function toast(m){$('toast').textContent=m;$('toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.remove('show'),3000)}
 const url=a=>'https://github.com/'+REPO+'/releases/latest/download/'+a.apk+'.apk';
@@ -190,7 +190,7 @@ function draw(){
   list.forEach(a=>{
     const inst=APP&&Android.isInstalled(a.pkg), iv=inst?Android.installedVersion(a.pkg):'';
     // التطبيقات الأصلية القديمة لها أرقام نسخ خاصة فيها، فما نطلب تحديثها إلا لو كانت من بنائنا (1.0.x)
-    const upd=inst&&LATEST&&/^1\.0\.\d+$/.test(iv)&&newer(LATEST,iv);
+    const vj=VJ&&VJ[a.apk];const upd=inst&&vj&&vj.since&&runOf(iv)>0&&vj.since>runOf(iv);
     const el=document.createElement('div');el.className='app';
     el.innerHTML='<img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="t"><b>'+a.n+'</b><small>'+a.d+'</small>'
       +(rt(a)?'<span class="stars">'+rt(a)+'</span> ':'')+(cat==='dl'&&DL[a.apk]?'<span class="v">⬇️ '+DL[a.apk]+' تحميل</span> ':'')+(inst?'<span class="v">مثبّت · v'+iv+'</span>':'')+'</div>';
@@ -266,15 +266,23 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(APP&&A
 /* قائمة التطبيقات تجي من الموقع، فأي تغيير في الموقع يوصل هنا على طول */
 try{const c=JSON.parse(localStorage.getItem('apps')||'null');if(c&&c.length)APPS=c}catch(e){}
 fetch('https://tatbeeqati-app.pages.dev/apps.json?t='+Date.now()).then(r=>r.json()).then(j=>{if(j&&j.apps&&j.apps.length){APPS=j.apps;try{localStorage.setItem('apps',JSON.stringify(APPS))}catch(e){}draw()}}).catch(()=>{});
-fetch('https://api.github.com/repos/'+REPO+'/releases/latest').then(r=>r.json()).then(j=>{
-  LATEST=(j.tag_name||'').replace(/^v/,'');
-  if(APP&&LATEST&&newer(LATEST,Android.version())){
-    $('newNote').innerHTML='فيه نسخة جديدة من «تطبيقاتي» (v'+LATEST+') <br><button id="selfUpd">حدّث الحين</button>';
+/* التحديث: نقارن «بصمة» كل تطبيق (versions.json)، فما يطلب تحديث إلا التطبيق اللي تغيّر فعلًا */
+const runOf=v=>{const m=/^1\.0\.(\d+)$/.exec(String(v||''));return m?+m[1]:0};
+function loadVJ(){
+  const done=t=>{try{const j=JSON.parse(t);if(j&&j.version){VJ=j;LATEST=String(j.version);selfNote();draw()}}catch(e){}};
+  const u='https://github.com/'+REPO+'/releases/latest/download/versions.json';
+  if(APP&&Android.httpGet)setTimeout(()=>done(Android.httpGet(u)),300);
+  else fetch(u).then(r=>r.text()).then(done).catch(()=>{});
+}
+function selfNote(){
+  const me=VJ&&VJ.tatbeeqati;
+  if(APP&&me&&me.since&&runOf(Android.version())&&me.since>runOf(Android.version())){
+    $('newNote').innerHTML='فيه نسخة جديدة من «تطبيقاتي» <br><button id="selfUpd">حدّث الحين</button>';
     $('newNote').classList.add('show');
     $('selfUpd').onclick=()=>install({n:'تطبيقاتي',apk:'tatbeeqati'});
   }
-  draw();
-}).catch(()=>draw());
+}
+loadVJ();
 draw();
 </script>
 <script>

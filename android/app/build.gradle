@@ -20,20 +20,40 @@ def APPS = [
 ]
 
 // بصمة لكل تطبيق: تتغير بس إذا تغيّرت ملفاته، عشان التحديث يطلع للتطبيق اللي تغيّر فعلًا
+// (سطور التطبيقات الثانية في هذا الملف ما تدخل في البصمة، فإضافة تطبيق جديد ما تطلب تحديث الباقي)
 def srcHash = { String flavor ->
     def md = java.security.MessageDigest.getInstance('MD5')
-    ["src/main", "src/${flavor}", "build.gradle"].each { d ->
+    ["src/main", "src/${flavor}"].each { d ->
         def f0 = file(d)
-        def list = f0.isDirectory() ? fileTree(f0).files.sort { it.path } : (f0.exists() ? [f0] : [])
+        def list = f0.isDirectory() ? fileTree(f0).files.sort { it.path } : []
         list.each { f -> md.update(f.path.substring(projectDir.path.length()).getBytes('UTF-8')); md.update(f.bytes) }
     }
+    def g = file('build.gradle').getText('UTF-8').readLines().findAll { ln ->
+        def m = (ln =~ /^\s+(\w+)\s*:\s*\['sa\./)
+        !m.find() || m.group(1) == flavor
+    }.join('\n')
+    md.update(g.getBytes('UTF-8'))
     md.digest().encodeHex().toString().substring(0, 16)
 }
 def HASHES = [:]
 APPS.each { k, v -> HASHES[k] = srcHash(k) }
+
+// «since» = رقم البناء اللي تغيّر فيه التطبيق آخر مرة، عشان «تطبيقاتي» يعرف مين يحتاج تحديث فعلًا
+def prev = [:]
+try {
+    def pf = System.getenv("PREV_VERSIONS")
+    if (pf && new File(pf).exists()) prev = new groovy.json.JsonSlurper().parse(new File(pf))
+} catch (Throwable ignored) {}
+def prevRun = 0
+try { prevRun = (prev.version ?: "1.0.0").toString().tokenize('.')[2].toInteger() } catch (Throwable ignored) {}
+def SINCE = [:]
+APPS.each { k, v ->
+    def p0 = prev[v[2]]
+    SINCE[k] = (p0 && p0.hash == HASHES[k]) ? (p0.since ?: prevRun) : runNo
+}
 def vj = new File(buildDir, 'versions.json')
 vj.parentFile.mkdirs()
-vj.text = groovy.json.JsonOutput.toJson([version: "1.0.${runNo}"] + APPS.collectEntries { k, v -> [(v[2]): [hash: HASHES[k]]] })
+vj.text = groovy.json.JsonOutput.toJson([version: "1.0.${runNo}"] + APPS.collectEntries { k, v -> [(v[2]): [hash: HASHES[k], since: SINCE[k]]] })
 
 android {
     namespace 'sa.abunawaf.shell'

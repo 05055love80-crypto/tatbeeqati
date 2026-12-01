@@ -52,6 +52,12 @@ jobs:
           path: ~/.abunawaf-key
           key: abunawaf-signing-key-v1
 
+      - name: بصمات الإصدار السابق (عشان نعرف مين تغيّر فعلًا)
+        run: |
+          curl -sfL "https://github.com/${{ github.repository }}/releases/latest/download/versions.json" -o "$HOME/prev-versions.json" || echo '{}' > "$HOME/prev-versions.json"
+          echo "PREV_VERSIONS=$HOME/prev-versions.json" >> $GITHUB_ENV
+          cat "$HOME/prev-versions.json"
+
       - name: بناء كل التطبيقات
         working-directory: android
         run: |
