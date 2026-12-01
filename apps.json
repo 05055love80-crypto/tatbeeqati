@@ -41,6 +41,14 @@
       "c": "phone"
     },
     {
+      "id": "sawti",
+      "pkg": "sa.abunawaf.sawti",
+      "apk": "sawti",
+      "n": "صوتي",
+      "d": "لوحة صوت بـ20 شكل وإشعارات بـ12 شكل وصوت لكل تطبيق",
+      "c": "phone"
+    },
+    {
       "id": "hammil",
       "pkg": "sa.abunawaf.hammil",
       "apk": "hammil",
