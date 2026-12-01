@@ -71,7 +71,7 @@ else fetch('/api/pp-config').then(r=>r.json()).then(c=>{
   s.onload=()=>{msg('');paypal.Buttons({
     style:{shape:'pill',label:'pay',height:45},
     createOrder:()=>post('/api/pp-order',{dev:DEV}).then(j=>{if(!j.ok){LASTERR=j;throw new Error(j.msg)}return j.id}),
-    onApprove:d=>{msg('جاري تأكيد الدفع…');return post('/api/pp-capture',{id:d.orderID}).then(j=>{if(j.ok)done(j);else msg(j.msg||'صار خطأ، تواصل معنا',1)})},
+    onApprove:d=>{msg('جاري تأكيد الدفع…');return post('/api/pp-capture',{id:d.orderID}).then(j=>{if(j.ok)done(j);else msg(j.msg||'صار خطأ، أرسل رقم شاشتك على تيك توك @azoozz1407 ونفعّلك',1)}).catch(()=>msg('انقطع الاتصال بعد الدفع، أرسل رقم شاشتك على تيك توك @azoozz1407 ونفعّلك',1))},
     onCancel:()=>msg('ألغيت الدفع، تقدر تحاول مرة ثانية'),
     onError:e=>{const j=LASTERR;msg(j?(j.msg+(j.detail?' — '+j.detail:'')):'صار خطأ في الدفع، جرّب مرة ثانية',1);LASTERR=null}
   }).render('#pp')};

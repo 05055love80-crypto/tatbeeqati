@@ -11,8 +11,10 @@ export async function onRequestPost({ request, env }) {
   let r = await pp(env, '/v2/checkout/orders/' + id + '/capture', 'POST');
   if (r.j.status !== 'COMPLETED') r = await pp(env, '/v2/checkout/orders/' + id, 'GET');
   const o = r.j, u = (o.purchase_units || [])[0] || {};
-  const cap = ((u.payments || {}).captures || []).find(c => c.status === 'COMPLETED');
-  if (o.status !== 'COMPLETED' || !cap) return json({ ok: false, msg: 'الدفع ما اكتمل' }, 402);
+  // «معلّقة» (PENDING) تعني إن الفلوس انخصمت من العميل ووصلت حسابك بس باي بال حاجزها فترة، فنعطيه الكود
+  const caps = (u.payments || {}).captures || [];
+  const cap = caps.find(c => c.status === 'COMPLETED') || caps.find(c => c.status === 'PENDING');
+  if (o.status !== 'COMPLETED' || !cap) return json({ ok: false, msg: 'الدفع ما اكتمل، أرسل رقم شاشتك ورقم العملية على تيك توك @azoozz1407 ونفعّلك' }, 402);
   if (cap.amount.currency_code !== CUR || parseFloat(cap.amount.value) < parseFloat(PRICE)) return json({ ok: false, msg: 'المبلغ ناقص' }, 402);
   const dev = cleanDev(u.custom_id || cap.custom_id); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
   const paidDay = Math.floor((Date.parse(cap.create_time || o.create_time || Date.now()) - BASE) / 864e5);
