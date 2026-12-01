@@ -16,7 +16,7 @@ var HV_PAL=[
  {k:'day',n:'نهاري فاتح',a:'#e8731f',bg:'#e6e8ec',cd:'#ffffff',bd:'#d3d6dc',tx:'#16181c',t2:'#5d6470'}
 ];
 var HV_SHAPES=[['round','دائري'],['sharp','حاد'],['glass','زجاج'],['line','إطار']];
-var HV_LFX=[['auto','تلقائي'],['orig','ألوانه الأصلية'],['white','أبيض']];
+var HV_LFX=[['orig','ألوانه الأصلية'],['white','أبيض']];
 var HV_CLOCKS=[['flip','قلّاب'],['digital','رقمي'],['analog','عقارب']];
 function hvGet(k,d){try{var v=localStorage.getItem('L_hv'+k);return v==null?d:JSON.parse(v)}catch(e){return d}}
 function hvSet(k,v){try{localStorage.setItem('L_hv'+k,JSON.stringify(v))}catch(e){}}
@@ -34,10 +34,12 @@ function hvClock(p){var c=hvGet('Clock','flip');
  var ln='<i style="position:absolute;left:0;right:0;top:50%;height:2px;background:'+p.cd+'"></i>';
  return '<div class="ltr" style="display:flex;justify-content:center;align-items:center;gap:8px;height:92px"><div style="'+b+'"><span data-hhs></span>'+ln+'</div><b style="font-size:34px;color:'+p.a+'">:</b><div style="'+b+'"><span data-mms></span>'+ln+'</div></div>'}
 function hvIsDark(s){var L=window.HV_LOGOS||[];for(var i=0;i<L.length;i++)if(L[i][0]===s)return !!L[i][3];return false}
-function hvLogoSrc(p,s){var m=hvGet('LogoFx','auto');return (m==='white'||(m==='auto'&&p.k!=='day'&&hvIsDark(s))?'logos/w/':'logos/')+s+'.webp'}
+function hvLogoSrc(p,s){return (hvGet('LogoFx','orig')==='white'?'logos/w/':'logos/')+s+'.webp'}
+/* الشعار بألوانه الأصلية: لو الشعار غامق والواجهة غامقة نحط وراه إضاءة خفيفة عشان يبان، بدون ما نغيّر لونه */
+function hvHalo(p,s){return hvGet('LogoFx','orig')!=='white'&&p.k!=='day'&&hvIsDark(s)?'drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 0 10px rgba(255,255,255,.55)) drop-shadow(0 0 26px rgba(255,255,255,.35))':'drop-shadow(0 8px 22px rgba(0,0,0,.45))'}
 function hvLogoHtml(p){var s=hvGet('Logo','');
  if(!s)return '<div style="width:300px;height:150px;border-radius:24px;border:2px dashed '+p.a+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:'+p.tx+'"><div style="font-size:22px;font-weight:700">شعار سيارتك</div><div style="font-size:15px;color:'+p.t2+'">اضغط هنا واختر من 435 شعار</div></div>';
- return '<img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;filter:drop-shadow(0 8px 22px rgba(0,0,0,.45))"><img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;transform:scaleY(-1);opacity:.16;margin-top:4px;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)">'}
+ return '<img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;filter:'+hvHalo(p,s)+'"><img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;transform:scaleY(-1);opacity:.16;margin-top:4px;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)">'}
 function hvSide(p){
  var ic=function(d){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+p.t2+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};
  var items=(S.dock||[]).slice(0,5).map(function(a){return '<div class="tap" data-dock style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center">'+dIcon(a,p.t2)+'</div>'}).join('');
@@ -126,7 +128,7 @@ function hvLogoPick(){var o=hvOv('hvLogoOv','🚗 اختر شعار سيارتك
 /* الألوان والأشكال */
 function hvStyle(){var o=hvOv('hvStyleOv','🎨 ألوان وأشكال الواجهة');var b=o.querySelector('[data-b]');
  function chip(on){return 'height:46px;padding:0 18px;border-radius:14px;border:2px solid '+(on?'#fff':'#333')+';background:'+(on?'#fff':'#16181c')+';color:'+(on?'#111':'#fff')+';font-size:16px;font-weight:700'}
- function draw(){var pk=hvGet('Pal','orange'),sh=hvGet('Shape','round'),ck=hvGet('Clock','flip'),lf=hvGet('LogoFx','auto');
+ function draw(){var pk=hvGet('Pal','orange'),sh=hvGet('Shape','round'),ck=hvGet('Clock','flip'),lf=hvGet('LogoFx','orig');if(lf==='auto')lf='orig';
   b.innerHTML='<div style="font-size:17px;opacity:.8;margin:4px 0 10px">الألوان ('+HV_PAL.length+')</div><div style="display:grid;grid-template-columns:repeat(7,1fr);gap:10px">'
    +HV_PAL.map(function(p){return '<button data-p="'+p.k+'" style="height:84px;border-radius:16px;border:3px solid '+(p.k===pk?'#fff':'transparent')+';background:'+p.bg+';display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px"><i style="width:30px;height:30px;border-radius:50%;background:'+p.a+';display:block;box-shadow:0 0 0 4px '+p.cd+'"></i><span style="font-size:13px;color:'+p.tx+'">'+p.n+'</span></button>'}).join('')+'</div>'
    +'<div style="font-size:17px;opacity:.8;margin:18px 0 10px">شكل البطاقات</div><div style="display:flex;gap:10px;flex-wrap:wrap">'+HV_SHAPES.map(function(s){return '<button data-sh="'+s[0]+'" style="'+chip(s[0]===sh)+'">'+s[1]+'</button>'}).join('')+'</div>'
