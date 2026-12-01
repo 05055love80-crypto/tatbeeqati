@@ -41,8 +41,8 @@ function hvLogoHtml(p){var s=hvGet('Logo','');
  return '<img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block"><img src="'+hvLogoSrc(p,s)+'" style="max-width:380px;max-height:150px;display:block;transform:scaleY(-1);opacity:.16;margin-top:4px;-webkit-mask-image:linear-gradient(transparent 55%,#000);mask-image:linear-gradient(transparent 55%,#000)">'}
 function hvSide(p){
  var ic=function(d){return '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="'+p.t2+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'};
- var items=(S.dock||[]).slice(0,5).map(function(a){return '<div class="tap" data-dock style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center">'+dIcon(a,p.t2)+'</div>'}).join('');
- return '<div style="position:absolute;left:10px;top:44px;bottom:10px;width:66px;'+hvCard(p)+';display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0">'
+ var items=(S.dock||[]).slice(0,6).map(function(a){return '<div class="tap" data-dock style="width:50px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center">'+(a.img?'<img src="'+a.img+'" style="width:28px;height:28px;border-radius:8px;filter:grayscale(1) '+(p.k==='day'?'brightness(.75)':'brightness(1.45)')+';opacity:.9">':dIcon(a,p.t2))+'</div>'}).join('');
+ return '<div style="position:absolute;left:10px;top:44px;bottom:52px;width:66px;'+hvCard(p)+';display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0">'
   +'<div class="tap" data-hv="style" title="الألوان والأشكال" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px">🎨</div>'
   +'<div class="tap" data-hv="logo" title="شعار السيارة" style="width:50px;height:50px;border-radius:12px;display:flex;align-items:center;justify-content:center">'+ic('M5 17h14l-1.5-6a2 2 0 0 0-2-1.5h-7a2 2 0 0 0-2 1.5z M7 17v2 M17 17v2 M7.5 14h.01 M16.5 14h.01')+'</div>'
   +items
