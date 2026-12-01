@@ -11,7 +11,7 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:#1b2a38;color:#fff;font-family:Taj,'Tajawal',system-ui,sans-serif;overflow:hidden;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-.ui{position:fixed;inset:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:14px 16px 8px;pointer-events:none}
+.ui{position:fixed;left:0;top:0;width:1024px;height:600px;transform-origin:0 0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding:14px 16px 8px;pointer-events:none}
 .main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:center;min-height:0}
 .col{display:flex;flex-direction:column;align-items:center;gap:8px;min-height:0}
 .cM{text-align:center}
@@ -106,13 +106,6 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .done{flex:none;align-self:center;min-width:140px;background:#fff;color:#16324a}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-20px);opacity:0;background:rgba(10,18,28,.88);padding:10px 18px;border-radius:16px;font-size:15px;transition:.3s;pointer-events:none;z-index:60}
 .toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-height:480px){.fc{display:none}}
-@media(max-width:760px){
-  html,body{overflow:auto}.ui{position:relative;min-height:100%;display:flex;flex-direction:column}
-  .main{grid-template-columns:minmax(0,1fr);gap:22px}
-  .speedo{width:min(260px,80vw)}
-  .dock{flex-wrap:wrap;justify-content:center}.app{width:66px}
-}
 </style>
 </head>
 <body>
@@ -204,6 +197,13 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <script>
 {
 const APP=typeof Android!=='undefined';
+/* الواجهة تتصمم على ارتفاع 600 وتتمدد بالضبط على أي شاشة */
+let UZ=1,AUTO=true;
+function fit(){const ui=document.querySelector('.ui'),sw=innerWidth,sh=innerHeight;if(!sw||!sh)return;
+  const dh=AUTO?600:600/UZ,dw=Math.max(820,Math.min(1400,Math.round(dh*sw/sh)));
+  ui.style.width=dw+'px';ui.style.height=dh+'px';ui.style.transform='scale('+(sw/dw)+','+(sh/dh)+')'}
+window.__lsOwnZoom=(z,a)=>{UZ=z||1;AUTO=!!a;fit()};
+addEventListener('resize',fit);fit();
 const HAS_BTM=()=>APP&&window.BTM;
 const $=id=>document.getElementById(id);
 const sto={get(k,d){try{const v=localStorage.getItem('J_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('J_'+k,JSON.stringify(v));return true}catch(e){return false}}};
@@ -456,7 +456,8 @@ const styles=[
    <g id="gNd"><path d="M150 168 L148 150 L150 30 L152 150 Z" fill="#f3d68a"/></g><circle cx="150" cy="150" r="12" fill="url(#g4r)"/><circle cx="150" cy="150" r="5" fill="#1a1918"/>
    <text id="gTx" x="150" y="222" text-anchor="middle" font-size="30" font-weight="500" fill="#f6ead0">0</text><text x="150" y="240" text-anchor="middle" font-size="11" fill="#c9ad6a">كم/س</text>`}
 ];
-let si=+sto.get('g',0)%styles.length;
+if(!sto.get('gmig',0)){sto.set('g',2);sto.set('gmig',1)}
+let si=+sto.get('g',2)%styles.length;
 let els={};
 function build(){const st=styles[si];G.innerHTML=st.svg.call(st);els={nd:G.querySelector('#gNd'),arc:G.querySelector('#gArc'),arcB:G.querySelector('#gArcB'),tx:G.querySelector('#gTx'),sg:[...G.querySelectorAll('.sg')]}}
 const pickSt=()=>{si=(si+1)%styles.length;build();say('شكل العداد: '+styles[si].name);sto.set('g',si)};
