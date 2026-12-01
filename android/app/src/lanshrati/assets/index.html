@@ -281,7 +281,7 @@
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
   <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
   <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
-  <button class="big" id="edBtn" style="margin:4px 0 10px">✏️ عدّل الواجهة: حرّك وكبّر أي جزء</button>
+  <button class="big" id="edBtn" style="margin:4px 0 10px">✏️ عدّل الواجهة: حرّك وكبّر وصغّر أي شي في الشاشة</button>
   <p class="l">📐 مكان اليوتيوب</p><div class="row" id="flipRow"></div>
   <p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div>
   <p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div>
@@ -1127,14 +1127,15 @@ function edDrag(ev,k,box,mode){ev.preventDefault();const {fx,fy}=stageXY(),e=edG
     edOne(k,v)};
   const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);e[k]=v;edSave(e);edApply()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
-function edStart(){if(!EDS[S.theme]){toast('هذي الواجهة لها تعديل خاص فيها من إعداداتها');return}
-  document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));ED=true;document.body.classList.add('ed');edApply();setTimeout(edDraw,60);toast('اسحب أي جزء وحرّكه، وكبّره من الدائرة اللي في زاويته')}
+function edStart(){const t=THEMES[S.theme];if(t&&t.page){location.replace(t.page+'#lsedit');return}
+  if(ED){ED=false;document.body.classList.remove('ed');$('edL').innerHTML=''}document.querySelectorAll('.ov').forEach(o=>o.classList.remove('show'));window.LSED&&LSED.start()}
+/* أزرار إضافية في شريط التعديل: إضافة تطبيق للشريط اللي تحت */
+window.LSED_extra=[['＋ تطبيق للشريط',()=>$('edAdd').onclick()]];
+window.LSED_onReset=()=>{edSave({});render()};
 $('edDone').onclick=()=>{ED=false;document.body.classList.remove('ed');$('edL').innerHTML='';nyLast='';toast('تم حفظ الواجهة ✓')};
 $('edReset').onclick=()=>{edSave({});render();toast('رجعت الواجهة مثل الأصل')};
 $('edAdd').onclick=()=>{pickIdx=S.dock.length;$('appsTitle').textContent='اختر تطبيق تضيفه للشريط';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)};
-// ضغطة طويلة على أي مكان فاضي في الواجهة تفتح التعديل
-(function(){let t=null,x0=0,y0=0;$('screen').addEventListener('pointerdown',e=>{if(ED||e.target.closest('.tap,[data-dock],button,.ytHost'))return;x0=e.clientX;y0=e.clientY;clearTimeout(t);t=setTimeout(()=>{t=null;edStart()},800)});
-  addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>12){clearTimeout(t);t=null}});addEventListener('pointerup',()=>{clearTimeout(t);t=null})})();
+// الضغطة الطويلة على الشاشة تفتح التعديل (من ed.js)
 /* ترتيب الواجهة ومقاساتها */
 function layoutApply(){const sc=$('screen');sc.classList.toggle('flip',!!st.get('flip',false));
   const w={s:.75,m:1,l:1.45}[st.get('ytw','m')]||1;sc.style.setProperty('--ytw',w);sc.style.setProperty('--ytwfr',w+'fr');
@@ -1343,5 +1344,6 @@ if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 <style>[data-topbar]{display:none!important}</style>
 <script src="ln-dock.js"></script>
 <script src="ls.js"></script>
+<script src="ed.js"></script>
 </body>
 </html>
