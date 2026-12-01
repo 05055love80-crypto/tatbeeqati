@@ -1171,7 +1171,7 @@ function ytAppRowDraw(){const R=$('ytAppRow');if(!R)return;const L=st.get('ytApp
   mk('داخل المربع',!cur,()=>{st.set('ytApp','');ytAppRowDraw();nyLast='';paintTabs();nySync();toast('رجع اليوتيوب داخل المربع')});
   L.forEach(a=>mk(a.n,a.pkg===cur,()=>{st.set('ytApp',a.pkg);ytAppRowDraw();nyLast='';paintTabs();nySync();toast('زر اليوتيوب يفتح «'+a.n+'»')},
     ()=>{st.set('ytApps',st.get('ytApps',[]).filter(x=>x.pkg!==a.pkg));if(ytApp()===a.pkg)st.set('ytApp','');ytAppRowDraw();paintTabs();toast('انشال «'+a.n+'»')}));
-  mk('＋ أضف يوتيوب',false,()=>{pickIdx=null;pickBt='yt';$('appsTitle').textContent='اختر تطبيق اليوتيوب اللي نزّلته';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)})}
+  mk('＋ أضف يوتيوب',false,()=>{$('setOv').classList.remove('show');pickIdx=null;pickBt='yt';$('appsTitle').textContent='اختر تطبيق اليوتيوب اللي نزّلته';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)})}
 function openSet(){ytAppRowDraw();const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
   rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
