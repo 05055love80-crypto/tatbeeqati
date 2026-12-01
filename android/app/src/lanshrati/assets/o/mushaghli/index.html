@@ -318,7 +318,10 @@ body.spOn .spd{display:flex}
 .spd b{font-size:clamp(18px,2.6vw,28px);font-variant-numeric:tabular-nums;direction:ltr;min-width:1.6em;text-align:center}
 .spd small{font-size:clamp(11px,1.2vw,14px);color:var(--soft);font-weight:800}
 .spd.fast b{color:#ff453a;animation:bl .8s steps(2) infinite}
-body.noSt .spd{top:6px;height:auto;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:12px}
+/* بدون الشريط العلوي: نعطي العداد سطر صغير خاص فيه فوق، عشان ما يركب على أزرار المشغّل */
+body.noSt.spOn{--stH:clamp(30px,4.6vh,40px)}
+body.noSt .spd{top:0;height:var(--stH);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+body.noSt .spd small{color:#e6ecf5}
 .ab-upd{display:block;width:100%;max-width:380px;margin:14px auto 0;height:52px;border:none;border-radius:16px;background:#3b82f6;color:#fff;font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 /* لما تطلع لتطبيق ثاني: نوقف الحركة عشان ما تثقّل الشاشة */
 .bg-paused *,.bg-paused *::before,.bg-paused *::after{animation-play-state:paused!important}
