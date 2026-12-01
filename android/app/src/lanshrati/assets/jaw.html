@@ -170,6 +170,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
         <button data-w="rain" aria-pressed="false">مطر</button>
         <span class="sep"></span>
         <button id="tBtn"><span id="tLbl">الوقت: تلقائي</span></button>
+        <button id="gBtn">شكل العداد</button>
         <label for="file">حط صورتك<input type="file" id="file" accept="image/*"></label>
         <button id="clearImg" hidden>شيل الصورة</button>
       </div>
@@ -460,8 +461,8 @@ if(!sto.get('gmig',0)){sto.set('g',2);sto.set('gmig',1)}
 let si=+sto.get('g',2)%styles.length;
 let els={};
 function build(){const st=styles[si];G.innerHTML=st.svg.call(st);els={nd:G.querySelector('#gNd'),arc:G.querySelector('#gArc'),arcB:G.querySelector('#gArcB'),tx:G.querySelector('#gTx'),sg:[...G.querySelectorAll('.sg')]}}
-const pickSt=()=>{si=(si+1)%styles.length;build();say('شكل العداد: '+styles[si].name);sto.set('g',si)};
-G.addEventListener('click',pickSt);
+const pickSt=()=>{si=(si+1)%styles.length;build();lastDraw=-1;say('شكل العداد: '+styles[si].name+' · اضغط مرة ثانية للشكل الثاني');sto.set('g',si)};
+G.addEventListener('click',pickSt);$('gBtn').addEventListener('click',pickSt);
 let shown=0,want=0,lastDraw=-1;
 function draw(v){const an=A(v),r=si===2?125:si===3?110:119;
   if(els.nd)els.nd.setAttribute('transform',`rotate(${(an+90).toFixed(2)} 150 150)`);
@@ -543,11 +544,18 @@ renderDock();
 
 /* نسخ يوتيوب */
 const ytSheet=$('ytSheet'),vlist=$('vlist');
-function availV(){if(!APP)return VERS;return VERS.filter(v=>{try{return Android.isInstalled(v.pkg)}catch(e){return true}})}
-function renderV(){const L=availV();vlist.innerHTML=L.length?L.map(v=>`<button class="ver" data-v="${v.id}" aria-pressed="${v.id===ytPick}"><span class="ic" style="background:${v.bg}"><svg viewBox="0 0 24 24">${I.play}</svg></span><span><b>${esc(v.n)}</b><small>${esc(v.d)}</small></span></button>`).join(''):'<div class="snote">ما لقيت يوتيوب في شاشتك</div>'}
+let YDEV=null;
+const isIn=p=>{if(!APP)return true;try{return !!Android.isInstalled(p)}catch(e){return true}};
+function availV(){
+  const L=VERS.map(v=>Object.assign({},v,{ok:isIn(v.pkg)}));
+  if(APP&&YDEV===null){try{YDEV=JSON.parse(Android.listApps()).filter(a=>/tube|youtube|يوتيوب|يوتوب|pipe|vanced|revanced|شوف/i.test(a.n+' '+a.pkg))}catch(e){YDEV=[]}}
+  (YDEV||[]).forEach(a=>{const pk=a.pkg.split('/')[0];if(L.some(v=>v.pkg===pk))return;L.push({id:pk,n:a.n,d:'من تطبيقات شاشتك',pkg:a.pkg,img:a.img,ok:true});
+    DEVM['p:'+pk]={n:a.n,img:a.img,pkg:a.pkg}});
+  return L.sort((a,b)=>b.ok-a.ok)}
+function renderV(){const L=availV();vlist.innerHTML=L.map(v=>`<button class="ver" data-v="${esc(v.id)}" aria-pressed="${v.id===ytPick}" style="${v.ok?'':'opacity:.55'}">${v.img?`<span class="ic"><img src="${v.img}" alt=""></span>`:`<span class="ic" style="background:${v.bg}"><svg viewBox="0 0 24 24">${I.play}</svg></span>`}<span><b>${esc(v.n)}</b><small>${v.ok?esc(v.d):'مو مثبّت في شاشتك'}</small></span></button>`).join('')}
 const openV=()=>{renderV();ytSheet.hidden=false};
-vlist.addEventListener('click',e=>{const b=e.target.closest('.ver');if(!b)return;ytPick=b.dataset.v;renderV()});
-$('vdone').addEventListener('click',()=>{ytSheet.hidden=true;sto.set('ytv',ytPick);renderDock();if(ytPick)say('زر يوتيوب يفتح: '+vName())});
+vlist.addEventListener('click',e=>{const b=e.target.closest('.ver');if(!b)return;ytPick=b.dataset.v;const v=VERS.find(x=>x.id===ytPick);if(v&&!isIn(v.pkg))say(v.n+' مو مثبّت في شاشتك، ثبّته أول');renderV()});
+$('vdone').addEventListener('click',()=>{ytSheet.hidden=true;sto.set('ytv',ytPick);if(ytPick&&DEVM['p:'+ytPick]){const d=sto.get('devm',{});d['p:'+ytPick]=DEVM['p:'+ytPick];sto.set('devm',d)}renderDock();if(ytPick)say('زر يوتيوب يفتح: '+vName())});
 ytSheet.addEventListener('click',e=>{if(e.target===ytSheet)$('vdone').click()});
 function openYt(){const v=vObj();if(!v){openV();return}if(openPkg(v.pkg))return;if(APP){say(v.n+' مو موجود، اختر نسخة ثانية');openV();return}openUrl('https://m.youtube.com')}
 $('ytVer').addEventListener('click',openV);$('ytOpen').addEventListener('click',openYt);
