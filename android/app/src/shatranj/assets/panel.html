@@ -13,6 +13,14 @@
   #ls{font-size:11px;color:#9aa3ad;margin-top:2px;display:none}
   #ls.on{display:block}
   #tip .ic{font-size:20px}
+  #alts{display:none;gap:5px;flex-wrap:wrap;margin-top:4px;font-size:12px}
+  #alts.on{display:flex}
+  #alts span{border-radius:8px;padding:2px 7px;background:#2f343d;white-space:nowrap}
+  #alts .ev{background:transparent;padding:2px 0;color:#c9d1d9}
+  #alts .m1{border:1px solid #1fb34a}#alts .m2{border:1px solid #f5a623}#alts .m3{border:1px solid #4aa3ff}
+  #warn{display:none;margin-top:4px;font-size:13px;font-weight:700;color:#ff7b72}
+  #warn.on{display:block}
+  body.compact #alts span{font-size:11px;padding:1px 5px}
   #tip.wait b{color:#ffd166}
   #tip.over b{color:#ff7b72}
   #wrap{flex-shrink:0;position:relative;width:100%;max-width:min(100%, calc(100vh - 128px));margin:0 auto;aspect-ratio:1/1}
@@ -47,7 +55,7 @@
 </style>
 </head>
 <body>
-<div id="tip"><span class="ic">♞</span><div style="flex:1"><div id="tipTxt">...</div><div id="ls"></div></div></div>
+<div id="tip"><span class="ic">♞</span><div style="flex:1"><div id="tipTxt">...</div><div id="warn"></div><div id="alts"></div><div id="ls"></div></div></div>
 <div id="wrap">
   <div id="board"></div>
   <svg id="arrows" viewBox="0 0 8 8"></svg>
@@ -70,6 +78,7 @@
 (function(){
   var E = window.Engine;
   var NAMES = {1:'البيدق',2:'الحصان',3:'الفيل',4:'الطابية',5:'الوزير',6:'الملك'};
+  var SHORT = {1:'بيدق',2:'حصان',3:'فيل',4:'طابية',5:'وزير',6:'ملك'}, VAL = {1:1,2:3,3:3,4:5,5:9,6:100};
   var POWER = [{n:'سريع',ms:500},{n:'عادي',ms:1500},{n:'قوي',ms:4000}];
   var KEY = 'chessHelper.v1';
   var st = load();
@@ -135,9 +144,67 @@
   function onResult(d){
     if (!d.move) return;
     hint = d;
-    if (d.done) { drawArrow(); tipHint(d); evalBar(d); }
+    if (d.done) { tops = d.top || []; drawArrow(); tipHint(d); evalBar(d); showAlts(d); }
     else if (d.depth >= 4) { drawArrow(); tipHint(d, true); evalBar(d); }
   }
+
+  var tops = [];
+  function moveName(u){
+    var m = find(u); if (!m) return u;
+    if (E.mFl(m) === 2) return 'تبييت';
+    return SHORT[Math.abs(pos.b[E.mF(m)])] + ' ' + E.sqName(E.mT(m));
+  }
+  function scoreTxt(o){
+    if (o.mate) return o.mate > 0 ? 'كش مات ' + o.mate : 'خطر';
+    var v = o.score / 100; return (v > 0 ? '+' : '') + v.toFixed(1);
+  }
+  function showAlts(d){
+    var el = document.getElementById('alts'), h = '';
+    var s = d.mate ? (d.mate > 0 ? 1000 : -1000) : d.score;
+    h += '<span class="ev">📊 ' + (Math.abs(s) < 40 ? 'متعادل' : s > 0 ? 'أنت متقدم ' + scoreTxt(d) : 'أنت متأخر ' + scoreTxt(d)) + '</span>';
+    if (tops.length > 1) {
+      var best = tops[0].mate ? 99999 : tops[0].score;
+      tops.forEach(function(o, i){
+        var sc = o.mate ? (o.mate > 0 ? 99999 - o.mate : -99999) : o.score, diff = best - sc;
+        var q = i === 0 ? 'الأفضل' : diff <= 30 ? 'ممتازة' : diff <= 100 ? 'جيدة' : 'مقبولة';
+        h += '<span class="m' + (i + 1) + '">' + (i + 1) + '. ' + moveName(o.move) + ' · ' + q + '</span>';
+      });
+    }
+    el.innerHTML = h; el.className = 'on';
+  }
+  function clearAlts(){ tops = []; var el = document.getElementById('alts'); el.className = ''; el.innerHTML = ''; }
+
+  // تنبيه الخطر: قطعة لك مهددة، أو الخصم يجهّز كش مات
+  function dangers(){
+    var w = document.getElementById('warn'), msg = '';
+    try {
+      var me = pos.side, f = pos.fen().split(' ');
+      if (pos.inCheck()) msg = '⚠️ انتبه: ملكك عليه كش!';
+      else {
+        f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-';
+        var q = new E.Pos().load(f.join(' ')), lg = q.legal(), cheap = {}, mate = null;
+        for (var i = 0; i < lg.length; i++) {
+          var m = lg[i], t = E.mT(m), v = pos.b[t];
+          if (v && (v > 0 ? 1 : -1) === me) { var av = VAL[Math.abs(q.b[E.mF(m)])]; if (!cheap[t] || av < cheap[t]) cheap[t] = av; }
+          q.make(m);
+          if (!mate && q.inCheck() && !q.legal().length) mate = m;
+          q.unmake();
+        }
+        if (mate) msg = '⚠️ انتبه: الخصم يهدد كش مات (' + SHORT[Math.abs(q.b[E.mF(mate)])] + ' ' + E.sqName(E.mT(mate)) + ')';
+        else {
+          var worst = -1, wv = 0;
+          Object.keys(cheap).forEach(function(k){
+            k = +k; var pv = Math.abs(pos.b[k]); if (pv === 6) return;
+            var defended = pos.attacked(k, me);
+            if ((!defended || VAL[pv] > cheap[k]) && VAL[pv] > wv) { wv = VAL[pv]; worst = k; }
+          });
+          if (worst >= 0) msg = '⚠️ انتبه: ' + NAMES[Math.abs(pos.b[worst])] + ' حقك في ' + E.sqName(worst) + ' مهدد';
+        }
+      }
+    } catch(e){ msg = ''; }
+    w.textContent = msg; w.className = msg ? 'on' : '';
+  }
+  function clearWarn(){ var w = document.getElementById('warn'); w.className = ''; w.textContent = ''; }
 
   function myTurn(){ return (pos.side === 1 ? 'w' : 'b') === st.me; }
 
@@ -145,6 +212,7 @@
     render(); drawArrow();
     var lg = pos.legal();
     if (!lg.length) {
+      clearAlts(); clearWarn();
       var mate = pos.inCheck();
       var meLost = mate && myTurn();
       tip(mate ? (meLost ? '<b>كش مات</b> — خسرت هالمرة، جرّب جديد' : '<b>كش مات! 🏆</b> فزت على الكمبيوتر') : '<b>تعادل</b> (ما فيه نقلات)', 'over', mate ? '🏁' : '🤝');
@@ -152,9 +220,10 @@
     }
     if (myTurn()) {
       tip('أفكر في أفضل نقلة لك…', 'wait', '🤔');
+      clearAlts(); dangers();
       ask();
     } else {
-      thinkId++; hint = null; drawArrow();
+      thinkId++; hint = null; clearAlts(); clearWarn(); drawArrow();
       if (window.__linked) tip('أنتظر نقلة الكمبيوتر… ⏳', 'wait', '🔗');
       else tip('دور الكمبيوتر: <b>حرّك هنا النقلة اللي سواها</b>', 'wait', '👆');
     }
@@ -216,13 +285,18 @@
   function drawArrow(){
     var svg = document.getElementById('arrows');
     if (!hint || !hint.move || !myTurn()) { svg.innerHTML = ''; return; }
-    var a = screenOf(E.sqOf(hint.move.slice(0,2))), b = screenOf(E.sqOf(hint.move.slice(2,4)));
-    var x1 = a.c + .5, y1 = a.r + .5, x2 = b.c + .5, y2 = b.r + .5;
-    var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
-    var ex = x2 - ux * .32, ey = y2 - uy * .32;
-    svg.innerHTML =
-      '<defs><marker id="ah" markerWidth="3" markerHeight="3" refX="1.4" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="#1fb34a"/></marker></defs>' +
-      '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + ex + '" y2="' + ey + '" stroke="#1fb34a" stroke-opacity=".85" stroke-width=".2" stroke-linecap="round" marker-end="url(#ah)"/>';
+    var COL = ['#1fb34a', '#f5a623', '#4aa3ff'];
+    function one(u, i){
+      var a = screenOf(E.sqOf(u.slice(0,2))), b = screenOf(E.sqOf(u.slice(2,4)));
+      var x1 = a.c + .5, y1 = a.r + .5, x2 = b.c + .5, y2 = b.r + .5;
+      var dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L;
+      var ex = x2 - ux * .32, ey = y2 - uy * .32;
+      return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + ex + '" y2="' + ey + '" stroke="' + COL[i] + '" stroke-opacity="' + (i ? .7 : .85) + '" stroke-width="' + (i ? .12 : .2) + '" stroke-linecap="round" marker-end="url(#ah' + i + ')"/>';
+    }
+    var defs = '<defs>' + COL.map(function(c, i){ return '<marker id="ah' + i + '" markerWidth="3" markerHeight="3" refX="1.4" refY="1.5" orient="auto"><path d="M0,0 L3,1.5 L0,3 z" fill="' + c + '"/></marker>'; }).join('') + '</defs>';
+    var lines = '';
+    for (var k = tops.length - 1; k >= 1; k--) if (tops[k].move !== hint.move) lines += one(tops[k].move, k);
+    svg.innerHTML = defs + lines + one(hint.move, 0);
   }
 
   boardEl.addEventListener('click', function(e){

@@ -444,6 +444,32 @@
     return res;
   }
 
+  // أفضل n نقلات مع تقييم كل وحدة (من منظور اللي عليه الدور)
+  function multi(pos, n, ms) {
+    nodes = 0; stopped = false; stopAt = Date.now() + ms;
+    var lg = pos.legal(), done = null;
+    if (lg.length < 2) return [];
+    for (var d = 1; d <= 64; d++) {
+      var sc = [];
+      for (var i = 0; i < lg.length; i++) {
+        pos.make(lg[i]);
+        var s = -search(pos, d - 1, -MATE * 2, MATE * 2, 1, true);
+        pos.unmake();
+        if (stopped) break;
+        sc.push([lg[i], s]);
+      }
+      if (sc.length === lg.length) { done = sc; lg = sc.slice().sort(function (x, y) { return y[1] - x[1]; }).map(function (x) { return x[0]; }); }
+      if (stopped || Date.now() > stopAt - ms * 0.5) break;
+    }
+    if (!done) return [];
+    done.sort(function (x, y) { return y[1] - x[1]; });
+    return done.slice(0, n).map(function (x) {
+      var o = { move: uci(x[0]), score: x[1] };
+      if (Math.abs(x[1]) > MATE - 200) o.mate = Math.ceil((MATE - Math.abs(x[1])) / 2) * (x[1] > 0 ? 1 : -1);
+      return o;
+    });
+  }
+
   function sqOf(n) { return (n.charCodeAt(1) - 49) * 16 + (n.charCodeAt(0) - 97); }
   function sqName(s) { return String.fromCharCode(97 + (s & 7)) + ((s >> 4) + 1); }
   function uci(m) { return sqName(mF(m)) + sqName(mT(m)) + (mP(m) ? ' pnbrqk'[mP(m)] : ''); }
@@ -484,7 +510,7 @@
     return 0;
   }
 
-  var api = { san: san, parseSan: parseSan, Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
+  var api = { multi: multi, san: san, parseSan: parseSan, Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
     START: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', P: P, N: N, B: B, R: R, Q: Q, K: K };
   G.Engine = api;
 
@@ -499,8 +525,19 @@
       var r = think(pos, d.ms || 1500, d.depth, function (info) {
         G.postMessage({ id: d.id, info: true, move: uci(info.move), score: info.score, depth: info.depth, mate: info.mate });
       });
+      var top = [];
+      if (r && !r.only) {
+        try {
+          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6));
+          var bu = uci(r.move), k = -1;
+          for (var j = 0; j < top.length; j++) if (top[j].move === bu) k = j;
+          var first = { move: bu, score: r.score, mate: r.mate };
+          if (k >= 0) top.splice(k, 1);
+          top = [first].concat(top).slice(0, 3);
+        } catch (er) { top = []; }
+      }
       G.postMessage({ id: d.id, done: true, move: r ? uci(r.move) : null, score: r ? r.score : 0, depth: r ? r.depth : 0,
-        mate: r && r.mate, pv: r ? r.pv.map(uci) : [] });
+        mate: r && r.mate, pv: r ? r.pv.map(uci) : [], top: top });
     };
   }
 })(typeof self !== 'undefined' ? self : this);
