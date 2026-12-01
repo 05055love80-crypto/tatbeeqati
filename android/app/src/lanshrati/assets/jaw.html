@@ -630,14 +630,16 @@ au.addEventListener('timeupdate',()=>{$('bar').style.width=(au.duration?au.curre
 $('prog').addEventListener('click',e=>{if(!au.duration)return;const r=e.currentTarget.getBoundingClientRect();au.currentTime=(e.clientX-r.left)/r.width*au.duration});
 function btPoll(){if(SRC!=='bt')return;let i={};
   if(HAS_BTM()){try{if(BTM.setBtPkg)BTM.setBtPkg(btPkg());i=JSON.parse(BTM.info())}catch(e){i={}}}
-  btI=i;
-  $('tt').textContent=i.t||(i.con?'الجوال شابك ✓':i.music?'فيه صوت شغّال':'موسيقى البلوتوث');
-  $('ta').textContent=i.t?(i.a||''):(i.con?'شغّل أغنية من جوالك':'شبّك جوالك بلوتوث');
-  const playing=!!i.t&&i.p!==false;$('icPlay').hidden=playing;$('icPause').hidden=!playing}
+  btI=i;const yt=/youtube|tube|pipe|vanced/i.test(i.pkg||'');
+  $('src').textContent=yt?'يوتيوب':'بلوتوث';
+  $('tt').textContent=i.t||(i.music?'فيه صوت شغّال':i.con?'الجوال شابك ✓':'موسيقى البلوتوث');
+  $('ta').textContent=i.t?(i.a||''):(APP&&i.perm===false?'اضغط هنا عشان يطلع اسم الأغنية':i.con?'شغّل أغنية من جوالك':'شبّك جوالك بلوتوث');
+  const playing=(!!i.t||!!i.music)&&i.p!==false;$('icPlay').hidden=playing;$('icPause').hidden=!playing}
 setInterval(btPoll,1500);
 function btOpen(){setSrc('bt');if(!APP){say('أول ما يتصل جوالك بالبلوتوث تطلع أغنيته هنا');return}
   const k=btPkg();if(k&&openPkg(k))return;if(openPkg('com.hzbhd.bluetooth'))return;
   try{Android.openSettings('android.settings.BLUETOOTH_SETTINGS')}catch(e){}}
+document.querySelector('.ph').addEventListener('click',()=>{if(SRC==='bt'&&HAS_BTM()&&btI.perm===false){say('فعّل «لانشراتي» في القائمة اللي بتطلع، وارجع');try{BTM.perm()}catch(e){}}});
 $('btBtn').addEventListener('click',()=>{if(SRC==='bt'&&!btI.t)btOpen();else setSrc('bt')});
 let btLast=0;window.onBt=s=>{if(s===0||s===10||s===20){btPoll();return}setSrc('bt');
   if(Date.now()-btLast<20000)return;btLast=Date.now();setTimeout(()=>{try{if(HAS_BTM())BTM.ctl('play')}catch(e){}},2500)};

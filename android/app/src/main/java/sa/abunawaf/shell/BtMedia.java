@@ -185,7 +185,8 @@ public class BtMedia {
             for (MediaController c : l) {
                 if (act.getPackageName().equals(c.getPackageName())) continue;
                 String cp = c.getPackageName();
-                int sc = (cp.equals(btPkg) ? 4 : 0) + (isBt(cp) ? 2 : 0) + (playing(c) ? 1 : 0);
+                // اللي شغّال الحين أولًا (يوتيوب أو بلوتوث)، بعدها برنامج البلوتوث
+                int sc = (playing(c) ? 8 : 0) + (cp.equals(btPkg) ? 4 : 0) + (isBt(cp) ? 2 : 0) + (c.getMetadata() != null ? 1 : 0);
                 if (sc > bs) { bs = sc; best = c; }
             }
             return best;
