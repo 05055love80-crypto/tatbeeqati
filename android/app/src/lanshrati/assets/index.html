@@ -314,6 +314,8 @@
 <div id="updBar"><span id="updTx"></span><button id="updGo">حدّث الحين</button><button id="updLater">لاحقًا</button></div>
 <audio id="radio" preload="none"></audio>
 
+<script src="logos.js"></script>
+<script src="hv.js"></script>
 <script>
 const APP=typeof window.Android!=='undefined';
 const $=id=>document.getElementById(id);
@@ -781,6 +783,7 @@ jaw:{n:'واجهة الجو',d:'السماء خلف الواجهة تتغير م
 hadi:{n:'ثيم هادي',d:'الواجهة الهادية بكل خياراتها، موسيقى ويوتيوب وأزرار كبيرة',f:['هادي ومريح','موسيقى','أزرار كبيرة'],pv:'linear-gradient(135deg,#0f1f24,#1c3a3f)',c:'#8fd3c1',page:'hadi.html'},
 mushaghli:{n:'مشغّلي',d:'المشغّل الكبير ويوتيوب في الواجهة، مع الأوامر الصوتية وقطعة الفحص',f:['يوتيوب','أوامر صوتية','قطعة الفحص'],pv:'linear-gradient(135deg,#1c2b57,#3a1630)',c:'#7cb7ff',page:'o/mushaghli/index.html'},
 fakhama:{n:'فخامة',d:'الأرض تدور خلف الواجهة، إضاءة حيّة ومساعد صوتي وبطاقات قيادة',f:['الأرض تدور','إضاءة حيّة','مساعد صوتي'],pv:'radial-gradient(circle at 30% 40%,#2a6fd6,#020512 70%)',c:'#f2d38a',page:'o/fakhama/index.html'},
+haval:HV_THEME,
 sayarati:{n:'سيارتي',d:'كل شي في شاشة وحدة: يوتيوب والصلاة والموسيقى والملاحة',f:['يوتيوب','الصلاة','الموسيقى'],pv:'linear-gradient(135deg,#7cc6f5,#e8f4fc)',c:'#0b3a5c',page:'o/sayarati/index.html'},
 };
 
@@ -1035,7 +1038,7 @@ function pickFor(i){pickIdx=i;pickBt=false;$('appsTitle').textContent='اختر 
 $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
-const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['jaw','orbit','qamar','sura','harir','suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
+const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['haval','jaw','orbit','qamar','sura','harir','suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
 function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
@@ -1335,7 +1338,7 @@ setTimeout(()=>{const r=st.get('resume',null);if(!r||!FEAT('resume'))return;
   if(r.k==='yt'&&NYT){boxSet('yt');const u=r.u.replace(/[&?]t=\d+s?/,'');NYT.load(u+(u.indexOf('?')>0?'&':'?')+'t='+r.c+'s');setTimeout(()=>nyRun("var v=document.querySelector('video');if(v&&v.paused)v.play()"),5000);toast('▶ كمّلت المقطع من وين وقفت')}
   else if(r.k==='ytid'&&!NYT){playYt(r.id);toast('▶ كمّلت المقطع من وين وقفت')}
   else if(r.k==='radio'&&STATIONS.length){playStation(r.i);toast('📻 رجّعت آخر محطة كنت تسمعها')}},4000);
-function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint()}
+function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint();if(S.theme==='haval')hvPaint()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')setTimeout(openThemes,300);
 setTimeout(licGuard,800);
