@@ -62,6 +62,7 @@ public class Extra {
         // الردود اللي توصل من القطعة (من أي نوع اتصال)
         final StringBuilder rx = new StringBuilder();
         volatile boolean polling;
+        volatile int session;
         volatile String state = "off";
         final Object io = new Object();
         final Set<String> unsupported = new HashSet<>();
@@ -197,6 +198,7 @@ public class Extra {
         public void connect(final String addr) {
             disconnect();
             stopScan();
+            final int my = ++session;
             status("connecting", "أتصل بالقطعة…");
             new Thread(new Runnable() { public void run() {
                 try {
@@ -205,25 +207,37 @@ public class Extra {
                     ad.cancelDiscovery();
                     BluetoothDevice d = ad.getRemoteDevice(addr);
                     String k = kind(d);
-                    log("القطعة: " + (d.getName() == null ? addr : d.getName()) + " · النوع: " + k);
+                    log("القطعة: " + (d.getName() == null ? addr : d.getName()) + " · النوع: " + ("ble".equals(k) ? "بلوتوث حديث" : "classic".equals(k) ? "بلوتوث عادي" : "dual".equals(k) ? "عادي وحديث" : "غير معروف"));
+                    // نجرّب كل طريقة اتصال، ونتأكد إن القطعة ترد فعلًا قبل ما نعتمدها
+                    String[] order = "ble".equals(k) ? new String[]{"ble"} : "classic".equals(k) ? new String[]{"classic"} : new String[]{"classic", "ble"};
                     boolean ok = false;
-                    String why = "";
-                    if (!"ble".equals(k)) {
-                        try { connectClassic(d); ok = true; }
-                        catch (Exception e) { why = e.getMessage(); log("البلوتوث العادي ما نفع: " + why); closeQuiet(); }
+                    for (String mode : order) {
+                        if (ok || session != my) break;
+                        String nm = "ble".equals(mode) ? "البلوتوث الحديث" : "البلوتوث العادي";
+                        try {
+                            status("connecting", "أجرّب " + nm + "…");
+                            if ("ble".equals(mode)) connectBle(d); else connectClassic(d);
+                            status("init", "اتصلت، أتأكد إن القطعة ترد…");
+                            String z = cmd("ATZ", 4000);
+                            log("رد القطعة على إعادة التشغيل: " + oneLine(z));
+                            if (z.trim().isEmpty()) { z = cmd("ATI", 3000); log("رد القطعة على السؤال عن نوعها: " + oneLine(z)); }
+                            if (z.trim().isEmpty()) { z = cmd("AT@1", 2000); log("محاولة ثالثة: " + oneLine(z)); }
+                            if (z.trim().isEmpty()) throw new Exception("اتصلت بس القطعة ما ردّت");
+                            ok = true;
+                            log("القطعة ترد عن طريق " + nm + " ✓");
+                        } catch (Exception e) {
+                            log(nm + " ما نفع: " + e.getMessage());
+                            closeQuiet();
+                            synchronized (rx) { rx.setLength(0); }
+                            try { Thread.sleep(600); } catch (Exception ignored) {}
+                        }
                     }
-                    if (!ok && !"classic".equals(k)) {
-                        try { connectBle(d); ok = true; }
-                        catch (Exception e) { why = e.getMessage(); log("BLE ما نفع: " + why); closeQuiet(); }
-                    }
+                    if (session != my) return;
                     if (!ok) throw new Exception("ما قبلت القطعة الاتصال. سكّر تطبيق MAXOBD نهائيًا (القطعة تقبل جهاز واحد بس) وجرّب مرة ثانية");
-                    status("init", "أجهّز القطعة…");
-                    String z = cmd("ATZ", 4000);
-                    log("ATZ → " + oneLine(z));
-                    if (z.isEmpty()) { z = cmd("ATI", 3000); log("ATI → " + oneLine(z)); }
+                    status("init", "أجهّز القطعة وأكلّم كمبيوتر السيارة…");
                     cmd("ATE0", 1500); cmd("ATL0", 1500); cmd("ATS0", 1500); cmd("ATH0", 1500); cmd("ATSP0", 1500);
                     String r = cmd("0100", 15000);
-                    log("0100 → " + oneLine(r));
+                    log("رد كمبيوتر السيارة: " + oneLine(r));
                     if (!r.replace(" ", "").contains("4100")) {
                         throw new Exception("القطعة اتصلت بس السيارة ما ردّت. شغّل السيارة (أو السويتش) وجرّب مرة ثانية");
                     }
@@ -232,6 +246,7 @@ public class Extra {
                     readCodes();
                     startPolling();
                 } catch (Exception e) {
+                    if (session != my) return;
                     closeQuiet();
                     status("off", e.getMessage() == null ? "ما قدرت أتصل بالقطعة" : e.getMessage());
                 }
@@ -239,7 +254,7 @@ public class Extra {
         }
 
         static String oneLine(String s) {
-            s = s.replace("\r", " ").replace("\n", " ").trim();
+            s = s.replace("\r", " ").replace("\n", " ").replace("NO DATA", "ما فيه بيانات").replace("UNABLE TO CONNECT", "ما قدرت توصل للسيارة").replace("CAN ERROR", "خطأ في خط السيارة").replace("BUS INIT: ...ERROR", "خطأ في خط السيارة").trim();
             return s.isEmpty() ? "(ما فيه رد)" : (s.length() > 60 ? s.substring(0, 60) + "…" : s);
         }
 
@@ -273,11 +288,11 @@ public class Extra {
             }});
             rd.setDaemon(true);
             rd.start();
-            log("اتصل بالبلوتوث العادي ✓");
+            log("اتصلت بالبلوتوث العادي");
         }
 
         void connectBle(BluetoothDevice d) throws Exception {
-            log("أجرّب BLE…");
+            log("أجرّب البلوتوث الحديث…");
             final CountDownLatch conn = new CountDownLatch(1), disc = new CountDownLatch(1), desc = new CountDownLatch(1);
             final boolean[] connected = {false};
             BluetoothGattCallback cb = new BluetoothGattCallback() {
@@ -301,7 +316,7 @@ public class Extra {
             };
             BluetoothGatt g = d.connectGatt(a, false, cb, BluetoothDevice.TRANSPORT_LE);
             gatt = g;
-            if (!conn.await(15, TimeUnit.SECONDS) || !connected[0]) throw new Exception("القطعة ما ردّت على BLE");
+            if (!conn.await(15, TimeUnit.SECONDS) || !connected[0]) throw new Exception("القطعة ما ردّت على البلوتوث الحديث");
             try { g.requestMtu(185); Thread.sleep(400); } catch (Exception ignored) {}
             if (!g.discoverServices() || !disc.await(10, TimeUnit.SECONDS)) throw new Exception("ما قدرت أقرا خدمات القطعة");
             // نختار خدمة فيها خاصية نكتب فيها وخاصية تبلّغنا بالرد
@@ -320,13 +335,13 @@ public class Extra {
                         if (n0 == null && (p & (BluetoothGattCharacteristic.PROPERTY_NOTIFY | BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) n0 = c;
                         if (w0 == null && (p & (BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)) != 0) w0 = c;
                     }
-                    if (w0 != null && n0 != null) { wc = w0; nc = n0; log("خدمة القطعة: " + su.substring(0, 8)); break; }
+                    if (w0 != null && n0 != null) { wc = w0; nc = n0; log("لقيت قناة الفحص في القطعة"); break; }
                 }
             }
             if (wc == null || nc == null) {
                 StringBuilder sb = new StringBuilder();
                 for (BluetoothGattService sv : g.getServices()) sb.append(sv.getUuid().toString(), 0, 8).append(' ');
-                throw new Exception("ما لقيت خدمة OBD في القطعة: " + sb);
+                throw new Exception("ما لقيت قناة الفحص في القطعة (" + sb.toString().trim() + ")");
             }
             g.setCharacteristicNotification(nc, true);
             BluetoothGattDescriptor de = nc.getDescriptor(CCCD);
@@ -337,7 +352,7 @@ public class Extra {
                 desc.await(5, TimeUnit.SECONDS);
             }
             wch = wc;
-            log("اتصل بـ BLE ✓");
+            log("اتصلت بالبلوتوث الحديث");
         }
 
         @JavascriptInterface
@@ -345,6 +360,7 @@ public class Extra {
 
         @JavascriptInterface
         public void disconnect() {
+            session++;
             polling = false;
             closeQuiet();
             if (!"off".equals(state)) status("off", "انفصلت القطعة");

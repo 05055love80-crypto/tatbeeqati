@@ -90,7 +90,7 @@ function gauge(){const h=health(),col=h>=85?"var(--ok)":h>=65?"var(--warn)":"var
 
 function home(){const L=S.live,c=codes(),car=CARS[S.car];
  return `<div class="top"><div><div class="sub">${new Date().toLocaleDateString("ar-SA-u-ca-gregory",{weekday:"long",day:"numeric",month:"long"})}</div><h1>${car.n}</h1></div><button class="pill" data-go="cars">تبديل السيارة</button></div>
- ${ON()?`<div class="conn ok"><span class="dot"></span><span style="flex:1">متصل بالقطعة · القراءات من سيارتك مباشرة</span></div>`:`<div class="demo"><span>${S.obd.state=="connecting"||S.obd.state=="init"?S.obd.msg:"وضع تجريبي: الأرقام هنا تجريبية. وصّل قطعة MAXOBD وتصير قراءات سيارتك."}</span><button class="pill" data-go="obd">وصّل القطعة</button></div>`}
+ ${ON()?`<div class="conn ok"><span class="dot"></span><span style="flex:1">متصل بالقطعة · القراءات من سيارتك مباشرة</span></div>`:`<div class="demo"><span>${S.obd.state=="connecting"||S.obd.state=="init"?S.obd.msg:"وضع تجريبي: الأرقام هنا تجريبية. وصّل قطعة الفحص وتصير قراءات سيارتك."}</span><button class="pill" data-go="obd">وصّل القطعة</button></div>`}
  <div class="card" style="text-align:center;margin-top:12px">${gauge()}<div style="font-weight:500">${c.length?`${c.length} أعطال تحتاج انتباه`:"ما فيه أي عطل، سيارتك سليمة"}</div><div class="sub">${ON()?(S.obd.codes?"الأعطال مقروءة من السيارة":"أقرا الأعطال…"):"آخر فحص قبل دقيقة"}</div></div>
  <div class="grid" style="margin-top:10px">${tile("البطارية",L.volt.toFixed(1),"فولت",L.volt>=13.5?1:2)}${tile("حرارة المحرك",Math.round(L.temp),"°م",L.temp<100?1:3)}${tile("الدورات",Math.round(L.rpm),"دورة")}${tile("السرعة",Math.round(L.speed),"كم/س")}</div>
  <h2>اختصارات</h2><div class="list">${row("scan",P.scan,"#0A7AFF","فحص شامل","يفحص كل أنظمة السيارة")}${row("trip",P.flag,"#2FA84F","جاهزة للسفر؟","فحص قبل الرحلة")}${row("ask",P.mic,"#8E5CF7","اسأل عن سيارتك","مساعد يجاوبك")}${row("lights",P.bulb,"#D98A00","لمبة ولعت في الطبلون","اعرف معناها")}</div>`}
@@ -142,30 +142,30 @@ function sub(){if(S.sub=="obd")return obdPage();const k=S.sub,b=`<button class="
  if(k=="cars")return b+`<h1>سياراتي</h1><div class="list" style="margin-top:12px">${CARS.map((c,i)=>`<button class="row" data-car="${i}">${ic(P.car,i==S.car?"#0A7AFF":"#8A8A90")}<span class="t">${c.n} ${c.y}<div class="d">${c.vin}</div></span>${i==S.car?"✓":""}</button>`).join("")}</div>`;
  if(k=="settings")return b+`<h1>الإعدادات</h1><h2>المظهر</h2><div class="chips">${[["light","أبيض"],["dark","ليلي"]].map(t=>`<button class="chip ${S.theme==t[0]?"on":""}" data-theme="${t[0]}">${t[1]}</button>`).join("")}</div>
  <h2>التنبيهات وأنت تسوق</h2><div class="list">${["تنبيه صوتي إذا الحرارة ارتفعت","تنبيه إذا البطارية ضعفت","تذكير بالصيانة","تنبيه نسيان الأنوار"].map(t=>`<div class="row" style="cursor:default"><span class="t">${t}</span><span class="sev s1">شغّال</span></div>`).join("")}</div>
- <h2>القطعة</h2><div class="list">${row("obd",P.scan,ON()?"#2FA84F":"#8A8A90","KONNWEI MAXOBD",ON()?"متصلة":"غير متصلة · اضغط للتوصيل")}</div>
+ <h2>القطعة</h2><div class="list">${row("obd",P.scan,ON()?"#2FA84F":"#8A8A90","قطعة الفحص (كونوي MAXOBD)",ON()?"متصلة":"غير متصلة · اضغط للتوصيل")}</div>
  <h2>أخرى</h2><div class="list"><div class="row" style="cursor:default"><span class="t">قفل التقارير بالبصمة</span><span class="sev s1">شغّال</span></div><div class="row" style="cursor:default"><span class="t">ويدجت حالة السيارة</span><span class="sev s1">متوفر</span></div><div class="row" style="cursor:default"><span class="t">التحديث التلقائي</span><span class="sev s1">شغّال</span></div></div>`;
  return b}
 
 function obdPage(){const b=`<button class="back" data-back>‹ رجوع</button>`,o=S.obd;
  if(!HAS_OBD)return b+`<h1>توصيل القطعة</h1><div class="card" style="margin-top:12px">التوصيل يشتغل من داخل التطبيق على الجوال.</div>`;
- const st={on:"متصلة ✓",connecting:"أتصل…",init:"أجهّز القطعة…",off:"غير متصلة"}[o.state]||o.state;
+ const st=(o.state=="connecting"||o.state=="init")&&o.msg?o.msg:({on:"متصلة ✓",connecting:"أتصل…",init:"أجهّز القطعة…",off:"غير متصلة"}[o.state]||o.state);
  let body="";
  if(!Obd.hasPermission())body=`<div class="card" style="margin-top:10px">التطبيق يحتاج إذن «الأجهزة القريبة» (أو «الموقع» في الجوالات القديمة) عشان يلقى القطعة ويتصل فيها.</div><button class="btn" style="margin-top:10px" data-act="perm">اسمح</button>`;
  else if(!Obd.btOn())body=`<div class="card" style="margin-top:10px">البلوتوث طافي. شغّله وارجع.</div><button class="btn" style="margin-top:10px" data-act="btset">افتح البلوتوث</button>`;
  else if(o.state=="on")body=`<div style="display:grid;gap:8px;margin-top:12px"><button class="btn" data-act="rescan">اقرا الأعطال من جديد</button><button class="btn ghost" data-act="disc" style="color:var(--bad)">افصل القطعة</button></div>`;
  else{const bonded=JSON.parse(Obd.devices()||"[]"),last=Obd.lastDevice(),busy=o.state=="connecting"||o.state=="init";
   const isObd=n=>/obd|elm|vlink|v-link|konnwei|kw\d|max|icar|vgate|car|scan|link|ios-?vlink|android-?vlink/i.test(n);
-  const K={ble:"BLE",classic:"بلوتوث عادي",dual:"عادي + BLE"};
+  const K={ble:"بلوتوث حديث",classic:"بلوتوث عادي",dual:"بلوتوث عادي وحديث"};
   const devRow=d=>`<button class="row" data-dev="${d.a}" ${busy?"disabled":""}>${ic(P.scan,isObd(d.n)?"#0A7AFF":"#8A8A90")}<span class="t">${d.n}<div class="d">${K[d.k]||""}${d.rssi?" · قريبة":""}${d.a==last?" · آخر قطعة":""}</div></span>${chev}</button>`;
   const near=o.found.filter(f=>!bonded.some(b=>b.a==f.a)).sort((x,y)=>isObd(y.n)-isObd(x.n));
   body=`<button class="btn" style="margin-top:12px" data-act="scan" ${o.scanning||busy?"disabled":""}>${o.scanning?"أدوّر على القطع… ⏳":"🔍 دوّر على القطعة"}</button>
   <h2>قطع قريبة ${near.length?"":"(اضغط «دوّر على القطعة» والقطعة مركّبة والسيارة شغّالة)"}</h2>${near.length?`<div class="list">${near.map(devRow).join("")}</div>`:""}
   <h2>أجهزة مقترنة بالجوال</h2>${bonded.length?`<div class="list">${bonded.sort((x,y)=>isObd(y.n)-isObd(x.n)).map(devRow).join("")}</div>`:`<div class="card">ما فيه أجهزة مقترنة.</div>`}
-  <div class="card" style="margin-top:10px;line-height:1.9;font-size:13px"><b>إذا ما قبلت القطعة:</b><br>١. <b>سكّر تطبيق MAXOBD نهائيًا</b> (من التطبيقات المفتوحة) — القطعة تقبل جهاز واحد بس في نفس الوقت.<br>٢. القطع الجديدة (BLE) <b>ما تحتاج اقتران</b>: لا تقرنها من الإعدادات، بس اضغط «دوّر على القطعة» واختارها من «قطع قريبة».<br>٣. إذا كانت مقترنة ولا نفعت، احذف الاقتران من إعدادات البلوتوث وجرّب البحث.<br>٤. خل السويتش شغّال.</div>
+  <div class="card" style="margin-top:10px;line-height:1.9;font-size:13px"><b>إذا ما قبلت القطعة:</b><br>١. <b>سكّر تطبيق MAXOBD نهائيًا</b> (من التطبيقات المفتوحة) — القطعة تقبل جهاز واحد بس في نفس الوقت.<br>٢. القطع الجديدة (بلوتوث حديث) <b>ما تحتاج اقتران</b>: لا تقرنها من الإعدادات، بس اضغط «دوّر على القطعة» واختارها من «قطع قريبة».<br>٣. إذا كانت مقترنة ولا نفعت، احذف الاقتران من إعدادات البلوتوث وجرّب البحث.<br>٤. خل السويتش شغّال.</div>
   <button class="btn ghost" style="margin-top:10px" data-act="btset">افتح إعدادات البلوتوث</button>`}
  const lg=o.log.length?`<h2>سجل الاتصال</h2><div class="card" style="font-size:12px;line-height:1.8;direction:rtl;white-space:pre-wrap;user-select:all">${o.log.slice(-14).join("\n")}</div>${window.Android&&Android.share?`<button class="btn ghost" style="margin-top:8px" data-act="sharelog">أرسل السجل</button>`:""}`:"";
  body+=lg;
- return b+`<h1>توصيل القطعة</h1><div class="sub">KONNWEI MAXOBD أو أي قطعة ELM327 بلوتوث</div><div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>الحالة</span><b style="color:${o.state=="on"?"var(--ok)":"var(--mut)"}">${st}</b></div>${o.msg&&o.state=="off"?`<div class="ans">${o.msg}</div>`:""}${body}`}
+ return b+`<h1>توصيل القطعة</h1><div class="sub">قطعة كونوي (MAXOBD) أو أي قطعة فحص بلوتوث</div><div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>الحالة</span><b style="color:${o.state=="on"?"var(--ok)":"var(--mut)"}">${st}</b></div>${o.msg&&o.state=="off"?`<div class="ans">${o.msg}</div>`:""}${(o.state=="connecting"||o.state=="init")?`<div class="card" style="margin-top:10px;font-size:13px;line-height:1.9">${o.log.slice(-5).map(l=>l.replace(/^\S+\s+/,"")).join("<br>")||"…"}</div><button class="btn ghost" style="margin-top:8px;color:var(--bad)" data-act="disc">إلغاء</button>`:""}${body}`}
 function reportText(){const c=codes(),car=CARS[S.car];return `تقرير فحص — ${car.n} ${car.y}
 التاريخ: ${new Date().toLocaleDateString("ar-SA-u-ca-gregory")}
 صحة السيارة: ${health()} من 100
