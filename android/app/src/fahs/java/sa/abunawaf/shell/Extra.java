@@ -218,21 +218,18 @@ public class Extra {
                             status("connecting", "أجرّب " + nm + "…");
                             if ("ble".equals(mode)) connectBle(d); else connectClassic(d);
                             status("init", "اتصلت، أتأكد إن القطعة ترد…");
-                            String z = cmd("ATZ", 4000);
-                            log("رد القطعة على إعادة التشغيل: " + oneLine(z));
-                            if (z.trim().isEmpty()) { z = cmd("ATI", 3000); log("رد القطعة على السؤال عن نوعها: " + oneLine(z)); }
-                            if (z.trim().isEmpty()) { z = cmd("AT@1", 2000); log("محاولة ثالثة: " + oneLine(z)); }
-                            if (z.trim().isEmpty()) throw new Exception("اتصلت بس القطعة ما ردّت");
-                            // بعد إعادة التشغيل القطعة تحتاج لحظة، وبعدها نتأكد إنها لسا ترد على أمر ثاني
-                            try { Thread.sleep(1200); } catch (Exception ignored) {}
-                            synchronized (rx) { rx.setLength(0); }
-                            String e0 = cmdRetry("ATE0", 3000);
-                            log("رد القطعة على إيقاف التكرار: " + oneLine(e0));
-                            if (e0.trim().isEmpty()) {
-                                String i0 = cmdRetry("ATI", 3000);
-                                log("رد القطعة على السؤال عن نوعها: " + oneLine(i0));
-                                if (i0.trim().isEmpty()) throw new Exception("القطعة ردّت مرة وحدة وبعدها سكتت");
+                            // قطع MAXOBD تطفي نفسها إذا انرسل لها أمر إعادة التشغيل (ATZ): ترد مرة وبعدها تسكت.
+                            // عشان كذا ما نرسله أبدًا، ونرجّع الإعدادات الأصلية بأمر ATD اللي ما يطفيها
+                            boolean alive = handshake();
+                            if (!alive && session == my) {
+                                log("القطعة سكتت، أفصل وأرجع أتصل فيها…");
+                                closeQuiet();
+                                synchronized (rx) { rx.setLength(0); }
+                                try { Thread.sleep(3000); } catch (Exception ignored) {}
+                                if ("ble".equals(mode)) connectBle(d); else connectClassic(d);
+                                alive = handshake();
                             }
+                            if (!alive) throw new Exception("القطعة ردّت مرة وحدة وبعدها سكتت");
                             ok = true;
                             log("القطعة ترد عن طريق " + nm + " ✓");
                         } catch (Exception e) {
@@ -284,6 +281,19 @@ public class Extra {
                     status("off", e.getMessage() == null ? "ما قدرت أتصل بالقطعة" : e.getMessage());
                 }
             }}).start();
+        }
+
+        /** يتأكد إن القطعة ترد على أكثر من أمر بدون ما يعيد تشغيلها */
+        boolean handshake() throws Exception {
+            cmd("", 800); // ينظّف أي بقايا في القطعة
+            String i = cmdRetry("ATI", 3000);
+            log("رد القطعة على السؤال عن نوعها: " + oneLine(i));
+            if (i.trim().isEmpty()) return false;
+            String dflt = cmdRetry("ATD", 3000);
+            log("رد القطعة على الإعدادات الأصلية: " + oneLine(dflt));
+            String e0 = cmdRetry("ATE0", 3000);
+            log("رد القطعة على إيقاف التكرار: " + oneLine(e0));
+            return !e0.trim().isEmpty() || !dflt.trim().isEmpty();
         }
 
         static String oneLine(String s) {
@@ -428,6 +438,8 @@ public class Extra {
         String cmd(String c, long timeout) throws Exception {
             synchronized (io) {
                 if (out == null && wch == null) throw new Exception("القطعة مو متصلة");
+                // بعض القطع الرخيصة تحتاج لحظة بين أمر وأمر وإلا تضيّع الأمر الثاني
+                try { Thread.sleep(80); } catch (Exception ignored) {}
                 synchronized (rx) { rx.setLength(0); }
                 send((c + "\r").getBytes("US-ASCII"));
                 long end = System.currentTimeMillis() + timeout;
