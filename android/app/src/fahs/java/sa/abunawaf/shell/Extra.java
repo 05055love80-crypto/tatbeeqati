@@ -5,9 +5,21 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
+import android.bluetooth.BluetoothGattCharacteristic;
+import android.bluetooth.BluetoothGattDescriptor;
+import android.bluetooth.BluetoothGattService;
+import android.bluetooth.BluetoothProfile;
 import android.bluetooth.BluetoothSocket;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
+import android.bluetooth.le.ScanSettings;
 import android.content.pm.PackageManager;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 
@@ -19,14 +31,18 @@ import java.io.OutputStream;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 /**
- * جسر فحص سيارتي: يتكلم مع قطعة OBD بلوتوث (ELM327 مثل KONNWEI MAXOBD) والصفحة تستخدمه من window.Obd.
+ * جسر فحص سيارتي: يتكلم مع قطعة OBD (ELM327 مثل KONNWEI MAXOBD) والصفحة تستخدمه من window.Obd.
+ * يدعم البلوتوث العادي (SPP) والبلوتوث منخفض الطاقة (BLE) اللي تستخدمه أغلب القطع الجديدة.
  * الأحداث ترجع للصفحة عن طريق obdEvent({...}).
  */
 @SuppressLint("MissingPermission")
 public class Extra {
     static final UUID SPP = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
+    static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
 
     public static void attach(final Activity a, final WebView w) {
         w.addJavascriptInterface(new Js(a, w), "Obd");
@@ -35,14 +51,23 @@ public class Extra {
     static class Js {
         final Activity a;
         final WebView w;
+        // البلوتوث العادي
         volatile BluetoothSocket sock;
         volatile InputStream in;
         volatile OutputStream out;
+        // BLE
+        volatile BluetoothGatt gatt;
+        volatile BluetoothGattCharacteristic wch;
+        volatile CountDownLatch wLatch;
+        // الردود اللي توصل من القطعة (من أي نوع اتصال)
+        final StringBuilder rx = new StringBuilder();
         volatile boolean polling;
         volatile String state = "off";
         final Object io = new Object();
         final Set<String> unsupported = new HashSet<>();
         Thread poller;
+        ScanCallback scanCb;
+        final Handler ui = new Handler(Looper.getMainLooper());
 
         Js(Activity a, WebView w) { this.a = a; this.w = w; }
 
@@ -56,21 +81,34 @@ public class Extra {
             try { emit(new JSONObject().put("type", "state").put("state", s).put("msg", msg == null ? "" : msg)); } catch (Exception ignored) {}
         }
 
+        void log(String m) {
+            try { emit(new JSONObject().put("type", "log").put("msg", m)); } catch (Exception ignored) {}
+        }
+
+        boolean perm(String p) { return a.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED; }
+
         boolean hasPerm() {
             if (Build.VERSION.SDK_INT < 31) return true;
-            return a.checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED;
+            return perm(Manifest.permission.BLUETOOTH_CONNECT);
+        }
+
+        boolean canScan() {
+            if (Build.VERSION.SDK_INT >= 31) return perm(Manifest.permission.BLUETOOTH_SCAN) && perm(Manifest.permission.BLUETOOTH_CONNECT);
+            return perm(Manifest.permission.ACCESS_FINE_LOCATION);
         }
 
         @JavascriptInterface
         public String state() { return state; }
 
         @JavascriptInterface
-        public boolean hasPermission() { return hasPerm(); }
+        public boolean hasPermission() { return hasPerm() && canScan(); }
 
         @JavascriptInterface
         public void askPermission() {
-            if (Build.VERSION.SDK_INT >= 31)
-                a.runOnUiThread(new Runnable() { public void run() { a.requestPermissions(new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, 7301); } });
+            final String[] p = Build.VERSION.SDK_INT >= 31
+                    ? new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}
+                    : new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+            a.runOnUiThread(new Runnable() { public void run() { a.requestPermissions(p, 7301); } });
         }
 
         @JavascriptInterface
@@ -84,7 +122,14 @@ public class Extra {
             try { a.startActivity(new android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS)); } catch (Exception ignored) {}
         }
 
-        /** القطع المقترنة بالجوال: [{n:الاسم, a:العنوان}] */
+        static String kind(BluetoothDevice d) {
+            try {
+                int t = d.getType();
+                return t == BluetoothDevice.DEVICE_TYPE_LE ? "ble" : t == BluetoothDevice.DEVICE_TYPE_DUAL ? "dual" : t == BluetoothDevice.DEVICE_TYPE_CLASSIC ? "classic" : "?";
+            } catch (Exception e) { return "?"; }
+        }
+
+        /** القطع المقترنة بالجوال: [{n:الاسم, a:العنوان, k:النوع}] */
         @JavascriptInterface
         public String devices() {
             JSONArray r = new JSONArray();
@@ -94,15 +139,64 @@ public class Extra {
                 if (ad == null) return r.toString();
                 for (BluetoothDevice d : ad.getBondedDevices()) {
                     String n = d.getName() == null ? d.getAddress() : d.getName();
-                    r.put(new JSONObject().put("n", n).put("a", d.getAddress()));
+                    r.put(new JSONObject().put("n", n).put("a", d.getAddress()).put("k", kind(d)));
                 }
             } catch (Exception ignored) {}
             return r.toString();
         }
 
+        /** يدوّر على القطع القريبة (BLE) لمدة 12 ثانية، وكل قطعة يلقاها ترجع حدث found */
+        @JavascriptInterface
+        public void scan() {
+            a.runOnUiThread(new Runnable() { public void run() {
+                try {
+                    BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+                    if (ad == null || !ad.isEnabled()) { log("البلوتوث طافي"); return; }
+                    final BluetoothLeScanner sc = ad.getBluetoothLeScanner();
+                    if (sc == null) { log("الجوال ما يدعم البحث"); return; }
+                    stopScan();
+                    final Set<String> seen = new HashSet<>();
+                    scanCb = new ScanCallback() {
+                        @Override public void onScanResult(int t, ScanResult r) {
+                            try {
+                                BluetoothDevice d = r.getDevice();
+                                String n = d.getName();
+                                if (n == null && r.getScanRecord() != null) n = r.getScanRecord().getDeviceName();
+                                if (n == null || !seen.add(d.getAddress())) return;
+                                emit(new JSONObject().put("type", "found").put("n", n).put("a", d.getAddress()).put("k", "ble").put("rssi", r.getRssi()));
+                            } catch (Exception ignored) {}
+                        }
+                        @Override public void onScanFailed(int code) { log("فشل البحث (" + code + ")"); emitScan(false); }
+                    };
+                    ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
+                    sc.startScan(null, st, scanCb);
+                    emitScan(true);
+                    log("أدوّر على القطع القريبة…");
+                    ui.postDelayed(new Runnable() { public void run() { stopScan(); } }, 12000);
+                } catch (Exception e) { log("ما قدرت أدوّر: " + e.getMessage()); emitScan(false); }
+            }});
+        }
+
+        void emitScan(boolean on) {
+            try { emit(new JSONObject().put("type", "scan").put("on", on)); } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
+        public void stopScan() {
+            try {
+                if (scanCb != null) {
+                    BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
+                    if (ad != null && ad.getBluetoothLeScanner() != null) ad.getBluetoothLeScanner().stopScan(scanCb);
+                    scanCb = null;
+                    emitScan(false);
+                }
+            } catch (Exception ignored) {}
+        }
+
         @JavascriptInterface
         public void connect(final String addr) {
             disconnect();
+            stopScan();
             status("connecting", "أتصل بالقطعة…");
             new Thread(new Runnable() { public void run() {
                 try {
@@ -110,26 +204,28 @@ public class Extra {
                     if (ad == null) throw new Exception("الجوال ما فيه بلوتوث");
                     ad.cancelDiscovery();
                     BluetoothDevice d = ad.getRemoteDevice(addr);
-                    BluetoothSocket s;
-                    try {
-                        s = d.createRfcommSocketToServiceRecord(SPP);
-                        s.connect();
-                    } catch (Exception e1) {
-                        try {
-                            s = d.createInsecureRfcommSocketToServiceRecord(SPP);
-                            s.connect();
-                        } catch (Exception e2) {
-                            s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
-                            s.connect();
-                        }
+                    String k = kind(d);
+                    log("القطعة: " + (d.getName() == null ? addr : d.getName()) + " · النوع: " + k);
+                    boolean ok = false;
+                    String why = "";
+                    if (!"ble".equals(k)) {
+                        try { connectClassic(d); ok = true; }
+                        catch (Exception e) { why = e.getMessage(); log("البلوتوث العادي ما نفع: " + why); closeQuiet(); }
                     }
-                    sock = s; in = s.getInputStream(); out = s.getOutputStream();
+                    if (!ok && !"classic".equals(k)) {
+                        try { connectBle(d); ok = true; }
+                        catch (Exception e) { why = e.getMessage(); log("BLE ما نفع: " + why); closeQuiet(); }
+                    }
+                    if (!ok) throw new Exception("ما قبلت القطعة الاتصال. سكّر تطبيق MAXOBD نهائيًا (القطعة تقبل جهاز واحد بس) وجرّب مرة ثانية");
                     status("init", "أجهّز القطعة…");
-                    cmd("ATZ", 3000);
+                    String z = cmd("ATZ", 4000);
+                    log("ATZ → " + oneLine(z));
+                    if (z.isEmpty()) { z = cmd("ATI", 3000); log("ATI → " + oneLine(z)); }
                     cmd("ATE0", 1500); cmd("ATL0", 1500); cmd("ATS0", 1500); cmd("ATH0", 1500); cmd("ATSP0", 1500);
-                    String r = cmd("0100", 12000);
-                    if (r == null || !r.replace(" ", "").contains("4100")) {
-                        throw new Exception("القطعة اتصلت بس السيارة ما ردّت. شغّل السيارة (سويتش) وجرّب مرة ثانية");
+                    String r = cmd("0100", 15000);
+                    log("0100 → " + oneLine(r));
+                    if (!r.replace(" ", "").contains("4100")) {
+                        throw new Exception("القطعة اتصلت بس السيارة ما ردّت. شغّل السيارة (أو السويتش) وجرّب مرة ثانية");
                     }
                     a.getSharedPreferences("obd", 0).edit().putString("last", addr).apply();
                     status("on", "متصل");
@@ -140,6 +236,108 @@ public class Extra {
                     status("off", e.getMessage() == null ? "ما قدرت أتصل بالقطعة" : e.getMessage());
                 }
             }}).start();
+        }
+
+        static String oneLine(String s) {
+            s = s.replace("\r", " ").replace("\n", " ").trim();
+            return s.isEmpty() ? "(ما فيه رد)" : (s.length() > 60 ? s.substring(0, 60) + "…" : s);
+        }
+
+        void connectClassic(BluetoothDevice d) throws Exception {
+            log("أجرّب البلوتوث العادي…");
+            BluetoothSocket s;
+            try {
+                s = d.createRfcommSocketToServiceRecord(SPP);
+                s.connect();
+            } catch (Exception e1) {
+                try {
+                    s = d.createInsecureRfcommSocketToServiceRecord(SPP);
+                    s.connect();
+                } catch (Exception e2) {
+                    s = (BluetoothSocket) d.getClass().getMethod("createRfcommSocket", int.class).invoke(d, 1);
+                    s.connect();
+                }
+            }
+            sock = s; in = s.getInputStream(); out = s.getOutputStream();
+            final InputStream is = in;
+            Thread rd = new Thread(new Runnable() { public void run() {
+                byte[] buf = new byte[256];
+                try {
+                    while (true) {
+                        int n = is.read(buf);
+                        if (n < 0) break;
+                        synchronized (rx) { rx.append(new String(buf, 0, n, "ISO-8859-1")); rx.notifyAll(); }
+                    }
+                } catch (Exception ignored) {}
+                if (in == is) { boolean was = polling; polling = false; closeQuiet(); if (was) status("off", "انقطع الاتصال بالقطعة"); }
+            }});
+            rd.setDaemon(true);
+            rd.start();
+            log("اتصل بالبلوتوث العادي ✓");
+        }
+
+        void connectBle(BluetoothDevice d) throws Exception {
+            log("أجرّب BLE…");
+            final CountDownLatch conn = new CountDownLatch(1), disc = new CountDownLatch(1), desc = new CountDownLatch(1);
+            final boolean[] connected = {false};
+            BluetoothGattCallback cb = new BluetoothGattCallback() {
+                @Override public void onConnectionStateChange(BluetoothGatt g, int st, int ns) {
+                    if (ns == BluetoothProfile.STATE_CONNECTED) { connected[0] = true; conn.countDown(); }
+                    else if (ns == BluetoothProfile.STATE_DISCONNECTED) {
+                        conn.countDown(); disc.countDown(); desc.countDown();
+                        if (gatt == g && polling) { polling = false; closeQuiet(); status("off", "انقطع الاتصال بالقطعة"); }
+                    }
+                }
+                @Override public void onServicesDiscovered(BluetoothGatt g, int st) { disc.countDown(); }
+                @Override public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor de, int st) { desc.countDown(); }
+                @Override public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic c, int st) {
+                    CountDownLatch l = wLatch; if (l != null) l.countDown();
+                }
+                @Override public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
+                    byte[] v = c.getValue();
+                    if (v == null) return;
+                    try { synchronized (rx) { rx.append(new String(v, "ISO-8859-1")); rx.notifyAll(); } } catch (Exception ignored) {}
+                }
+            };
+            BluetoothGatt g = d.connectGatt(a, false, cb, BluetoothDevice.TRANSPORT_LE);
+            gatt = g;
+            if (!conn.await(15, TimeUnit.SECONDS) || !connected[0]) throw new Exception("القطعة ما ردّت على BLE");
+            try { g.requestMtu(185); Thread.sleep(400); } catch (Exception ignored) {}
+            if (!g.discoverServices() || !disc.await(10, TimeUnit.SECONDS)) throw new Exception("ما قدرت أقرا خدمات القطعة");
+            // نختار خدمة فيها خاصية نكتب فيها وخاصية تبلّغنا بالرد
+            BluetoothGattCharacteristic wc = null, nc = null;
+            String[] pref = {"fff0", "ffe0", "18f0", "e7810a71", "ffb0", "fee7", "49535343"};
+            for (int pass = 0; pass < 2 && (wc == null || nc == null); pass++) {
+                for (BluetoothGattService sv : g.getServices()) {
+                    String su = sv.getUuid().toString().toLowerCase();
+                    if (su.startsWith("00001800") || su.startsWith("00001801") || su.startsWith("0000180a") || su.startsWith("0000180f")) continue;
+                    boolean preferred = false;
+                    for (String p : pref) if (su.startsWith(p) || su.startsWith("0000" + p)) preferred = true;
+                    if (pass == 0 && !preferred) continue;
+                    BluetoothGattCharacteristic w0 = null, n0 = null;
+                    for (BluetoothGattCharacteristic c : sv.getCharacteristics()) {
+                        int p = c.getProperties();
+                        if (n0 == null && (p & (BluetoothGattCharacteristic.PROPERTY_NOTIFY | BluetoothGattCharacteristic.PROPERTY_INDICATE)) != 0) n0 = c;
+                        if (w0 == null && (p & (BluetoothGattCharacteristic.PROPERTY_WRITE | BluetoothGattCharacteristic.PROPERTY_WRITE_NO_RESPONSE)) != 0) w0 = c;
+                    }
+                    if (w0 != null && n0 != null) { wc = w0; nc = n0; log("خدمة القطعة: " + su.substring(0, 8)); break; }
+                }
+            }
+            if (wc == null || nc == null) {
+                StringBuilder sb = new StringBuilder();
+                for (BluetoothGattService sv : g.getServices()) sb.append(sv.getUuid().toString(), 0, 8).append(' ');
+                throw new Exception("ما لقيت خدمة OBD في القطعة: " + sb);
+            }
+            g.setCharacteristicNotification(nc, true);
+            BluetoothGattDescriptor de = nc.getDescriptor(CCCD);
+            if (de != null) {
+                boolean ind = (nc.getProperties() & BluetoothGattCharacteristic.PROPERTY_NOTIFY) == 0;
+                de.setValue(ind ? BluetoothGattDescriptor.ENABLE_INDICATION_VALUE : BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE);
+                g.writeDescriptor(de);
+                desc.await(5, TimeUnit.SECONDS);
+            }
+            wch = wc;
+            log("اتصل بـ BLE ✓");
         }
 
         @JavascriptInterface
@@ -155,26 +353,47 @@ public class Extra {
         void closeQuiet() {
             try { if (sock != null) sock.close(); } catch (Exception ignored) {}
             sock = null; in = null; out = null;
+            try { if (gatt != null) { gatt.disconnect(); gatt.close(); } } catch (Exception ignored) {}
+            gatt = null; wch = null;
+        }
+
+        void send(byte[] b) throws Exception {
+            if (out != null) { out.write(b); out.flush(); return; }
+            BluetoothGatt g = gatt; BluetoothGattCharacteristic c = wch;
+            if (g == null || c == null) throw new Exception("القطعة مو متصلة");
+            boolean noResp = (c.getProperties() & BluetoothGattCharacteristic.PROPERTY_WRITE) == 0;
+            c.setWriteType(noResp ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT);
+            for (int i = 0; i < b.length; i += 20) {
+                byte[] part = java.util.Arrays.copyOfRange(b, i, Math.min(b.length, i + 20));
+                c.setValue(part);
+                CountDownLatch l = new CountDownLatch(1);
+                wLatch = l;
+                boolean ok = false;
+                for (int t = 0; t < 5 && !ok; t++) { ok = g.writeCharacteristic(c); if (!ok) Thread.sleep(60); }
+                if (!ok) throw new Exception("ما قدرت أرسل للقطعة");
+                l.await(noResp ? 100 : 1500, TimeUnit.MILLISECONDS);
+            }
         }
 
         /** يرسل أمر للقطعة ويرجع الرد لين تطلع علامة > */
         String cmd(String c, long timeout) throws Exception {
             synchronized (io) {
-                if (out == null || in == null) throw new Exception("القطعة مو متصلة");
-                while (in.available() > 0) in.read();
-                out.write((c + "\r").getBytes("US-ASCII"));
-                out.flush();
-                StringBuilder sb = new StringBuilder();
+                if (out == null && wch == null) throw new Exception("القطعة مو متصلة");
+                synchronized (rx) { rx.setLength(0); }
+                send((c + "\r").getBytes("US-ASCII"));
                 long end = System.currentTimeMillis() + timeout;
-                while (System.currentTimeMillis() < end) {
-                    if (in.available() > 0) {
-                        int ch = in.read();
-                        if (ch < 0) throw new Exception("انقطع الاتصال");
-                        if (ch == '>') break;
-                        sb.append((char) ch);
-                    } else Thread.sleep(10);
+                String res = "";
+                synchronized (rx) {
+                    while (true) {
+                        int i = rx.indexOf(">");
+                        if (i >= 0) { res = rx.substring(0, i); rx.delete(0, i + 1); break; }
+                        long left = end - System.currentTimeMillis();
+                        if (left <= 0) { res = rx.toString(); rx.setLength(0); break; }
+                        rx.wait(Math.min(left, 200));
+                    }
                 }
-                return sb.toString().replace("SEARCHING...", "").trim();
+                if (out == null && wch == null) throw new Exception("انقطع الاتصال");
+                return res.replace("SEARCHING...", "").replace("\u0000", "").trim();
             }
         }
 

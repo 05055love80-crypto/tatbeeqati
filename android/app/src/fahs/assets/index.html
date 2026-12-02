@@ -60,7 +60,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 const VER=(window.Android&&Android.version&&Android.version())||"1.0";
 const $=s=>document.querySelector(s);
 const HAS_OBD=!!window.Obd;
-const S={obd:{state:"off",msg:"",codes:null,devs:[],live:false,distClear:null,runSec:null,vin:"",clearMsg:""},tab:"home",sub:null,car:0,gauge:"رقمي",theme:"light",confirm:false,cleared:false,ans:"",race:null,lightAns:"",
+const S={obd:{found:[],scanning:false,log:[],state:"off",msg:"",codes:null,devs:[],live:false,distClear:null,runSec:null,vin:"",clearMsg:""},tab:"home",sub:null,car:0,gauge:"رقمي",theme:"light",confirm:false,cleared:false,ans:"",race:null,lightAns:"",
  live:{rpm:820,speed:0,temp:88,volt:14.1,load:22,maf:3.4,fuel:61,iat:34,trans:72,o2:0.45,throttle:14},hist:{rpm:[],temp:[],speed:[]},
  trip:{km:0,l:0},score:86,engineH:1342};
 const CARS=[{n:"تويوتا كامري",y:2020,vin:"4T1B11HK5LU******"},{n:"هيونداي سوناتا",y:2018,vin:"5NPE34AF4JH******"}];
@@ -150,13 +150,21 @@ function obdPage(){const b=`<button class="back" data-back>‹ رجوع</button>
  if(!HAS_OBD)return b+`<h1>توصيل القطعة</h1><div class="card" style="margin-top:12px">التوصيل يشتغل من داخل التطبيق على الجوال.</div>`;
  const st={on:"متصلة ✓",connecting:"أتصل…",init:"أجهّز القطعة…",off:"غير متصلة"}[o.state]||o.state;
  let body="";
- if(!Obd.hasPermission())body=`<div class="card" style="margin-top:10px">التطبيق يحتاج إذن «الأجهزة القريبة» عشان يشوف القطعة.</div><button class="btn" style="margin-top:10px" data-act="perm">اسمح</button>`;
+ if(!Obd.hasPermission())body=`<div class="card" style="margin-top:10px">التطبيق يحتاج إذن «الأجهزة القريبة» (أو «الموقع» في الجوالات القديمة) عشان يلقى القطعة ويتصل فيها.</div><button class="btn" style="margin-top:10px" data-act="perm">اسمح</button>`;
  else if(!Obd.btOn())body=`<div class="card" style="margin-top:10px">البلوتوث طافي. شغّله وارجع.</div><button class="btn" style="margin-top:10px" data-act="btset">افتح البلوتوث</button>`;
  else if(o.state=="on")body=`<div style="display:grid;gap:8px;margin-top:12px"><button class="btn" data-act="rescan">اقرا الأعطال من جديد</button><button class="btn ghost" data-act="disc" style="color:var(--bad)">افصل القطعة</button></div>`;
- else{const devs=JSON.parse(Obd.devices()||"[]"),last=Obd.lastDevice();
-  body=`<h2>اختر القطعة من الأجهزة المقترنة</h2>${devs.length?`<div class="list">${devs.map(d=>`<button class="row" data-dev="${d.a}">${ic(P.scan,/obd|elm|vlink|konnwei|kw|max/i.test(d.n)?"#0A7AFF":"#8A8A90")}<span class="t">${d.n}<div class="d">${d.a}${d.a==last?" · آخر قطعة":""}</div></span>${chev}</button>`).join("")}</div>`:`<div class="card">ما فيه أجهزة مقترنة.</div>`}
-  <div class="card" style="margin-top:10px;line-height:1.9;font-size:13px"><b>أول مرة؟</b><br>١. ركّب القطعة في منفذ OBD تحت الدركسون.<br>٢. شغّل السيارة (أو السويتش).<br>٣. من إعدادات البلوتوث اقترن بالقطعة (الرمز غالبًا 1234 أو 0000).<br>٤. ارجع هنا واختر القطعة.</div>
+ else{const bonded=JSON.parse(Obd.devices()||"[]"),last=Obd.lastDevice(),busy=o.state=="connecting"||o.state=="init";
+  const isObd=n=>/obd|elm|vlink|v-link|konnwei|kw\d|max|icar|vgate|car|scan|link|ios-?vlink|android-?vlink/i.test(n);
+  const K={ble:"BLE",classic:"بلوتوث عادي",dual:"عادي + BLE"};
+  const devRow=d=>`<button class="row" data-dev="${d.a}" ${busy?"disabled":""}>${ic(P.scan,isObd(d.n)?"#0A7AFF":"#8A8A90")}<span class="t">${d.n}<div class="d">${K[d.k]||""}${d.rssi?" · قريبة":""}${d.a==last?" · آخر قطعة":""}</div></span>${chev}</button>`;
+  const near=o.found.filter(f=>!bonded.some(b=>b.a==f.a)).sort((x,y)=>isObd(y.n)-isObd(x.n));
+  body=`<button class="btn" style="margin-top:12px" data-act="scan" ${o.scanning||busy?"disabled":""}>${o.scanning?"أدوّر على القطع… ⏳":"🔍 دوّر على القطعة"}</button>
+  <h2>قطع قريبة ${near.length?"":"(اضغط «دوّر على القطعة» والقطعة مركّبة والسيارة شغّالة)"}</h2>${near.length?`<div class="list">${near.map(devRow).join("")}</div>`:""}
+  <h2>أجهزة مقترنة بالجوال</h2>${bonded.length?`<div class="list">${bonded.sort((x,y)=>isObd(y.n)-isObd(x.n)).map(devRow).join("")}</div>`:`<div class="card">ما فيه أجهزة مقترنة.</div>`}
+  <div class="card" style="margin-top:10px;line-height:1.9;font-size:13px"><b>إذا ما قبلت القطعة:</b><br>١. <b>سكّر تطبيق MAXOBD نهائيًا</b> (من التطبيقات المفتوحة) — القطعة تقبل جهاز واحد بس في نفس الوقت.<br>٢. القطع الجديدة (BLE) <b>ما تحتاج اقتران</b>: لا تقرنها من الإعدادات، بس اضغط «دوّر على القطعة» واختارها من «قطع قريبة».<br>٣. إذا كانت مقترنة ولا نفعت، احذف الاقتران من إعدادات البلوتوث وجرّب البحث.<br>٤. خل السويتش شغّال.</div>
   <button class="btn ghost" style="margin-top:10px" data-act="btset">افتح إعدادات البلوتوث</button>`}
+ const lg=o.log.length?`<h2>سجل الاتصال</h2><div class="card" style="font-size:12px;line-height:1.8;direction:rtl;white-space:pre-wrap;user-select:all">${o.log.slice(-14).join("\n")}</div>${window.Android&&Android.share?`<button class="btn ghost" style="margin-top:8px" data-act="sharelog">أرسل السجل</button>`:""}`:"";
+ body+=lg;
  return b+`<h1>توصيل القطعة</h1><div class="sub">KONNWEI MAXOBD أو أي قطعة ELM327 بلوتوث</div><div class="card" style="margin-top:12px;display:flex;justify-content:space-between;align-items:center"><span>الحالة</span><b style="color:${o.state=="on"?"var(--ok)":"var(--mut)"}">${st}</b></div>${o.msg&&o.state=="off"?`<div class="ans">${o.msg}</div>`:""}${body}`}
 function reportText(){const c=codes(),car=CARS[S.car];return `تقرير فحص — ${car.n} ${car.y}
 التاريخ: ${new Date().toLocaleDateString("ar-SA-u-ca-gregory")}
@@ -188,7 +196,9 @@ document.addEventListener("click",e=>{const t=e.target.closest("button");if(!t)r
  else if(d.act=="noclear")S.confirm=false;
  else if(d.act=="clear"){S.confirm=false;if(ON()){S.obd.clearMsg="أمسح الأعطال…";Obd.clearCodes()}else S.cleared=true}
  else if(d.act=="rescan"){S.obd.clearMsg="";if(ON()){S.obd.codes=null;Obd.readCodes()}else S.cleared=false}
- else if(d.dev){S.obd.msg="";Obd.connect(d.dev)}
+ else if(d.dev){S.obd.msg="";S.obd.log=[];Obd.connect(d.dev)}
+ else if(d.act=="scan"){S.obd.found=[];Obd.scan()}
+ else if(d.act=="sharelog"){Android.share("سجل اتصال فحص سيارتي:\n"+S.obd.log.join("\n"));return}
  else if(d.act=="perm"){Obd.askPermission();setTimeout(render,1500);setTimeout(render,4000)}
  else if(d.act=="btset"){Obd.openBtSettings()}
  else if(d.act=="disc"){Obd.disconnect();S.obd.codes=null}
@@ -204,7 +214,7 @@ let tk=0;setInterval(()=>{const L=S.live;tk++;
  [["rpm",L.rpm],["temp",L.temp],["speed",L.speed]].forEach(([k,v])=>{S.hist[k].push(v);if(S.hist[k].length>60)S.hist[k].shift()});
  if(S.race&&!S.race.done){S.race.t+=1;S.race.v=Math.min(100,S.race.v+12.5);if(S.race.v>=100){S.race.done=true;S.race.t=8.42}}
  if(["live","home"].includes(S.tab)&&!S.sub || ["hud","race","trips"].includes(S.sub))render();
- if(S.sub=="obd"&&!ON()&&tk%3==0)render();
+ if(S.sub=="obd"&&!ON()&&tk%5==0&&!S.obd.scanning)render();
 },1000);
 try{const t=localStorage.getItem("theme");if(t)S.theme=t}catch(_){}
 document.documentElement.setAttribute("data-theme",S.theme);
@@ -214,6 +224,9 @@ window.obdEvent=e=>{const o=S.obd,L=S.live;
  else if(e.type=="codes"){o.codes=e.codes;if(o.clearMsg=="أمسح الأعطال…")o.clearMsg=""}
  else if(e.type=="cleared"){o.clearMsg=e.ok?"انمسحت الأعطال ✓ إذا العطل ما تصلّح بترجع تولّع":"القطعة ما قدرت تمسح الأعطال. شغّل السويتش والمحرك طافي وجرّب"}
  else if(e.type=="vin"){o.vin=e.vin}
+ else if(e.type=="log"){o.log.push(new Date().toLocaleTimeString("en-GB")+"  "+e.msg);if(o.log.length>60)o.log.shift()}
+ else if(e.type=="found"){if(!o.found.some(f=>f.a==e.a))o.found.push(e)}
+ else if(e.type=="scan"){o.scanning=e.on}
  else if(e.type=="error"){o.clearMsg=e.msg}
  render()};
 if(HAS_OBD){try{const last=Obd.lastDevice();S.obd.state=Obd.state();if(last&&Obd.hasPermission()&&Obd.btOn()&&S.obd.state=="off")Obd.connect(last)}catch(_){}}
