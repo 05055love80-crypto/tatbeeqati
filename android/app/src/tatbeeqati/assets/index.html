@@ -96,6 +96,37 @@
   .lay{display:flex;gap:10px}
   .lay button{flex:1;font:inherit;font-weight:700;font-size:14px;border:1px solid var(--line);border-radius:14px;padding:11px;background:var(--card);color:var(--text)}
   .lay button.on{background:var(--acc);color:var(--accT);border-color:transparent}
+  /* صفحة التطبيق (مثل الموقع): صور، شرح، تقييمات وتعليقات */
+  .app{cursor:pointer}
+  #det{position:fixed;inset:0;z-index:55;overflow-y:auto;-webkit-overflow-scrolling:touch;background:radial-gradient(700px 420px at 100% -10%,var(--g1),transparent 60%),linear-gradient(180deg,var(--bg),var(--bg2));padding:0 16px 60px;transform:translateX(-100%);transition:transform .28s ease;visibility:hidden}
+  body.dt #det{transform:none;visibility:visible}body.dt{overflow:hidden}
+  #det .bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;margin:0 -16px 10px;padding:12px 16px;background:var(--bg);border-bottom:1px solid var(--line)}
+  #det .bar button{font:inherit;font-size:15px;font-weight:800;border:0;background:none;color:var(--acc);padding:4px 0}
+  #det .bar b{margin-inline-start:auto;color:var(--soft);font-size:14px}
+  .dh{display:flex;align-items:center;gap:14px;margin:8px 0 14px}
+  .dh img{width:84px;height:84px;border-radius:22px;flex:none;box-shadow:0 8px 20px rgba(0,0,0,.25)}
+  .dh .t{flex:1;min-width:0}.dh b{display:block;font-size:24px}.dh small{display:block;color:var(--soft);font-size:13.5px;line-height:1.6;margin:2px 0 8px}
+  .dmeta{display:flex;gap:8px;margin-bottom:14px}
+  .dmeta div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 4px}
+  .dmeta b{display:block;font-size:17px}.dmeta span{font-size:11.5px;color:var(--soft)}
+  .dshots{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px 6px;padding:0 16px 8px;scrollbar-width:none}
+  .dshots::-webkit-scrollbar{display:none}
+  .dshots img{height:210px;max-width:86%;object-fit:cover;border-radius:16px;border:1px solid var(--line);scroll-snap-align:start;flex:none;background:var(--card)}
+  .dshots.one img{max-width:100%;width:100%;height:auto}
+  .dfeats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .dfeat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+  .dfeat i{font-style:normal;font-size:22px}.dfeat b{display:block;font-size:14px;margin:4px 0 2px}.dfeat p{margin:0;font-size:12.5px;color:var(--soft);line-height:1.5}
+  .rvp{display:flex;gap:6px;justify-content:center;margin:6px 0 10px}
+  .rvp button{font-size:34px;line-height:1;border:0;background:none;color:var(--soft);padding:0 2px;opacity:.35}
+  .rvp button.on{color:#ffb020;filter:none;opacity:1}
+  .rit{border-top:1px solid var(--line);padding:10px 0}
+  .rit .h{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}.rit .h .tm{margin-inline-start:auto;color:var(--soft);font-size:12px;font-weight:500}
+  .rit p{margin:6px 0 0;line-height:1.7;font-size:14px;white-space:pre-wrap}
+  .rit .rp{margin:8px 0 0;padding:8px 10px;border-radius:12px;background:rgba(10,132,255,.12);border-inline-start:3px solid #0a84ff;font-size:13.5px}
+  .rit .rp b{color:#0a84ff}
+  .rit .rb{font:inherit;font-size:12.5px;font-weight:700;margin-top:6px;border:1px solid var(--line);background:none;color:var(--acc);border-radius:10px;padding:4px 10px}
+  #zoom{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center}
+  #zoom.show{display:flex}#zoom img{max-width:100%;max-height:100%;object-fit:contain}
 </style>
 <style>
   #inN{display:none;position:absolute;top:-4px;left:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#ff3b30;color:#fff;font:800 12px/20px system-ui;font-style:normal}
@@ -153,6 +184,8 @@
   <div id="inLogin"><input class="fi" id="inPass" type="password" placeholder="كلمة سر صفحة الإدارة"><button class="btn wide" id="inGo">ادخل</button></div>
   <div id="inBox"></div>
 </div>
+<div id="det"><div class="bar"><button id="detBack">→ رجوع</button><b id="detTop"></b></div><div id="detIn"></div></div>
+<div id="zoom"><img alt=""></div>
 <div id="sheetBg"></div>
 <div id="sheet"><div class="grab"></div><h3>🎨 اختر شكل تطبيقاتي</h3>
   <div class="sw" id="skins"></div>
@@ -198,7 +231,7 @@ function draw(){
     if(upd){b.className='btn upd';b.textContent='حدّث';b.onclick=()=>install(a)}
     else if(inst){b.className='btn open';b.textContent='افتح';b.onclick=()=>Android.openApp(a.pkg)||toast('ما انفتح')}
     else{b.className='btn';b.textContent='ثبّت';b.onclick=()=>install(a)}
-    el.appendChild(b);L.appendChild(el);
+    el.appendChild(b);el.onclick=ev=>{if(!ev.target.closest('button'))openDet(a)};L.appendChild(el);
   });
 }
 
@@ -215,7 +248,7 @@ $('sheetBg').onclick=()=>document.body.classList.remove('sh');
 function drawHero(){const a=APPS.find(x=>x.id==='lanshrati')||APPS[0];if(!a){$('hero').innerHTML='';return}
   const inst=APP&&Android.isInstalled(a.pkg);
   $('hero').innerHTML='<div class="hero"><img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\'https://tatbeeqati-app.pages.dev/icons/'+a.id+'.png\'" alt=""><div class="ht"><em>⭐ تطبيق مميّز</em><b>'+a.n+'</b><small>'+a.d+'</small></div><button class="btn" id="heroBtn">'+(inst?'افتح':'ثبّت')+'</button></div>';
-  $('heroBtn').onclick=()=>inst?(Android.openApp(a.pkg)||toast('ما انفتح')):install(a)}
+  document.querySelector('#hero .hero').onclick=ev=>{if(!ev.target.closest('button'))openDet(a)};$('heroBtn').onclick=()=>inst?(Android.openApp(a.pkg)||toast('ما انفتح')):install(a)}
 applySkin();
 function install(a){
   if(!APP){location.href=url(a);return}
@@ -316,6 +349,72 @@ draw();
   let n=0,t=0;const logo=document.querySelector('header svg');if(logo)logo.addEventListener('click',()=>{const now=Date.now();n=now-t<1500?n+1:1;t=now;if(n>=5){n=0;open()}});
   count();setInterval(count,120000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)count()});
+})();
+</script>
+<script>
+/* ===== صفحة كل تطبيق: نفس اللي في الموقع (صور، شرح، مميزات، تقييمات وتعليقات، ورد أبو نواف) ===== */
+(function(){
+  const S='https://tatbeeqati-app.pages.dev',g=id=>document.getElementById(id);
+  const SID={tvlauncher:'tv',monadhif:'cleaner',tatbeeqati:'store',rawatib:'pay'};
+  const sid=a=>SID[a.id]||a.id;
+  const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const L=k=>{try{return localStorage.getItem(k)}catch(x){return null}};
+  const ago=t=>{const m=Math.floor((Date.now()-t)/6e4);if(m<1)return 'الحين';if(m<60)return 'قبل '+m+' دقيقة';const h=Math.floor(m/60);if(h<24)return 'قبل '+h+' ساعة';const d=Math.floor(h/24);if(d<30)return 'قبل '+d+' يوم';return new Date(t).toLocaleDateString('ar-SA')};
+  const stars=n=>'<span class="stars">'+'★'.repeat(Math.round(n))+'<span style="opacity:.25">'+'★'.repeat(5-Math.round(n))+'</span></span>';
+  const ERR={once:'قيّمت هذا التطبيق اليوم، شكراً لك 🌹',slow:'تمهّل شوي وجرّب بعدين',links:'ممنوع الروابط وأرقام التواصل',bad:'اختر عدد النجوم أول'};
+  let D={};try{D=JSON.parse(L('details')||'{}')}catch(x){}
+  fetch(S+'/details.json?t='+Date.now()).then(r=>r.json()).then(j=>{D=j;try{localStorage.setItem('details',JSON.stringify(j))}catch(x){}if(cur)render()}).catch(()=>{});
+  let cur=null,v=0;
+  function reviews(){return (RT[sid(cur)]||{avg:0,count:0,items:[]})}
+  function render(){const a=cur,d=D[sid(a)]||{},r=reviews(),inst=APP&&Android.isInstalled(a.pkg),iv=inst?Android.installedVersion(a.pkg):'';
+    g('detTop').textContent=a.n;
+    const shots=(d.shots||[]);
+    g('detIn').innerHTML=
+      '<div class="dh"><img src="'+(a.icon||('icons/'+a.id+'.png'))+'" onerror="this.src=\''+S+'/icons/'+a.id+'.png\'" alt=""><div class="t"><b>'+e(a.n)+'</b><small>'+e(d.d||a.d)+'</small><button class="btn" id="detBtn">'+(inst?'افتح':'ثبّت')+'</button></div></div>'
+      +'<div class="dmeta"><div><b>'+(r.count?r.avg+' ★':'—')+'</b><span>'+(r.count?r.count+' تقييم':'ما فيه تقييم')+'</span></div><div><b>'+(DL[a.apk]||'—')+'</b><span>تحميل</span></div><div><b>'+({car:'🚗',tv:'📺',phone:'📱'}[a.c]||'📱')+'</b><span>'+({car:'للسيارة',tv:'للتلفزيون',phone:'للجوال'}[a.c]||'للجوال')+'</span></div>'+(inst?'<div><b style="font-size:14px">v'+e(iv)+'</b><span>عندك</span></div>':'')+'</div>'
+      +(shots.length?'<div class="dshots'+(shots.length===1?' one':'')+'">'+shots.map(s=>'<img loading="lazy" src="'+S+'/'+s.src+'" alt="'+e(s.alt)+'">').join('')+'</div>':'')
+      +'<div class="sec" style="margin-top:12px"><h3>عن التطبيق</h3><p class="sub" style="margin:0">'+e(d.d||a.d)+'</p></div>'
+      +((d.feats||[]).length?'<div class="sec"><h3>✨ المميزات</h3><div class="dfeats">'+d.feats.map(f=>'<div class="dfeat"><i>'+e(f.i)+'</i><b>'+e(f.b)+'</b><p>'+e(f.p)+'</p></div>').join('')+'</div></div>':'')
+      +'<div class="sec"><h3>⭐ التقييمات والتعليقات <small>'+(r.count?r.avg+' من 5':'كن أول من يقيّم')+'</small></h3>'
+      +'<div class="rvp" id="rvp">'+[1,2,3,4,5].map(i=>'<button data-v="'+i+'">★</button>').join('')+'</div>'
+      +'<input class="fi" id="rvName" maxlength="30" placeholder="اسمك (اختياري)"><textarea class="fi" id="rvText" maxlength="400" placeholder="اكتب رأيك في التطبيق…"></textarea>'
+      +'<button class="btn wide" id="rvSend">أرسل التقييم</button><div class="cmsg" id="rvMsg"></div><div id="rvList"></div></div>';
+    g('detBtn').onclick=()=>inst?(Android.openApp(a.pkg)||toast('ما انفتح')):install(a);
+    g('detIn').querySelectorAll('.dshots img').forEach(im=>im.onclick=()=>{g('zoom').querySelector('img').src=im.src;g('zoom').classList.add('show')});
+    v=0;const bs=[...g('rvp').querySelectorAll('button')],paint=()=>bs.forEach(b=>b.classList.toggle('on',+b.dataset.v<=v));
+    bs.forEach(b=>b.onclick=()=>{v=+b.dataset.v;paint()});
+    g('rvSend').onclick=()=>{if(!v){g('rvMsg').textContent='اختر عدد النجوم ⭐';return}
+      g('rvSend').disabled=true;g('rvMsg').textContent='جاري الإرسال…';
+      fetch(S+'/api/reviews',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({app:sid(a),stars:v,name:g('rvName').value,text:g('rvText').value})}).then(r=>r.json())
+        .then(d=>{if(d.ok){toast('وصل تقييمك، شكراً لك 🌹');reload()}else g('rvMsg').textContent=ERR[d.error]||'صار خطأ، جرّب مرة ثانية'})
+        .catch(()=>g('rvMsg').textContent='تأكد من النت وجرّب مرة ثانية').finally(()=>{const b=g('rvSend');if(b)b.disabled=false})};
+    list();
+  }
+  function list(){const r=reviews(),adm=L('tq_admin');let shown=5;
+    const draw=()=>{g('rvList').innerHTML=(r.items.length?r.items.slice(0,shown).map(x=>'<div class="rit"><div class="h">'+e(x.name||'زائر')+' '+stars(x.stars)+'<span class="tm">'+ago(x.t)+'</span></div>'+(x.text?'<p>'+e(x.text)+'</p>':'')
+        +(x.reply?'<div class="rp"><b>↩︎ رد أبو نواف:</b> '+e(x.reply)+'</div>':'')
+        +(adm&&x.id?'<button class="rb" data-id="'+x.id+'">'+(x.reply?'✏️ عدّل ردك':'↩︎ رد عليه')+'</button>':'')+'</div>').join(''):'<div class="sub" style="text-align:center;margin-top:8px">ما فيه تعليقات للحين.</div>')
+        +(r.items.length>shown?'<button class="more" id="rvMore">عرض المزيد ('+(r.items.length-shown)+')</button>':'');
+      const m=g('rvMore');if(m)m.onclick=()=>{shown+=10;draw()};
+      g('rvList').querySelectorAll('.rb').forEach(b=>b.onclick=()=>replyBox(b,r.items.find(x=>String(x.id)===b.dataset.id)))};
+    draw()}
+  function replyBox(b,x){const w=document.createElement('div');
+    w.innerHTML='<textarea class="fi" maxlength="400" placeholder="اكتب ردك…" style="margin-top:8px">'+e(x.reply||'')+'</textarea><button class="btn">أرسل الرد</button>';
+    b.replaceWith(w);const t=w.querySelector('textarea');t.focus();
+    w.querySelector('button').onclick=function(){this.disabled=true;
+      fetch(S+'/api/reviews',{method:'POST',headers:{'Content-Type':'application/json','X-Pass':encodeURIComponent(L('tq_admin')||'')},body:JSON.stringify({id:x.id,reply:t.value})}).then(r=>r.json())
+        .then(d=>{if(d.ok){toast('انحفظ ردك ✅');reload()}else{toast(d.error==='pass'?'كلمة السر غلط':'صار خطأ');this.disabled=false}}).catch(()=>{toast('تأكد من النت');this.disabled=false})}}
+  function reload(){fetch(S+'/api/reviews').then(r=>r.json()).then(d=>{if(d.apps){RT=d.apps;if(cur)render();draw()}}).catch(()=>{})}
+  window.openDet=a=>{cur=a;render();g('det').scrollTop=0;document.body.classList.add('dt');reload()};
+  const close=()=>{document.body.classList.remove('dt');cur=null};
+  g('detBack').onclick=close;
+  g('zoom').onclick=()=>g('zoom').classList.remove('show');
+  const prev=window.appBack;
+  window.appBack=()=>{if(g('zoom').classList.contains('show')){g('zoom').classList.remove('show');return true}
+    if(document.body.classList.contains('dt')){close();return true}
+    if(document.body.classList.contains('ish')){document.body.classList.remove('ish');return true}
+    if(document.body.classList.contains('sh')){document.body.classList.remove('sh');return true}
+    return prev?prev():false};
 })();
 </script>
 </body>

@@ -1451,7 +1451,7 @@ document.addEventListener('visibilitychange',()=&gt;{if(!document.hidden){const 
         const box=boxes[id],a=(DATA&&DATA[id])||{avg:0,count:0,items:[]};
         box.querySelector('.avg').innerHTML=a.count?st(a.avg)+' '+a.avg+' <small>('+a.count+' تقييم)</small>':'<small>كن أول من يقيّم</small>';
         const L=box.querySelector('.list');let shown=3;
-        const render=()=>{L.innerHTML=a.items.length?a.items.slice(0,shown).map(x=>'<div class="it"><div class="h">'+esc(x.name||'زائر')+' '+st(x.stars)+'<span class="tm">'+ago(x.t)+'</span></div>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+'</div>').join(''):'<div class="empty">ما فيه تعليقات للحين.</div>';
+        const render=()=>{L.innerHTML=a.items.length?a.items.slice(0,shown).map(x=>'<div class="it"><div class="h">'+esc(x.name||'زائر')+' '+st(x.stars)+'<span class="tm">'+ago(x.t)+'</span></div>'+(x.text?'<p>'+esc(x.text)+'</p>':'')+(x.reply?'<p class="rp" style="margin:6px 12px 0 0;padding:8px 10px;border-radius:10px;background:rgba(10,132,255,.12);border-inline-start:3px solid #0a84ff"><b style="color:#0a84ff">↩︎ رد أبو نواف:</b> '+esc(x.reply)+'</p>':'')+'</div>').join(''):'<div class="empty">ما فيه تعليقات للحين.</div>';
           if(a.items.length>shown){const m=document.createElement('button');m.className='more';m.textContent='عرض المزيد ('+(a.items.length-shown)+')';m.onclick=()=>{shown+=5;render()};L.appendChild(m)}};
         render();
         // نجوم جنب زر التحميل
