@@ -45,6 +45,26 @@
   #alarm.show{display:grid}
   #alarm b{font-size:8vh;display:block}
   #alarm button{margin-top:4vh;font:inherit;font-size:3vh;padding:1.5vh 4vw;border-radius:2vh;border:3px solid #fff;background:none;color:#fff}
+  #sea{position:fixed;z-index:1;left:4vw;top:22vh;width:31vw;background:rgba(0,0,0,.38);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:2.4vh;padding:1.8vh 1.6vw;display:flex;flex-direction:column;gap:1.2vh}
+  #sea.off{display:none}
+  .sr{display:flex;align-items:center;gap:1vw}
+  .sr .e{font-size:4.4vh;line-height:1}
+  .sr .t{flex:1;min-width:0}
+  .sr .t b{display:block;font-size:2.4vh}
+  .sr .t small{display:block;font-size:1.8vh;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sr .n{text-align:center;font-weight:800;font-size:4vh;line-height:1;font-variant-numeric:tabular-nums}
+  .sr .n small{display:block;font-size:1.5vh;font-weight:400;opacity:.8}
+  .sr+.sr{border-top:1px solid rgba(255,255,255,.12);padding-top:1.2vh}
+  .bar{height:.6vh;border-radius:1vh;background:rgba(255,255,255,.18);overflow:hidden;margin-top:.6vh}
+  .bar i{display:block;height:100%;background:#ffd27a}
+  .slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(26vw,1fr));gap:1.6vh 1.5vw}
+  .slist button{display:flex;align-items:center;gap:1.2vw;text-align:right;font:inherit;color:#fff;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:1.8vh;padding:1.6vh 1.6vw;outline:none}
+  .slist button.now{background:rgba(255,210,122,.18);border-color:rgba(255,210,122,.6)}
+  .slist button:focus{border-color:#fff;transform:scale(1.03)}
+  .slist .e{font-size:4.5vh}.slist .t{flex:1}.slist .t b{display:block;font-size:2.5vh}.slist .t small{font-size:1.9vh;opacity:.8}
+  .slist .n{font-size:4vh;font-weight:800;text-align:center}.slist .n small{display:block;font-size:1.6vh;font-weight:400;opacity:.8}
+  #seaInfo{margin-top:3vh;background:rgba(255,255,255,.06);border-radius:2vh;padding:2vh 2vw;font-size:2.3vh;line-height:1.8}
+  .credit{position:fixed;z-index:1;left:4vw;bottom:1vh;font-size:1.6vh;opacity:.55}
 </style>
 </head>
 <body>
@@ -55,12 +75,20 @@
 </div>
 <div class="pray" id="pray"></div>
 <div id="nextTxt"></div>
+<div id="sea"></div>
 <div class="row" id="row"></div>
+<div class="credit">برمجة أبو نواف · الإصدار <span class="ver">1.0</span></div>
 
 <div class="ov" id="allOv"><h2>كل التطبيقات</h2><div class="grid" id="allGrid"></div></div>
+<div class="ov" id="seaOv"><h2>🌤️ فصول السنة والمواسم</h2>
+  <h3>الفصول الأربعة</h3><div class="slist" id="seaFour"></div>
+  <h3>المواسم الخليجية</h3><div class="slist" id="seaMs"></div>
+  <div id="seaInfo"></div>
+</div>
 <div class="ov" id="setOv"><h2>الإعدادات</h2>
   <h3>المشهد</h3><div class="opts" id="scenes"></div>
   <h3>المدينة (للصلاة والطقس)</h3><div class="opts" id="cities"></div>
+  <h3>عدّاد الفصول والمواسم</h3><div class="opts" id="seaOpt"></div>
   <h3>منبه الصلاة</h3><div class="opts" id="alarmOpt"></div>
   <h3>الشاشة الرئيسية</h3><div class="opts"><button id="homeBtn">🏠 خلّه الشاشة الرئيسية</button><button id="bgBtn">📷 صورتي خلفية</button></div>
   <input type="file" id="bgFile" accept="image/*" hidden>
@@ -84,13 +112,13 @@ const SCENES={
 };
 const CITIES={riyadh:['الرياض',24.71,46.68],jeddah:['جدة',21.49,39.19],makkah:['مكة',21.39,39.86],madinah:['المدينة',24.47,39.61],dammam:['الدمام',26.43,50.10],khobar:['الخبر',26.28,50.21],qassim:['بريدة',26.33,43.97],hail:['حائل',27.52,41.69],tabuk:['تبوك',28.38,36.57],abha:['أبها',18.22,42.51],jazan:['جازان',16.89,42.55],najran:['نجران',17.49,44.13],taif:['الطائف',21.27,40.42],jouf:['سكاكا',29.97,40.21],arar:['عرعر',30.98,41.04],baha:['الباحة',20.01,41.47],ahsa:['الأحساء',25.38,49.59],jubail:['الجبيل',27.01,49.66],yanbu:['ينبع',24.09,38.06],kharj:['الخرج',24.15,47.31],kuwait:['الكويت',29.37,47.98],doha:['الدوحة',25.29,51.53],dubai:['دبي',25.20,55.27],abudhabi:['أبوظبي',24.45,54.38],manama:['المنامة',26.23,50.59],muscat:['مسقط',23.59,58.41]};
 const NAMES={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-let S={scene:st.get('scene','mount'),city:st.get('city','riyadh'),alarm:st.get('alarm','on'),bg:st.get('bg','')};
+let S={sea:st.get('sea','on'),scene:st.get('scene','mount'),city:st.get('city','riyadh'),alarm:st.get('alarm','on'),bg:st.get('bg','')};
 
 function applyScene(){const sc=SCENES[S.scene];$('scene').style.backgroundImage=S.bg&&S.scene==='photo'?'url("'+S.bg+'")':svgScene(...sc.slice(1,5));document.documentElement.style.setProperty('--glow',sc?sc[5]:'rgba(255,255,255,.5)')}
 
 function tick(){const d=new Date();let h=d.getHours()%12||12;$('time').textContent=h+':'+String(d.getMinutes()).padStart(2,'0');
   let hj='';try{hj=' · '+d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'})}catch(e){}
-  $('date').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+hj;drawNext()}
+  $('date').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+hj;drawNext();if(tick.day!==d.getDate()){tick.day=d.getDate();drawSea()}}
 
 /* الصلاة */
 let TIMES=null,lastAlarm='';
@@ -112,6 +140,39 @@ $('alarmOk').onclick=()=>{$('alarm').classList.remove('show');focusRow()};
 const WX={0:'☀️',1:'🌤️',2:'⛅',3:'☁️',45:'🌫️',48:'🌫️',51:'🌦️',61:'🌧️',63:'🌧️',65:'🌧️',80:'🌦️',95:'⛈️'};
 function loadWx(){const c=CITIES[S.city];fetch('https://api.open-meteo.com/v1/forecast?latitude='+c[1]+'&longitude='+c[2]+'&current=temperature_2m,weather_code').then(r=>r.json()).then(j=>{$('wx').innerHTML=(WX[j.current.weather_code]||'🌡️')+' <b>'+Math.round(j.current.temperature_2m)+'°</b><div>'+c[0]+'</div>'}).catch(()=>{$('wx').textContent=c[0]})}
 
+
+/* فصول السنة والمواسم */
+const DAY=864e5,U=(y,m,d)=>new Date(Date.UTC(y,m-1,d));
+const now0=()=>{const n=new Date();return U(n.getFullYear(),n.getMonth()+1,n.getDate())};
+const dd=(a,b)=>Math.round((b-a)/DAY);
+const GM=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const fGs=d=>d.getUTCDate()+' '+GM[d.getUTCMonth()];
+function nextG(m,d,f){for(const y of[f.getUTCFullYear(),f.getUTCFullYear()+1]){const t=U(y,m,d);if(t>=f)return t}}
+const SEA4=[{n:'الربيع',e:'🌸',m:3,d:20},{n:'الصيف',e:'☀️',m:6,d:21},{n:'الخريف',e:'🍂',m:9,d:22},{n:'الشتاء',e:'❄️',m:12,d:21}];
+const MS=[['سهيل','⭐','يطلع نجم سهيل وينكسر الحر شوي شوي ويبرد الليل.'],['الوسم','🌧️','أحسن مواسم المطر، تخضر فيه الأرض ويعتدل الجو.'],['المربعانية','🥶','أربعين يوم، أبرد فترة في السنة ويطول فيها الليل.'],['الشبط','❄️','26 يوم، برد شديد وصقيع، ويبدأ النهار يطول.'],['العقارب','🦂','يخف البرد وتنبت الأرض، لكن تجي فيه بردات مفاجئة.'],['الحميمين','🌤️','يبدأ الدفا ويتقلب الجو وتكثر الرياح.'],['الذراعين','🌬️','جو ربيعي معتدل مع غبار ورياح أحيانًا.'],['الكنة','🌫️','تختفي الثريا عن الأنظار ويبدأ الحر يزيد.'],['الثريا','✨','تطلع الثريا ويبدأ القيظ ونضج الرطب.'],['التويبع','🔥','حر شديد ورياح السموم.'],['الجوزاء الأولى','☀️','من أشد أيام الحر في السنة.'],['الجوزاء الثانية','🌞','يستمر الحر الشديد وتهب رياح البوارح.'],['المرزم','🌡️','حر ورطوبة عالية.'],['الكليبين','🥵','آخر أيام القيظ وأحرّها قبل طلوع سهيل.']];
+const STARS=[['الطرفة',0],['الجبهة',0,14],['الزبرة',0],['الصرفة',0],['العواء',1],['السماك',1],['الغفر',1],['الزبانا',1],['الإكليل',2],['القلب',2],['الشولة',2],['النعايم',3],['البلدة',3],['سعد الذابح',4],['سعد بلع',4],['سعد السعود',4],['سعد الأخبية',5],['المقدم',5],['المؤخر',6],['الرشا',6],['الشرطين',7],['البطين',7],['الثريا',8],['الدبران',9],['الهقعة',10],['الهنعة',11],['الذراع',12],['النثرة',13]];
+function stBuild(y){let d=U(y,8,24);return STARS.map(([n,m,len])=>{const s=d;d=new Date(+d+(len||13)*DAY);return{n,m,start:s,end:d}})}
+function stYears(t){let y=t.getUTCFullYear();if(t<U(y,8,24))y--;return[stBuild(y),stBuild(y+1)]}
+function msRange(l,m){const x=l.filter(s=>s.m===m);return{start:x[0].start,end:x[x.length-1].end}}
+function msNext(m,t){const[a,b]=stYears(t);const r=msRange(a,m);return r.start>t?r:msRange(b,m)}
+function seaNow(t){const[a]=stYears(t);let i=a.findIndex(s=>s.start<=t&&t<s.end);if(i<0)i=a.length-1;return{list:a,star:a[i]}}
+function sea4(t){let best=3,bt=U(t.getUTCFullYear()-1,12,21);SEA4.forEach((s,i)=>{const x=U(t.getUTCFullYear(),s.m,s.d);if(x<=t&&x>bt){bt=x;best=i}});return best}
+const pct=(a,b,t)=>Math.max(0,Math.min(100,Math.round(100*dd(a,t)/Math.max(1,dd(a,b)))));
+const dTxt=n=>n===0?'اليوم':n===1?'بكرة':n===2?'يومين':n+(n<=10?' أيام':' يوم');
+function drawSea(){const box=$('sea');box.classList.toggle('off',S.sea==='off');if(S.sea==='off')return;const t=now0();
+  const ci=sea4(t),nx=SEA4[(ci+1)%4],nxd=nextG(nx.m,nx.d,new Date(+t+DAY)),cs=SEA4[ci],csd=nextG(cs.m,cs.d,new Date(+t-366*DAY));
+  const{list,star}=seaNow(t),m=star.m,cr=msRange(list,m),nm=(m+1)%MS.length,nr=msNext(nm,t);
+  box.innerHTML='<div class="sr"><span class="e">'+nx.e+'</span><span class="t"><b>باقي على '+nx.n+'</b><small>احنا في '+cs.n+' '+cs.e+' · يبدأ '+fGs(nxd)+'</small><div class="bar"><i style="width:'+pct(csd,nxd,t)+'%"></i></div></span><span class="n">'+dd(t,nxd)+'<small>يوم</small></span></div>'
+   +'<div class="sr"><span class="e">'+MS[nm][1]+'</span><span class="t"><b>باقي على '+MS[nm][0]+'</b><small>موسم '+MS[m][0]+' · نجم '+star.n+' · يدخل '+fGs(nr.start)+'</small><div class="bar"><i style="width:'+pct(cr.start,cr.end,t)+'%"></i></div></span><span class="n">'+dd(t,nr.start)+'<small>يوم</small></span></div>'}
+function openSea(){const t=now0(),ci=sea4(t),{list,star}=seaNow(t),m=star.m;
+  $('seaFour').innerHTML=SEA4.map((s,k)=>{const cur=k===ci,nx=SEA4[(k+1)%4],end=nextG(nx.m,nx.d,new Date(+t+DAY)),b=nextG(s.m,s.d,new Date(+t+DAY)),x=cur?end:b;
+    return'<button class="'+(cur?'now':'')+'" data-i="'+s.n+' '+s.e+'|'+(cur?'احنا فيه الحين، ينتهي '+fGs(end):'يبدأ '+fGs(b)+' '+b.getUTCFullYear())+'"><span class="e">'+s.e+'</span><span class="t"><b>'+s.n+(cur?' · الحين':'')+'</b><small>'+(cur?'ينتهي '+fGs(end):'يبدأ '+fGs(b))+'</small></span><span class="n">'+dd(t,x)+'<small>'+(cur?'يوم على نهايته':'يوم')+'</small></span></button>'}).join('');
+  $('seaMs').innerHTML=MS.map((o,k)=>{const cur=k===m,r=cur?msRange(list,k):msNext(k,t),x=cur?r.end:r.start;
+    return'<button class="'+(cur?'now':'')+'" data-i="'+o[0]+' '+o[1]+'|'+o[2]+'"><span class="e">'+o[1]+'</span><span class="t"><b>'+o[0]+(cur?' · الحين':'')+'</b><small>'+(cur?'ينتهي '+fGs(r.end):'يدخل '+fGs(r.start))+'</small></span><span class="n">'+dd(t,x)+'<small>'+(cur?'يوم على نهايته':'يوم')+'</small></span></button>'}).join('');
+  const show=b=>{const[a,c]=b.dataset.i.split('|');$('seaInfo').innerHTML='<b>'+esc(a)+'</b><br>'+esc(c)};
+  document.querySelectorAll('#seaOv .slist button').forEach(b=>{b.onfocus=()=>{show(b);b.scrollIntoView({block:'nearest'})};b.onclick=()=>show(b)});
+  openOv('seaOv');const f=document.querySelector('#seaOv .slist button.now');if(f)f.focus()}
+
 /* التطبيقات */
 let APPS=[];
 function tile(a,onClick){const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="ic">'+(a.img?'<img src="'+a.img+'">':a.e)+'</span><span>'+esc(a.n)+'</span>';b.onclick=onClick;b.onfocus=()=>b.scrollIntoView({inline:'center',block:'nearest'});return b}
@@ -119,6 +180,7 @@ function drawRow(){const r=$('row');r.innerHTML='';
   r.appendChild(tile({n:'كل التطبيقات',e:'▦'},openAll));
   const fav=st.get('fav',null);let list=APPS;if(fav)list=fav.map(p=>APPS.find(a=>a.pkg===p)).filter(Boolean);else list=APPS.slice(0,10);
   list.forEach(a=>r.appendChild(tile(a,()=>Android.openApp(a.pkg))));
+  r.appendChild(tile({n:'فصول السنة',e:'🌤️'},openSea));
   r.appendChild(tile({n:'الإعدادات',e:'⚙️'},()=>openOv('setOv')))}
 function focusRow(){const t=$('row').querySelector('.tile:nth-child(2)')||$('row').querySelector('.tile');if(t)t.focus()}
 function loadApps(){if(APP){try{APPS=JSON.parse(Android.listApps())}catch(e){APPS=[]}}else APPS=[{n:'يوتيوب',e:'▶️'},{n:'نتفلكس',e:'🎬'},{n:'شاهد',e:'📺'}];drawRow();focusRow()}
@@ -146,6 +208,7 @@ document.addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowRig
 function opts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,l])=>{const b=document.createElement('button');b.textContent=l;if(v===cur)b.className='on';b.onclick=()=>{r.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));pick(v)};r.appendChild(b)})}
 opts('scenes',Object.entries(SCENES).map(([k,v])=>[k,v[0]]).concat(S.bg?[['photo','صورتي']]:[]),S.scene,v=>{S.scene=v;st.set('scene',v);applyScene()});
 opts('cities',Object.entries(CITIES).map(([k,v])=>[k,v[0]]),S.city,v=>{S.city=v;st.set('city',v);loadPray();loadWx()});
+opts('seaOpt',[['on','يطلع على الشاشة 🌤️'],['off','مخفي']],S.sea,v=>{S.sea=v;st.set('sea',v);drawSea()});
 opts('alarmOpt',[['on','شغّال 🔔'],['off','مطفي']],S.alarm,v=>{S.alarm=v;st.set('alarm',v)});
 $('homeBtn').onclick=()=>{if(APP)Android.openIntent('intent:#Intent;action=android.settings.HOME_SETTINGS;end')||Android.openSettings('android.settings.SETTINGS')};
 $('bgBtn').onclick=()=>$('bgFile').click();
@@ -154,6 +217,7 @@ if(S.scene==='photo'&&!S.bg)S.scene='mount';
 SCENES.photo=['صورتي','#000','#000',[],'','rgba(255,255,255,.6)'];
 
 applyScene();tick();setInterval(tick,15000);loadPray();loadWx();setInterval(loadWx,30*60000);setInterval(()=>{const d=new Date();if(d.getHours()===0&&d.getMinutes()<1)loadPray()},60000);loadApps();
+try{if(APP)document.querySelectorAll('.ver').forEach(e=>e.textContent=Android.version())}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)focusRow()});
 </script>
 </body>
