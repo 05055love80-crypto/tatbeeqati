@@ -227,6 +227,7 @@
 @keyframes lpM2{to{transform:translate(-240px,160px) scale(.9)}}
 @keyframes lpM3{to{transform:translate(-200px,-120px) scale(1.2)}}
 </style>
+<style>/* وضوح ودقة مثل فخامة */#screen{filter:contrast(1.07) saturate(1.1)}</style>
 </head>
 <body>
 <div id="stage"><div id="screen"></div><div id="edL"></div></div>
@@ -712,7 +713,7 @@ orbit:{n:'مدار الأرض',d:'الأرض من الفضاء تدور على �
    <div data-row style="flex:1;min-height:0;display:flex;gap:24px;align-items:flex-start">
     <div style="flex:1;min-width:0">
      <div style="display:flex;align-items:center;gap:10px;font-size:15px;color:#bcd9f5"><span data-wx-line></span>${wifiBtn('#d6e9ff','rgba(10,22,48,.6)','rgba(140,200,255,.3)')}${themeBtn('rgba(140,200,255,.35)','#d6e9ff')}</div>
-     <div class="ltr" data-bc style="font-size:128px;font-weight:200;line-height:.95;letter-spacing:-3px;text-align:right;margin-top:6px" data-time></div>
+     <div class="ltr" data-bc style="font-size:128px;font-weight:300;line-height:.95;letter-spacing:-3px;text-align:right;margin-top:6px" data-time></div>
      <div style="font-size:20px;margin-top:8px" data-date></div><div style="font-size:15px;color:#b9d3ee" data-hijri></div>
      <div style="display:flex;gap:30px;margin-top:18px">${lpKv('السرعة','<span data-speed>0</span>','كم/س')}${lpKv('الرحلة','<span data-trip>0</span>','كم')}${lpKv('مدة القيادة','<span data-dur>0:00</span>','')}</div></div>
     <div data-ytp style="${G};width:340px;flex-shrink:0;padding:14px;display:flex;flex-direction:column;gap:9px">${nYt(A,'rgba(140,200,255,.3)','rgba(124,196,255,.14)','linear-gradient(135deg,#123a6a,#061328)',130)}</div></div>
@@ -731,7 +732,7 @@ qamar:{n:'القمر',d:'قمر كبير بتفاصيل سطحه يدور ويت
      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
       <div><div style="display:flex;align-items:center;gap:10px">${wifiBtn('#eceaf4','rgba(255,255,255,.08)','rgba(255,255,255,.16)')}${themeBtn('rgba(255,255,255,.25)','#eceaf4')}</div>
        <div style="font-size:19px;margin-top:10px" data-date></div><div style="font-size:14px;color:#c9cbe0" data-hijri></div><div style="font-size:14px;color:#c9cbe0" data-wx-line></div></div>
-      <div class="ltr" data-bc style="font-size:112px;font-weight:200;line-height:.95;letter-spacing:-3px" data-time></div></div>
+      <div class="ltr" data-bc style="font-size:112px;font-weight:300;line-height:.95;letter-spacing:-3px" data-time></div></div>
      <div style="display:flex;gap:12px">${['السرعة|<span data-speed>0</span>|كم/س','الرحلة|<span data-trip>0</span>|كم','المتوسط|<span data-avg>0</span>|كم/س'].map(x=>{const [l,v,u]=x.split('|');return `<div style="${T};flex:1;padding:10px 14px"><div style="font-size:13px;color:#c9cbe0">${l}</div><div style="font-size:24px;font-weight:300;margin-top:2px" class="ltr">${v} <small style="font-size:12px">${u}</small></div></div>`}).join('')}</div>
      <div data-ytp style="${T};flex:1;min-height:0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'rgba(255,255,255,.2)','rgba(255,255,255,.1)','linear-gradient(135deg,#3a4366,#1a1f35)',70)}</div></div>
     <div style="flex:1"></div></div>
@@ -755,7 +756,7 @@ sura:{n:'سرعة',d:'عدّاد سرعة كبير بإضاءة وردية وخ�
       <circle data-sarc="876" cx="200" cy="200" r="186" fill="none" stroke="url(#lpg1)" stroke-width="18" stroke-dasharray="0 1169" transform="rotate(135 200 200)" stroke-linecap="round"/>${tk}</svg>
      <div class="lpSweep"></div>
      <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
-      <div style="font-size:14px;color:#ecd0da">كم/س</div><div class="ltr" style="font-size:118px;font-weight:200;line-height:1" data-speed>0</div>
+      <div style="font-size:14px;color:#ecd0da">كم/س</div><div class="ltr" style="font-size:118px;font-weight:300;line-height:1" data-speed>0</div>
       <div style="margin-top:6px;padding:4px 14px;border-radius:20px;border:1px solid rgba(255,255,255,.25);font-size:13px">الحد <span data-lim>120</span></div>
       <div class="ltr" data-bc style="margin-top:18px;font-size:32px;font-weight:300" data-time></div><div style="font-size:14px;color:#ecd0da" data-date></div><div style="font-size:13px;color:#ecd0da" data-hijri></div></div></div>
     <div data-ytp style="${G};flex:1;min-width:0;align-self:stretch;margin:8px 0;padding:12px;display:flex;flex-direction:column;gap:8px">${nYt(A,'rgba(255,255,255,.2)','rgba(255,90,120,.14)','linear-gradient(135deg,#4a1a3c,#1a0c20)',90)}</div></div>
@@ -771,7 +772,7 @@ harir:{n:'حرير',d:'ألوان فاتحة تتموّج في الخلفية و
     <div style="width:430px;flex-shrink:0;display:flex;flex-direction:column;gap:14px">
      <div style="${GL};flex:1.2;padding:16px 22px;position:relative">
       <div style="position:absolute;top:14px;left:16px;display:flex;gap:8px">${themeBtn('rgba(255,255,255,.55)','#fff')}</div>
-      <div class="ltr" data-bc style="font-size:104px;font-weight:200;line-height:.95;letter-spacing:-3px;text-align:right" data-time></div>
+      <div class="ltr" data-bc style="font-size:104px;font-weight:300;line-height:.95;letter-spacing:-3px;text-align:right" data-time></div>
       <div style="font-size:19px;margin-top:8px" data-date></div><div style="font-size:14px;opacity:.9" data-hijri></div></div>
      <div style="flex:1;display:flex;gap:14px">
       <div style="${GL};flex:1;padding:14px 16px;display:flex;flex-direction:column;justify-content:center"><div style="font-size:13px;opacity:.9">الطقس</div><div style="font-size:30px;font-weight:300;margin-top:4px" data-wx-big>—</div><div style="font-size:13px;opacity:.9;margin-top:2px">السرعة <b><span data-speed>0</span></b> · الرحلة <b><span data-trip>0</span></b></div></div>
