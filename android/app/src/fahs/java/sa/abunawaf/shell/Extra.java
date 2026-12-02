@@ -16,6 +16,10 @@ import android.bluetooth.le.BluetoothLeScanner;
 import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Handler;
@@ -107,7 +111,7 @@ public class Extra {
         @JavascriptInterface
         public void askPermission() {
             final String[] p = Build.VERSION.SDK_INT >= 31
-                    ? new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}
+                    ? new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.ACCESS_FINE_LOCATION}
                     : new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
             a.runOnUiThread(new Runnable() { public void run() { a.requestPermissions(p, 7301); } });
         }
@@ -171,6 +175,24 @@ public class Extra {
                     };
                     ScanSettings st = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
                     sc.startScan(null, st, scanCb);
+                    // القطع اللي بالبلوتوث العادي (مثل ELM327 الزرقاء) ما تطلع في البحث الحديث، فندوّر عليها كمان
+                    if (classicCb == null) {
+                        classicCb = new BroadcastReceiver() {
+                            @Override public void onReceive(Context ctx, Intent it) {
+                                try {
+                                    BluetoothDevice d = it.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                                    if (d == null) return;
+                                    String n = d.getName();
+                                    if (n == null) n = it.getStringExtra(BluetoothDevice.EXTRA_NAME);
+                                    if (n == null || !seen.add(d.getAddress())) return;
+                                    emit(new JSONObject().put("type", "found").put("n", n).put("a", d.getAddress()).put("k", kind(d))
+                                            .put("rssi", it.getShortExtra(BluetoothDevice.EXTRA_RSSI, (short) 0)));
+                                } catch (Exception ignored) {}
+                            }
+                        };
+                        regRx(classicCb, new IntentFilter(BluetoothDevice.ACTION_FOUND));
+                    }
+                    try { ad.startDiscovery(); } catch (Exception ignored) {}
                     emitScan(true);
                     log("أدوّر على القطع القريبة…");
                     ui.postDelayed(new Runnable() { public void run() { stopScan(); } }, 12000);
@@ -182,8 +204,59 @@ public class Extra {
             try { emit(new JSONObject().put("type", "scan").put("on", on)); } catch (Exception ignored) {}
         }
 
+        BroadcastReceiver classicCb;
+
+        void regRx(BroadcastReceiver r, IntentFilter f) {
+            if (Build.VERSION.SDK_INT >= 33) a.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+            else a.registerReceiver(r, f);
+        }
+
+        void unregRx(BroadcastReceiver r) { try { a.unregisterReceiver(r); } catch (Exception ignored) {} }
+
+        /** يقرن القطعة بالجوال إذا ما كانت مقترنة، ويكتب الرمز المعتاد للقطع (1234 ثم 0000) لحاله */
+        void pairIfNeeded(final BluetoothDevice d) {
+            try {
+                if (d.getBondState() == BluetoothDevice.BOND_BONDED) return;
+                log("القطعة مو مقترنة بالجوال، أقترن فيها…");
+                final CountDownLatch done = new CountDownLatch(1);
+                final String[] pins = {"1234", "0000"};
+                final int[] tries = {0};
+                BroadcastReceiver r = new BroadcastReceiver() {
+                    @Override public void onReceive(Context ctx, Intent it) {
+                        try {
+                            BluetoothDevice x = it.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
+                            if (x == null || !x.getAddress().equals(d.getAddress())) return;
+                            if (BluetoothDevice.ACTION_PAIRING_REQUEST.equals(it.getAction())) {
+                                String p = pins[Math.min(tries[0]++, pins.length - 1)];
+                                try { x.setPin(p.getBytes("US-ASCII")); } catch (Exception ignored) {}
+                            } else {
+                                int st = it.getIntExtra(BluetoothDevice.EXTRA_BOND_STATE, -1);
+                                if (st == BluetoothDevice.BOND_BONDED || st == BluetoothDevice.BOND_NONE) done.countDown();
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                };
+                IntentFilter f = new IntentFilter(BluetoothDevice.ACTION_PAIRING_REQUEST);
+                f.addAction(BluetoothDevice.ACTION_BOND_STATE_CHANGED);
+                f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY - 1);
+                regRx(r, f);
+                try {
+                    if (d.createBond()) done.await(25, TimeUnit.SECONDS);
+                } finally { unregRx(r); }
+                log(d.getBondState() == BluetoothDevice.BOND_BONDED ? "اقترنت بالقطعة ✓" : "ما تم الاقتران، إذا طلب منك الجوال رمز اكتب 1234");
+            } catch (Exception e) { log("ما قدرت أقترن: " + e.getMessage()); }
+        }
+
         @JavascriptInterface
         public void stopScan() {
+            try {
+                if (classicCb != null) {
+                    unregRx(classicCb); classicCb = null;
+                    BluetoothAdapter ad0 = BluetoothAdapter.getDefaultAdapter();
+                    if (ad0 != null) ad0.cancelDiscovery();
+                    emitScan(false);
+                }
+            } catch (Exception ignored) {}
             try {
                 if (scanCb != null) {
                     BluetoothAdapter ad = BluetoothAdapter.getDefaultAdapter();
@@ -338,6 +411,7 @@ public class Extra {
 
         void connectClassic(BluetoothDevice d) throws Exception {
             log("أجرّب البلوتوث العادي…");
+            pairIfNeeded(d);
             BluetoothSocket s;
             try {
                 s = d.createRfcommSocketToServiceRecord(SPP);
