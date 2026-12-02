@@ -1624,7 +1624,7 @@ if(window.lucide)start();else window.addEventListener("load",start);
   (window.__visitP||fetch('/api/visit').then(r=>r.json())).then(geo).catch(()=>{});
 
   /* ===== قريبًا: التصويت ===== */
-  const SOON=[['obd','🔧','فاحص السيارة','يقرأ أعطال السيارة وحساساتها من قطعة OBD2'],['phonelauncher','📱','لانشر الجوال','شاشة رئيسية لجوالك بأيقونات مثل الآيفون'],['stickers','🎨','ملصقات وخطوط واتساب','كتابة ملونة بخطوط حلوة وملصقات ترسلها في الواتساب']];
+  const SOON=[['phonelauncher','📱','لانشر الجوال','شاشة رئيسية لجوالك بأيقونات مثل الآيفون'],['stickers','🎨','ملصقات وخطوط واتساب','كتابة ملونة بخطوط حلوة وملصقات ترسلها في الواتساب']];
   function soon(d){const c=(d&&d.counts)||{},mine=(d&&d.mine)||[];
     $('soonList').innerHTML=SOON.map(x=>{const v=mine.includes(x[0]);return '<div class="it"><i>'+x[1]+'</i><div><b>'+x[2]+'</b><small>'+x[3]+'</small></div><button data-i="'+x[0]+'" class="'+(v?'done':'')+'">'+(v?'✓ صوّت':'👍 أبيه')+'<span>'+(c[x[0]]||0)+' صوت</span></button></div>'}).join('');
     $('soonList').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;b.disabled=true;fetch('/api/votes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:b.dataset.i})}).then(r=>r.json()).then(soon).catch(()=>{b.disabled=false})})}

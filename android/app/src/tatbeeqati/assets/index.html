@@ -276,7 +276,7 @@ fetch(SITE+'/api/visit').then(r=>r.json()).then(d=>{if(!d.ok){$('geoSec').style.
   const dr=()=>{$('geo').innerHTML=(all?d.countries:d.countries.slice(0,5)).map(x=>{const p=Math.round(x.n/tot*100);return '<div class="grow"><span class="f">'+flag(x.cc)+'</span><span class="n">'+cname(x.cc)+'</span><span class="bar"><i style="width:'+Math.max(p,3)+'%"></i></span><span class="c">'+x.n+' • '+p+'%</span></div>'}).join('')+(d.countries.length>5?'<button class="more" id="gm">'+(all?'عرض أقل':'عرض كل الدول ('+d.countries.length+')')+'</button>':'');const m=$('gm');if(m)m.onclick=()=>{all=!all;dr()}};dr()
 }).catch(()=>{$('geoSec').style.display='none'});
 // قريبًا
-const SOON=[['obd','🔧','فاحص السيارة','يقرأ أعطال السيارة وحساساتها من قطعة OBD2'],['phonelauncher','📱','لانشر الجوال','شاشة رئيسية لجوالك بأيقونات مثل الآيفون'],['stickers','🎨','ملصقات وخطوط واتساب','كتابة ملونة وملصقات ترسلها في الواتساب']];
+const SOON=[['phonelauncher','📱','لانشر الجوال','شاشة رئيسية لجوالك بأيقونات مثل الآيفون'],['stickers','🎨','ملصقات وخطوط واتساب','كتابة ملونة وملصقات ترسلها في الواتساب']];
 function soon(d){const c=(d&&d.counts)||{},mine=(d&&d.mine)||[];
   $('soon').innerHTML=SOON.map(x=>{const v=mine.includes(x[0]);return '<div class="soon"><i>'+x[1]+'</i><div><b>'+x[2]+'</b><small>'+x[3]+'</small></div><button data-i="'+x[0]+'" class="'+(v?'done':'')+'">'+(v?'✓ صوّت':'👍 أبيه')+'<span>'+(c[x[0]]||0)+' صوت</span></button></div>'}).join('');
   $('soon').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;b.disabled=true;fetch(SITE+'/api/votes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({item:b.dataset.i})}).then(r=>r.json()).then(soon).catch(()=>{b.disabled=false;toast('تأكد من النت')})})}
