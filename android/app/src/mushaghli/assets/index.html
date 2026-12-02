@@ -117,6 +117,7 @@
 </div></div>
 <div id="toast"></div>
 
+<script src="ymod.js"></script>
 <script>
 const APP=typeof window.Android!=='undefined';
 const $=id=>document.getElementById(id);
@@ -190,6 +191,10 @@ $('next').onclick=()=>{if(HIST.length>1&&player){idx=(idx+1)%HIST.length;player.
 $('prev').onclick=()=>{const p=P();if(p)p.seekTo(0,true)};
 $('cBig').onclick=()=>{const f=$('screen').querySelector('iframe');if(!f){toast('شغّل مقطع أول');return}(f.requestFullscreen||f.webkitRequestFullscreen||(()=>{})).call(f)};
 $('cHome').onclick=()=>{const p=P();if(p)p.pauseVideo()};
+/* اليوتيوب المعدّل: المربع يعرض مقطعه (صورته واسمه) والأزرار تتحكم فيه، والضغط عليه يفتحه (ymod.js).
+   لو شغّلت رابط هنا يرجع المربع لطريقة الروابط، وزر التبديل في نافذة يوتيوب */
+if(window.YMOD){YMOD.bind({box:'#screen',pp:'#pp',back:'#b10',fwd:'#f10',next:'#next',prev:'#prev',home:'#cHome'});
+  YMOD.swapBtn(document.querySelector('#ytOv .row'));const _play=play;play=function(id){YMOD.set('');return _play(id)}}
 
 /* المربعات الملوّنة */
 const KNOWN={nav:['com.google.android.apps.maps','com.waze'],radio:['com.android.fmradio','com.ts.radio','com.syu.radio','com.android.radio','com.microntek.radio','com.fyt.radio'],bt:['com.syu.bt','com.ts.bt','com.microntek.bluetooth','com.fyt.bt','com.android.bluetooth']};
