@@ -417,6 +417,7 @@ html.busy .gbg *,html.busy .bgx *,html.busy .amb,html.busy .amb2,html.busy .art 
 html.ovopen .app,html.ovopen .gbg{visibility:hidden}
 </style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
+<script src="../../ymod.js"></script>
 <script>
 /* ⚡ الوضع الخفيف: يشيل الضبابية ويوقف الحركات الزخرفية اللي تشتغل بدون توقف — برمجة أبو نواف */
 (function(){var on=true;try{on=localStorage.getItem('lite')!=='0'}catch(e){}
@@ -1039,10 +1040,10 @@ function openYtApp(a){closeO();EXT=a;$('mv').classList.add('show');$('mvVerT').t
 $('devB').onclick=()=>{if(!act('android.settings.APPLICATION_DEVELOPMENT_SETTINGS'))toast('افتح الإعدادات ← خيارات المطوّر')};
 function yvDraw(){const I=$('yvIn'),A=$('yvApps');I.innerHTML='';A.innerHTML='';const ap=store.get('yvApp','');
   YVS.forEach(([k,n,d,e])=>{const b=document.createElement('button');b.className=!ap&&k===MV?'on':'';b.innerHTML='<i>'+e+'</i><span><b></b><small></small></span>';b.querySelector('b').textContent=n;b.querySelector('small').textContent=d;
-    b.onclick=()=>{store.set('yvApp','');closeO();mvOpen(k);yvLabels();toast('صار المشغّل: '+n)};I.appendChild(b)});
+    b.onclick=()=>{store.set('yvApp','');if(window.YMOD)YMOD.set('');closeO();mvOpen(k);yvLabels();toast('صار المشغّل: '+n)};I.appendChild(b)});
   const L=ytApps();if(!L.length)A.innerHTML='<p style="color:var(--soft)">ما لقيت نسخ يوتيوب مثبتة في شاشتك</p>';
   L.forEach(a=>{const b=document.createElement('button');b.className=ap===a.pkg?'on':'';b.innerHTML='<i>'+(a.img?'<img src="'+a.img+'">':'▶️')+'</i><span><b></b><small>مثبتة في الشاشة</small></span>';b.querySelector('b').textContent=a.n;
-    b.onclick=()=>{store.set('yvApp',a.pkg);yvLabels();openYtApp(a)};A.appendChild(b)})}
+    b.onclick=()=>{store.set('yvApp',a.pkg);if(window.YMOD&&YMOD.has&&YMOD.apps().some(x=>x.pkg===a.pkg)){YMOD.set(a.pkg);yvLabels();closeO();YMOD.open();npTick();return}yvLabels();openYtApp(a)};A.appendChild(b)})}
 function yvOpen(){yvDraw();$('yvOv').classList.add('show')}
 function mvOpen(v){if(EXT){EXT=null;$('mvBox').querySelector('.ph').innerHTML='▶️<span>يوتيوب يطلع هنا داخل التطبيق على الشاشة</span>'}if(v&&v!==MV){MV=v;store.set('yv',v);if(HASYT)YT.setMode(UV[v][0],UV[v][1])}if(typeof yvLabels==='function')yvLabels();$('mv').classList.add('show');document.querySelectorAll('[data-yv]').forEach(b=>b.classList.toggle('on',b.dataset.yv===MV));if(HASYT&&!mvLast)YT.setMode(UV[MV][0],UV[MV][1]);mvSync()}
 function mvClose(){$('mv').classList.remove('show');if(EXT){EXT=null;$('mvBox').querySelector('.ph').innerHTML='▶️<span>يوتيوب يطلع هنا داخل التطبيق على الشاشة</span>';yvLabels()}mvSync()}
@@ -1052,17 +1053,20 @@ function mvSync(){if(!HASYT)return;const show=!EXT&&$('mv').classList.contains('
 setInterval(mvSync,600);addEventListener('resize',mvSync);document.addEventListener('visibilitychange',mvSync);
 new MutationObserver(mvSync).observe(document.body,{attributes:true,subtree:true,attributeFilter:['class']});
 const MK={play:85,pause:127,next:87,prev:88,f10:90,b10:89};
-function ytc(c){if(EXT&&NATIVE&&Native.mediaKey){Native.mediaKey(MK[c]);return}if(!HASYT){toast('يشتغل داخل التطبيق');return}const V="var v=document.querySelector('video');";
+/* اليوتيوب المعدّل: بطاقة «يشتغل الحين» تعرض مقطعه وتتحكم فيه (ymod.js) */
+const ymOn=()=>!!(window.YMOD&&YMOD.on());
+if(window.YMOD&&YMOD.picked)setTimeout(()=>toast('الوسائط صارت تعرض «'+YMOD.picked.n+'» ✅'),1500);
+function ytc(c){if(ymOn()){const m={play:'pp',pause:'pause',next:'next',prev:'prev',f10:10000,b10:-10000};if(!YMOD.ctl(m[c]))toast('شغّل مقطع في «'+YMOD.name()+'» أول');return}if(EXT&&NATIVE&&Native.mediaKey){Native.mediaKey(MK[c]);return}if(!HASYT){toast('يشتغل داخل التطبيق');return}const V="var v=document.querySelector('video');";
   ({play:()=>YT.run(V+'if(v){v.paused?v.play():v.pause()}'),pause:()=>YT.run(V+'if(v)v.pause()'),b10:()=>YT.run(V+'if(v)v.currentTime-=10'),f10:()=>YT.run(V+'if(v)v.currentTime+=10'),
     next:()=>YT.run(V+'if(v&&v.duration)v.currentTime=v.duration-0.5'),prev:()=>YT.back()})[c]()}
-function ytSearch(q){const u=MV==='music'?'https://music.youtube.com/search?q='+encodeURIComponent(q):'https://m.youtube.com/results?search_query='+encodeURIComponent(q);if(HASYT&&YT.load){YT.load(u);say('أدوّر لك على '+q+' 🎵')}else toast('البحث يشتغل داخل التطبيق')}
+function ytSearch(q){if(ymOn()){YMOD.search(q);say('أدوّر لك على '+q+' 🎵');return}const u=MV==='music'?'https://music.youtube.com/search?q='+encodeURIComponent(q):'https://m.youtube.com/results?search_query='+encodeURIComponent(q);if(HASYT&&YT.load){YT.load(u);say('أدوّر لك على '+q+' 🎵')}else toast('البحث يشتغل داخل التطبيق')}
 document.querySelectorAll('.mvc [data-c]').forEach(b=>b.onclick=()=>{const c=b.dataset.c;if(c==='vu')vol(1,1);else if(c==='vd')vol(-1,1);else ytc(c)});
 
 $('mvX').onclick=mvClose;$('mvHome').onclick=()=>{if(HASYT)YT.home()};
-$('ytIn').onclick=e=>{e.stopPropagation();const ap=store.get('yvApp','');const a=ap&&apps().find(x=>x.pkg===ap);if(a){openYtApp(a);return}mvOpen()};
+$('ytIn').onclick=e=>{e.stopPropagation();if(ymOn()){YMOD.open();return}const ap=store.get('yvApp','');const a=ap&&apps().find(x=>x.pkg===ap);if(a){openYtApp(a);return}mvOpen()};
 $('ytVer').onclick=e=>{e.stopPropagation();yvOpen()};$('mvVer').onclick=yvOpen;yvLabels();
-$('npb').onclick=()=>mvOpen();
-if(HX)setInterval(()=>{const p=X.ytPlaying();$('npb').hidden=!(p&&!$('mv').classList.contains('show'))},1500);
+$('npb').onclick=()=>{if(ymOn())YMOD.open();else mvOpen()};
+if(HX||window.YMOD)setInterval(()=>{const p=ymOn()?!!YMOD.info.p:HX&&X.ytPlaying();$('npb').hidden=!(p&&!$('mv').classList.contains('show'))},1500);
 
 /* ---------- الإعدادات السريعة ---------- */
 const QT=[['🔉','الصوت -',()=>vol(-1,1)],['🔊','الصوت +',()=>vol(1,1)],['📶','واي فاي',()=>act('android.settings.WIFI_SETTINGS')],['🔵','بلوتوث',()=>act('android.settings.BLUETOOTH_SETTINGS')],
@@ -1190,7 +1194,8 @@ function npSetImg(img){const el=$('npImg'),put=u=>{if(npImgLast!==img)return;el.
 function ytId(u){const m=String(u||'').match(/[?&]v=([\w-]{11})|\/shorts\/([\w-]{11})|youtu\.be\/([\w-]{11})/);return m?(m[1]||m[2]||m[3]):''}
 function npTick(){let I=null;try{if(HX&&X.ytInfo){const s=X.ytInfo();if(s)I=JSON.parse(s)}}catch(e){}
   if(!HX&&window.__npDemo)I=window.__npDemo;
-  const on=!!(I&&I.t&&(ytId(I.u)||I.p));$('npV').hidden=!on;$('npIdle').style.display=on?'none':'';
+  if(ymOn()){const y=YMOD.info;I=y.has&&y.t?{t:y.t,a:y.a,p:y.p,c:(y.pos||0)/1000,d:(y.dur||0)/1000,i:YMOD.art,u:'',m:1}:null}
+  const on=!!(I&&I.t&&(I.m||ytId(I.u)||I.p));$('npV').hidden=!on;$('npIdle').style.display=on?'none':'';
   if(!on){$('npb').querySelector('span:last-child').textContent='يشتغل الحين';return}
   NPI=I;$('npT').textContent=I.t;$('npA').textContent=I.a||(MV==='music'?'يوتيوب ميوزك':'يوتيوب');
   const id=ytId(I.u),img=I.i||(id?'yt:'+id:'');
@@ -1199,8 +1204,8 @@ function npTick(){let I=null;try{if(HX&&X.ytInfo){const s=X.ytInfo();if(s)I=JSON
   $('npPl').textContent=I.p?'⏸':'▶';
   vzFit();$('npb').querySelector('span:last-child').textContent=I.t;$('npI').textContent=I.p?'🎵':'⏸'}
 setInterval(npTick,1500);npTick();
-document.querySelectorAll('#npV [data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=b.dataset.n;if(n==='open'){mvOpen();return}ytc(n);setTimeout(npTick,400)});
-$('npImg').onclick=e=>{e.stopPropagation();mvOpen()};
+document.querySelectorAll('#npV [data-n]').forEach(b=>b.onclick=e=>{e.stopPropagation();const n=b.dataset.n;if(n==='open'){if(ymOn())YMOD.open();else mvOpen();return}ytc(n);setTimeout(npTick,400)});
+$('npImg').onclick=e=>{e.stopPropagation();if(ymOn())YMOD.open();else mvOpen()};
 
 /* ---------- حجم بطاقة الوسائط (صغيرة / وسط / كبيرة) ---------- */
 const MSZS=[['s','صغيرة'],['m','وسط'],['l','كبيرة']];let MSZ=store.get('msz','s');

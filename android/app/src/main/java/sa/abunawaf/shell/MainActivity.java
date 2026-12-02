@@ -183,7 +183,8 @@ public class MainActivity extends Activity {
         compat = new Compat(this, root, web);
         compat.attach();
         // لانشراتي: مشغّل البلوتوث داخل الواجهة
-        if ("lanshrati".equals(BuildConfig.APK_NAME)) { btMedia = new BtMedia(this, web); btMedia.attach(); }
+        // ومعها مشغّلي وثيم هادي: قراءة مقطع اليوتيوب المعدّل والتحكم فيه داخل المربع
+        if (java.util.Arrays.asList("lanshrati", "mushaghli", "car-theme").contains(BuildConfig.APK_NAME)) { btMedia = new BtMedia(this, web); btMedia.attach(); }
         // إضافات خاصة ببعض التطبيقات (مثل ويدجتي): كلاس Extra موجود بس في التطبيق اللي يحتاجه
         try {
             Class.forName("sa.abunawaf.shell.Extra")

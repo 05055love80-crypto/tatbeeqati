@@ -626,6 +626,7 @@ body.port .fonts{grid-template-columns:repeat(3,1fr)}
 .spdw.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 </style>
 <style id="liteCss">html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
+<script src="../../ymod.js"></script>
 <script>
 /* ⚡ الوضع الخفيف: يشيل الضبابية ويوقف الحركات الزخرفية اللي تشتغل بدون توقف — برمجة أبو نواف */
 (function(){var on=true;try{on=localStorage.getItem('lite')!=='0'}catch(e){}
@@ -1325,6 +1326,7 @@ function buildUI(){
   // صندوق يوتيوب مع أزرار التحكم
   $$('.x-yt').forEach(e=>{const full=e.dataset.full;e.innerHTML='<div class="yth"><span class="ylogo">▶</span>يوتيوب<span class="sp"></span>'+
     '<button class="ymic" onclick="ytVoice()" title="بحث بالصوت">🎤<span>بحث</span></button>'+
+    (window.YMOD&&YMOD.has&&YMOD.apps().length?'<button onclick="ytSwap()" title="بدّل بين اليوتيوب المعدّل ويوتيوب الموقع">🔄</button>':'')+
     '<button onclick="ytCmd(\'home\')" title="صفحة يوتيوب الرئيسية">'+svg('home')+'</button>'+
     (full?'<button onclick="go(\'home\')" title="سكّر">'+svg('x')+'</button>':'<button onclick="go(\'yt\')" title="تكبير">'+svg('max')+'</button>')+'</div>'+
     '<div class="ytarea"><div class="big">'+svg('play','f')+'</div><b>يوتيوب</b><span class="x-ytmsg">يشتغل هنا داخل التطبيق على شاشة السيارة</span><button class="btn x-ytweb" onclick="openUrl(\'https://m.youtube.com\')">افتح يوتيوب</button></div>'+
@@ -1353,6 +1355,7 @@ function buildUI(){
   $$('.st1').forEach(e=>e.style.boxShadow=stars(120));$$('.st2').forEach(e=>e.style.boxShadow=stars(90));$$('.st3').forEach(e=>e.style.boxShadow=stars(60,'#bcd4ff'));
   if(!NAT) $$('.x-ytmsg').forEach(e=>e.textContent='في المتصفح يفتح يوتيوب في صفحة جديدة');
   else $$('.x-ytweb').forEach(e=>e.style.display='none');
+  if(window.YMOD)YMOD.mount('.x-yt .ytarea');
 }
 
 /* ══════ التنقل ══════ */
@@ -1475,7 +1478,7 @@ function place(br,b){
   br.show(Math.round(a.left*r),Math.round(a.top*r),Math.round(a.width*r),Math.round(a.height*r));
 }
 function syncYT(){
-  place(window.YTN,liveBox('.ytlive'));
+  place(window.YTN,window.YMOD&&YMOD.on()?null:liveBox('.ytlive'));
   place(window.MPN,liveBox('.mplive'));
   if(!NAT&&liveBox('.mplive')) mapFrame();
 }
@@ -1487,13 +1490,20 @@ const YJS={
   next:"(function(){var b=document.querySelector('.ytp-next-button,.player-control-next-button,button[aria-label*=\"Next\"],button[aria-label*=\"التالي\"]');if(b){b.click();return}var v=document.querySelector('video');if(v&&v.duration)v.currentTime=v.duration-0.3})()"
 };
 const YMSG={rw:'رجّعت ١٠ ثواني',ff:'قدّمت ١٠ ثواني',next:'الفيديو التالي'};
+/* اليوتيوب المعدّل: المربع يعرض مقطعه والأزرار تتحكم فيه (ymod.js) */
+const ymOn=()=>!!(window.YMOD&&YMOD.on());
+function ytSwap(){if(ymOn()){YMOD.set('');toast('رجع يوتيوب الموقع داخل المربع')}else{const a=YMOD.apps()[0];if(!a){toast('ما لقيت يوتيوب معدّل');return}YMOD.set(a.pkg);toast('المربع صار يعرض «'+a.n+'»')}syncYT()}
+if(window.YMOD&&YMOD.picked)setTimeout(()=>toast('المربع صار يعرض «'+YMOD.picked.n+'» ✅'),1500);
 function ytVoice(){
+  if(ymOn()){YMOD.open();return}
   if(window.YTN&&YTN.voice){YTN.voice();return}
   const q=prompt('وش تبي تدوّر في يوتيوب؟');if(q)openUrl('https://m.youtube.com/results?search_query='+encodeURIComponent(q));
 }
 function ytVoiceDone(q){toast('🔎 '+q);if(cur!=='yt'&&!liveBox('.ytlive'))go('yt')}
 function ytVoiceFail(){toast('ما لقيت خدمة الصوت في الجهاز — نزّل تطبيق Google من المتجر')}
 function ytCmd(c){
+  if(ymOn()){if(c==='home'){YMOD.open();return}const m={rw:-10000,ff:10000,pp:'pp',next:'next',back:'prev'};
+    if(!YMOD.ctl(m[c]))toast('شغّل مقطع في «'+YMOD.name()+'» أول');else if(YMSG[c])toast(YMSG[c]);return}
   if(!window.YTN){openUrl('https://m.youtube.com');return}
   if(c==='back')YTN.back();else if(c==='home')YTN.home();else{YTN.run(YJS[c]);if(YMSG[c])toast(YMSG[c])}
 }

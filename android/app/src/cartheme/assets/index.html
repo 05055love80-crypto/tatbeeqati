@@ -311,6 +311,7 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="ymod.js"></script>
 <script>
 /* ================= أدوات عامة ================= */
 const $=id=>document.getElementById(id);
@@ -595,6 +596,11 @@ $('ytFwd').onclick=()=>{ if(needVideo())return; ytCur=ytCur+10; ytCmd('seekTo',[
 $('ytNext').onclick=()=>{ if(recent.length<2){toast(recent.length?'ضيف مقطع ثاني عشان تنتقل له':'شغّل مقطع أول');return;} playAt(ytPos+1); };
 $('ytPrev').onclick=()=>{ if(recent.length<2){toast(recent.length?'ما فيه مقطع قبله':'شغّل مقطع أول');return;} playAt(ytPos-1); };
 $('ytPlay').onclick=()=>{ if(needVideo())return; ytCmd(ytState===1?'pauseVideo':'playVideo'); };
+/* اليوتيوب المعدّل: المربع يعرض مقطعه (صورته واسمه) والأزرار تتحكم فيه، والضغط عليه يفتحه (ymod.js).
+   لو شغّلت رابط يرجع المربع لطريقة الروابط، وزر التبديل تحت خانة الرابط */
+if(window.YMOD){YMOD.bind({box:'#ytBox',pp:'#ytPlay',back:'#ytBack',fwd:'#ytFwd',next:'#ytNext',prev:'#ytPrev'});
+  const sb=YMOD.swapBtn($('ytForm').parentNode,'pickfill');if(sb){sb.style.cssText='display:block;margin:10px auto 0;padding:10px 18px';$('ytForm').after(sb)}
+  const _playYt=playYt;playYt=function(id,f){YMOD.set('');return _playYt(id,f)}}
 
 /* ================= البداية ================= */
 if(S.bg==='photo' && !store.get('photo','')) S.bg='flow';

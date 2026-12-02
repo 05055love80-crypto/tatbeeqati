@@ -305,6 +305,31 @@ public class BtMedia {
         return null;
     }
 
+    /** وين نلقى صورة المقطع: صورة في المشغّل، أو رابطها، أو صورة الإشعار، أو من رقم المقطع. يرجّع Bitmap أو نص (رابط) */
+    private static Object artAny(MediaController c) {
+        MediaMetadata m = c.getMetadata();
+        android.graphics.Bitmap b = artOf(m);
+        if (b != null) return b;
+        if (m != null) for (String k : new String[]{MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI}) {
+            try { String u = m.getString(k); if (u != null && !u.isEmpty()) return u; } catch (Exception ignored) {}
+        }
+        b = BtListener.icon(c.getPackageName());
+        if (b != null) return b;
+        if (m != null) {
+            String id = s(m.getString(MediaMetadata.METADATA_KEY_MEDIA_ID));
+            java.util.regex.Matcher x = java.util.regex.Pattern.compile("(?:v=|youtu\\.be/|^)([A-Za-z0-9_-]{11})(?:$|[&?#])").matcher(id);
+            if (x.find()) return "https://i.ytimg.com/vi/" + x.group(1) + "/hqdefault.jpg";
+        }
+        return null;
+    }
+
+    private static String artKeyOf(MediaController c, Object a) {
+        MediaMetadata m = c.getMetadata();
+        String t = m == null ? "" : s(m.getString(MediaMetadata.METADATA_KEY_TITLE));
+        if (a instanceof android.graphics.Bitmap) { android.graphics.Bitmap b = (android.graphics.Bitmap) a; return b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + t.hashCode(); }
+        return a == null ? "" : a + ":" + t.hashCode();
+    }
+
     /** معلومات مقطع تطبيق اليوتيوب: الاسم والقناة وشغّال ولا لا والمدة، و ak يتغيّر إذا تغيّرت الصورة */
     @JavascriptInterface
     public String ytInfo(String pkg) {
@@ -324,9 +349,8 @@ public class BtMedia {
                     if (a.isEmpty()) a = s(m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST));
                     o.put("a", a);
                     o.put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION));
-                    android.graphics.Bitmap b = artOf(m);
-                    o.put("ak", b == null ? "" : b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + s(m.getString(MediaMetadata.METADATA_KEY_TITLE)).hashCode());
                 }
+                o.put("ak", artKeyOf(c, artAny(c)));
             }
         } catch (Exception ignored) {}
         return o.toString();
@@ -340,11 +364,18 @@ public class BtMedia {
         try {
             MediaController c = of(pkg);
             if (c == null) return "";
-            MediaMetadata m = c.getMetadata();
-            android.graphics.Bitmap b = artOf(m);
-            if (b == null) return "";
-            String k = b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + s(m.getString(MediaMetadata.METADATA_KEY_TITLE)).hashCode();
+            Object a = artAny(c);
+            if (a == null) return "";
+            String k = artKeyOf(c, a);
             synchronized (this) { if (k.equals(artKey)) return artData; }
+            android.graphics.Bitmap b = null;
+            if (a instanceof String) {
+                String u = (String) a;
+                if (u.startsWith("http")) { synchronized (this) { artKey = k; artData = u; } return u; }
+                // content:// أو ملف: نقراه ونحوله صورة
+                try (java.io.InputStream in = act.getContentResolver().openInputStream(android.net.Uri.parse(u))) { b = android.graphics.BitmapFactory.decodeStream(in); } catch (Exception ignored) {}
+                if (b == null) return "";
+            } else b = (android.graphics.Bitmap) a;
             int w = b.getWidth(), h = b.getHeight(), mx = 480;
             if (w > mx || h > mx) {
                 float r = Math.min(mx / (float) w, mx / (float) h);
@@ -369,6 +400,8 @@ public class BtMedia {
             MediaController.TransportControls tc = c.getTransportControls();
             switch (cmd) {
                 case "pp": if (playing(c)) tc.pause(); else tc.play(); return true;
+                case "play": tc.play(); return true;
+                case "pause": tc.pause(); return true;
                 case "next": tc.skipToNext(); return true;
                 case "prev": tc.skipToPrevious(); return true;
                 default:
@@ -541,8 +574,10 @@ public class BtMedia {
                 sb.append("المشغّلات: ").append(l.size()).append('\n');
                 for (MediaController c : l) {
                     MediaMetadata md = c.getMetadata();
+                    Object a = artAny(c);
                     sb.append("  ").append(c.getPackageName()).append(playing(c) ? " ▶ " : " ⏸ ")
-                      .append(md == null ? "" : s(md.getString(MediaMetadata.METADATA_KEY_TITLE))).append('\n');
+                      .append(md == null ? "" : s(md.getString(MediaMetadata.METADATA_KEY_TITLE)))
+                      .append(" | صورة: ").append(a == null ? "ما فيه" : a instanceof String ? (String) a : "موجودة").append('\n');
                 }
             }
         } catch (Exception e) { sb.append("المشغّلات: خطأ\n"); }
