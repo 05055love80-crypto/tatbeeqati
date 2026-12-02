@@ -61,7 +61,7 @@ svg.i{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .rail::-webkit-scrollbar{display:none}
 .cd{flex:0 0 var(--cw);scroll-snap-align:center;border-radius:30px;position:relative;overflow:hidden;padding:22px 24px;display:flex;flex-direction:column;gap:10px;
   background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.06) 45%,rgba(10,16,28,.35));backdrop-filter:blur(6px);border:1px solid var(--line);
-  box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,box-shadow .35s;transform:scale(.94);opacity:.85;cursor:pointer}
+  box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);transition:transform .35s cubic-bezier(.2,.8,.2,1),opacity .35s,box-shadow .35s;transform:scale(.94);opacity:.97;cursor:pointer}
 .cd.cur{transform:scale(1);opacity:1;box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent),0 0 50px color-mix(in srgb,var(--ac) 18%,transparent),inset 0 1px 0 rgba(255,255,255,.1)}
 .cd h2{margin:0;font-size:15px;font-weight:700;color:var(--soft);display:flex;align-items:center;gap:8px;letter-spacing:.3px}
 .cd h2 svg{font-size:20px;color:var(--ac)}
@@ -244,7 +244,11 @@ body.S-calm .cd.cur{box-shadow:0 20px 40px rgba(0,0,0,.5),0 0 0 1px var(--line)}
 body.S-calm .amb,body.S-calm .amb2{--ab:.6}
 body.S-calm .cd{opacity:.6}body.S-calm .cd.cur{opacity:1}
 body.S-calm .dk button.on svg{filter:none}
-body.night .app{filter:brightness(.93)}
+/* الوضع الليلي: واضح ومو باهت (بدون تغميق للشاشة) */
+body.night{--txt:#ffffff;--soft:#d9e3f3;--line:rgba(255,255,255,.26)}
+body.night .cd{box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16)}
+body.night .cd{background:linear-gradient(160deg,rgba(255,255,255,calc(.2*var(--cop))),rgba(255,255,255,calc(.1*var(--cop))) 45%,rgba(22,34,58,calc(.42*var(--cop))))}
+body.night .dk{background:rgba(32,46,74,.62)}
 /* ===== الوضع النهاري (يتبدّل تلقائي مع الليلي) ===== */
 body.day{--txt:#0f1b2d;--soft:#4b5a72;--line:rgba(20,45,90,.16);color:var(--txt);
   background:radial-gradient(900px 420px at 50% 115%,color-mix(in srgb,var(--ac) 22%,transparent),transparent 70%),linear-gradient(180deg,#eaf3ff,#d7e6fa 60%,#c9dcf5)}
@@ -335,7 +339,7 @@ body.day .msz{background:rgba(20,45,90,.06)}
   background:radial-gradient(circle at 50% 8%,rgba(255,255,255,.22) 0%,transparent 30%,rgba(0,0,0,.15) 55%,rgba(0,0,0,.75) 80%);
   box-shadow:inset 0 0 50px 12px color-mix(in srgb,var(--ac) 55%,rgba(120,190,255,.5))}
 body[data-gl=night] .globe{background:#020611}
-body[data-gl=night] .globe .tex:not(.lt){filter:brightness(.3) saturate(.7)}
+body[data-gl=night] .globe .tex:not(.lt){filter:brightness(.5) saturate(.85)}
 body[data-gl=night] .globe .lt{display:block}
 body[data-gl=off] .gbg{display:none}
 body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not([data-gl=night]) #gst{display:none}
@@ -385,7 +389,7 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 .ck>div{display:none}.ck[data-s=dig] .ckD,.ck[data-s=neon] .ckD,.ck[data-s=ana] .ckA,.ck[data-s=cls] .ckA{display:flex}
 .ckD{flex-direction:column;align-items:center;gap:6px}
 .ckD .t{direction:ltr;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
-.ckD .t b{font-size:clamp(64px,17vh,120px);font-weight:200;line-height:1;letter-spacing:-2px}
+.ckD .t b{font-size:clamp(64px,17vh,120px);font-weight:300;line-height:1;letter-spacing:-2px}
 .ckD .t i{font-style:normal;font-size:clamp(18px,4vh,26px);color:var(--soft);font-weight:700}
 .ckD .t u{text-decoration:none;font-size:clamp(22px,5vh,34px);color:var(--ac);font-weight:600;min-width:1.4em}
 .ckD .c{animation:ckb 1s steps(1) infinite}@keyframes ckb{50%{opacity:.2}}
