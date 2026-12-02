@@ -339,7 +339,7 @@ function frame(now){
 /* الحارس: لو وقف الرسم أكثر من 3 ثواني يرجّعه */
 setInterval(()=>{if(document.hidden)return;if(performance.now()-lastRun>3000){last=performance.now();frame(performance.now())}},3000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();frame(performance.now())}});
-function drawSky(now){window.__skyN=(window.__skyN||0)+1;
+function drawSky(now){
   const dt=Math.min((now-last)/1000,.05);last=now;
   const Lk=looks[mode],k=1-Math.pow(.03,dt);
   cur.top=mix(cur.top,Lk.top,k);cur.bot=mix(cur.bot,Lk.bot,k);cur.tint=mix(cur.tint,Lk.tint,k);keys.forEach(p=>cur[p]=lerp(cur[p],Lk[p],k));
