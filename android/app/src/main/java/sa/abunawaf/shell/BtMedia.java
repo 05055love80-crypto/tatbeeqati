@@ -313,13 +313,66 @@ public class BtMedia {
         if (m != null) for (String k : new String[]{MediaMetadata.METADATA_KEY_ART_URI, MediaMetadata.METADATA_KEY_ALBUM_ART_URI, MediaMetadata.METADATA_KEY_DISPLAY_ICON_URI}) {
             try { String u = m.getString(k); if (u != null && !u.isEmpty()) return u; } catch (Exception ignored) {}
         }
-        b = BtListener.icon(c.getPackageName());
-        if (b != null) return b;
+        // صورة الإشعار: بعض اليوتيوبات المعدّلة تحط فيها شعار التطبيق بدل صورة المقطع، فنقبلها بس إذا كبيرة
+        android.graphics.Bitmap ic = BtListener.icon(c.getPackageName());
+        if (ic != null && Math.min(ic.getWidth(), ic.getHeight()) > 160) return ic;
         if (m != null) {
             String id = s(m.getString(MediaMetadata.METADATA_KEY_MEDIA_ID));
             java.util.regex.Matcher x = java.util.regex.Pattern.compile("(?:v=|youtu\\.be/|^)([A-Za-z0-9_-]{11})(?:$|[&?#])").matcher(id);
-            if (x.find()) return "https://i.ytimg.com/vi/" + x.group(1) + "/hqdefault.jpg";
+            if (x.find()) return "https://i.ytimg.com/vi/" + x.group(1) + "/mqdefault.jpg";
+            // ما فيه صورة ولا رقم مقطع: ندور المقطع باسمه في يوتيوب ونجيب صورته
+            String q = s(m.getString(MediaMetadata.METADATA_KEY_TITLE));
+            if (!q.isEmpty()) {
+                String a = s(m.getString(MediaMetadata.METADATA_KEY_ARTIST));
+                String u = thumbByTitle(a.isEmpty() ? q : q + " " + a);
+                if (u != null) return u;
+            }
         }
+        return null;
+    }
+
+    /** اسم المقطع -> رابط صورته (أو "" إذا ما لقينا). في الذاكرة بس */
+    private static final java.util.Map<String, String> THUMBS = new java.util.LinkedHashMap<>();
+    private static final java.util.Set<String> LOOKING = new java.util.HashSet<>();
+
+    private static String thumbByTitle(final String q) {
+        synchronized (THUMBS) {
+            if (THUMBS.containsKey(q)) { String u = THUMBS.get(q); return u.isEmpty() ? null : u; }
+            if (LOOKING.contains(q)) return null;
+            LOOKING.add(q);
+        }
+        new Thread(() -> {
+            String u = "";
+            java.net.HttpURLConnection h = null;
+            try {
+                h = (java.net.HttpURLConnection) new java.net.URL("https://www.youtube.com/results?search_query=" + java.net.URLEncoder.encode(q, "UTF-8")).openConnection();
+                h.setConnectTimeout(8000);
+                h.setReadTimeout(10000);
+                h.setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36");
+                h.setRequestProperty("Accept-Language", "ar,en;q=0.8");
+                java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(h.getInputStream(), "UTF-8"));
+                java.util.regex.Pattern p = java.util.regex.Pattern.compile("\"videoId\":\"([A-Za-z0-9_-]{11})\"");
+                char[] buf = new char[16384];
+                StringBuilder sb = new StringBuilder();
+                int n, total = 0;
+                while ((n = r.read(buf)) > 0 && total < 3_000_000) {
+                    sb.append(buf, 0, n);
+                    total += n;
+                    java.util.regex.Matcher mm = p.matcher(sb);
+                    if (mm.find()) { u = "https://i.ytimg.com/vi/" + mm.group(1) + "/mqdefault.jpg"; break; }
+                    if (sb.length() > 40000) sb.delete(0, sb.length() - 200);
+                }
+                r.close();
+            } catch (Exception ignored) {
+            } finally { if (h != null) h.disconnect(); }
+            // إذا فشل البحث (ما فيه نت مثلاً) ننتظر شوي ونخليه يحاول مرة ثانية
+            if (u.isEmpty()) try { Thread.sleep(20000); } catch (InterruptedException ignored) {}
+            synchronized (THUMBS) {
+                LOOKING.remove(q);
+                if (!u.isEmpty()) THUMBS.put(q, u);
+                while (THUMBS.size() > 40) THUMBS.remove(THUMBS.keySet().iterator().next());
+            }
+        }).start();
         return null;
     }
 
