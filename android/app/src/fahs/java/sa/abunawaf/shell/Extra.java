@@ -216,6 +216,7 @@ public class Extra {
                         String nm = "ble".equals(mode) ? "البلوتوث الحديث" : "البلوتوث العادي";
                         try {
                             status("connecting", "أجرّب " + nm + "…");
+                            curDev = d; curMode = mode;
                             if ("ble".equals(mode)) connectBle(d); else connectClassic(d);
                             status("init", "اتصلت، أتأكد إن القطعة ترد…");
                             // قطع MAXOBD تطفي نفسها إذا انرسل لها أمر إعادة التشغيل (ATZ): ترد مرة وبعدها تسكت.
@@ -242,8 +243,9 @@ public class Extra {
                     if (session != my) return;
                     if (!ok) throw new Exception("ما قبلت القطعة الاتصال. سكّر تطبيق MAXOBD نهائيًا (القطعة تقبل جهاز واحد بس) وجرّب مرة ثانية");
                     status("init", "أجهّز القطعة وأكلّم كمبيوتر السيارة…");
-                    for (String c : new String[]{"ATL0", "ATS0", "ATH0", "ATAT1", "ATST96"}) {
-                        log(c + " ← " + oneLine(cmdRetry(c, 2500)));
+                    for (String c : new String[]{"ATE0", "ATL0", "ATS0", "ATH0", "ATAT1", "ATST96"}) {
+                        if (session != my) return;
+                        log(c + " ← " + oneLine(setup(c)));
                     }
                     // نجرّب البحث التلقائي، وإذا ما نفع نجرّب كل لغات السيارات وحدة وحدة
                     String[][] protos = {
@@ -255,7 +257,13 @@ public class Extra {
                     for (String[] p : protos) {
                         if (session != my) return;
                         status("init", "أكلّم كمبيوتر السيارة (" + p[1] + ")…");
-                        log("ATSP" + p[0] + " ← " + oneLine(cmdRetry("ATSP" + p[0], 2500)));
+                        String sp = cmdRetry("ATSP" + p[0], 2500);
+                        log("ATSP" + p[0] + " ← " + oneLine(sp));
+                        if (sp.trim().isEmpty() && cmd("ATI", 2000).trim().isEmpty()) {
+                            if (++silent >= 3) throw new Exception("القطعة سكتت وما عادت ترد. افصل القطعة من السيارة ورجّعها، وتأكد إن تطبيق MAXOBD مسكّر، وجرّب مرة ثانية");
+                            reopen();
+                            cmdRetry("ATSP" + p[0], 2500);
+                        }
                         String r = cmd("0100", Long.parseLong(p[2]));
                         log("رد كمبيوتر السيارة (" + p[1] + "): " + oneLine(r));
                         if (r.replace(" ", "").contains("4100")) {
@@ -267,7 +275,10 @@ public class Extra {
                             // القطعة سكتت: نصحّيها ونتأكد إنها لسا حيّة
                             String w = cmdRetry("ATI", 2500);
                             log("أتأكد إن القطعة حيّة: " + oneLine(w));
-                            if (w.trim().isEmpty() && ++silent >= 2) throw new Exception("القطعة سكتت وما عادت ترد. افصل القطعة من السيارة ورجّعها، وتأكد إن تطبيق MAXOBD مسكّر، وجرّب مرة ثانية");
+                            if (w.trim().isEmpty()) {
+                                if (++silent >= 3) throw new Exception("القطعة سكتت وما عادت ترد. افصل القطعة من السيارة ورجّعها، وتأكد إن تطبيق MAXOBD مسكّر، وجرّب مرة ثانية");
+                                reopen();
+                            }
                         }
                     }
                     if (!car) throw new Exception("القطعة شغّالة بس السيارة ما ردّت. شغّل السيارة (أو حط السويتش على ON) وجرّب مرة ثانية");
@@ -283,17 +294,41 @@ public class Extra {
             }}).start();
         }
 
-        /** يتأكد إن القطعة ترد على أكثر من أمر بدون ما يعيد تشغيلها */
+        /** يتأكد إن القطعة ترد. ما نرسل ATZ ولا ATD: الاثنين يطفّون قطع MAXOBD (ترد OK وبعدها تسكت) */
         boolean handshake() throws Exception {
             cmd("", 800); // ينظّف أي بقايا في القطعة
             String i = cmdRetry("ATI", 3000);
             log("رد القطعة على السؤال عن نوعها: " + oneLine(i));
-            if (i.trim().isEmpty()) return false;
-            String dflt = cmdRetry("ATD", 3000);
-            log("رد القطعة على الإعدادات الأصلية: " + oneLine(dflt));
-            String e0 = cmdRetry("ATE0", 3000);
-            log("رد القطعة على إيقاف التكرار: " + oneLine(e0));
-            return !e0.trim().isEmpty() || !dflt.trim().isEmpty();
+            return !i.trim().isEmpty();
+        }
+
+        volatile BluetoothDevice curDev;
+        volatile String curMode;
+        // أوامر سكتت القطعة بعدها: ما نرسلها مرة ثانية
+        final Set<String> skip = new HashSet<>();
+
+        /** يفصل ويرجع يتصل بنفس القطعة */
+        void reopen() throws Exception {
+            log("القطعة سكتت، أفصل وأرجع أتصل فيها…");
+            closeQuiet();
+            synchronized (rx) { rx.setLength(0); }
+            try { Thread.sleep(3000); } catch (Exception ignored) {}
+            if ("ble".equals(curMode)) connectBle(curDev); else connectClassic(curDev);
+            cmd("", 800);
+            if (cmdRetry("ATI", 3000).trim().isEmpty())
+                throw new Exception("القطعة سكتت وما عادت ترد. افصل القطعة من السيارة ورجّعها، وتأكد إن تطبيق MAXOBD مسكّر، وجرّب مرة ثانية");
+            log("رجعت القطعة ترد ✓");
+        }
+
+        /** أمر تجهيز: إذا القطعة سكتت بعده نرجع نتصل ونتخطاه بدل ما يوقف كل شي */
+        String setup(String c) throws Exception {
+            if (skip.contains(c)) return "(تخطيته)";
+            String r = cmdRetry(c, 2500);
+            if (!r.trim().isEmpty()) return r;
+            if (!cmd("ATI", 2000).trim().isEmpty()) return r; // القطعة حيّة بس ما تعرف هذا الأمر
+            skip.add(c);
+            reopen();
+            return "(القطعة سكتت بعده، رجعت اتصلت وتخطيته)";
         }
 
         static String oneLine(String s) {
@@ -454,7 +489,10 @@ public class Extra {
                     }
                 }
                 if (out == null && wch == null) throw new Exception("انقطع الاتصال");
-                return res.replace("SEARCHING...", "").replace("\u0000", "").trim();
+                res = res.replace("SEARCHING...", "").replace("\u0000", "").trim();
+                // إذا القطعة لسا تكرر الأمر قبل الرد نشيله عشان ما يخرّب قراءة الأعطال
+                if (!c.isEmpty() && res.startsWith(c)) res = res.substring(c.length()).trim();
+                return res;
             }
         }
 
