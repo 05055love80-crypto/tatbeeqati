@@ -223,6 +223,16 @@ public class Extra {
                             if (z.trim().isEmpty()) { z = cmd("ATI", 3000); log("رد القطعة على السؤال عن نوعها: " + oneLine(z)); }
                             if (z.trim().isEmpty()) { z = cmd("AT@1", 2000); log("محاولة ثالثة: " + oneLine(z)); }
                             if (z.trim().isEmpty()) throw new Exception("اتصلت بس القطعة ما ردّت");
+                            // بعد إعادة التشغيل القطعة تحتاج لحظة، وبعدها نتأكد إنها لسا ترد على أمر ثاني
+                            try { Thread.sleep(1200); } catch (Exception ignored) {}
+                            synchronized (rx) { rx.setLength(0); }
+                            String e0 = cmdRetry("ATE0", 3000);
+                            log("رد القطعة على إيقاف التكرار: " + oneLine(e0));
+                            if (e0.trim().isEmpty()) {
+                                String i0 = cmdRetry("ATI", 3000);
+                                log("رد القطعة على السؤال عن نوعها: " + oneLine(i0));
+                                if (i0.trim().isEmpty()) throw new Exception("القطعة ردّت مرة وحدة وبعدها سكتت");
+                            }
                             ok = true;
                             log("القطعة ترد عن طريق " + nm + " ✓");
                         } catch (Exception e) {
@@ -235,12 +245,35 @@ public class Extra {
                     if (session != my) return;
                     if (!ok) throw new Exception("ما قبلت القطعة الاتصال. سكّر تطبيق MAXOBD نهائيًا (القطعة تقبل جهاز واحد بس) وجرّب مرة ثانية");
                     status("init", "أجهّز القطعة وأكلّم كمبيوتر السيارة…");
-                    cmd("ATE0", 1500); cmd("ATL0", 1500); cmd("ATS0", 1500); cmd("ATH0", 1500); cmd("ATSP0", 1500);
-                    String r = cmd("0100", 15000);
-                    log("رد كمبيوتر السيارة: " + oneLine(r));
-                    if (!r.replace(" ", "").contains("4100")) {
-                        throw new Exception("القطعة اتصلت بس السيارة ما ردّت. شغّل السيارة (أو السويتش) وجرّب مرة ثانية");
+                    for (String c : new String[]{"ATL0", "ATS0", "ATH0", "ATAT1", "ATST96"}) {
+                        log(c + " ← " + oneLine(cmdRetry(c, 2500)));
                     }
+                    // نجرّب البحث التلقائي، وإذا ما نفع نجرّب كل لغات السيارات وحدة وحدة
+                    String[][] protos = {
+                            {"0", "بحث تلقائي", "15000"}, {"6", "CAN 11bit 500k", "5000"}, {"8", "CAN 11bit 250k", "5000"},
+                            {"7", "CAN 29bit 500k", "5000"}, {"9", "CAN 29bit 250k", "5000"}, {"3", "ISO 9141", "9000"},
+                            {"5", "KWP سريع", "9000"}, {"4", "KWP بطيء", "9000"}, {"1", "J1850 PWM", "5000"}, {"2", "J1850 VPW", "5000"}};
+                    boolean car = false;
+                    int silent = 0;
+                    for (String[] p : protos) {
+                        if (session != my) return;
+                        status("init", "أكلّم كمبيوتر السيارة (" + p[1] + ")…");
+                        log("ATSP" + p[0] + " ← " + oneLine(cmdRetry("ATSP" + p[0], 2500)));
+                        String r = cmd("0100", Long.parseLong(p[2]));
+                        log("رد كمبيوتر السيارة (" + p[1] + "): " + oneLine(r));
+                        if (r.replace(" ", "").contains("4100")) {
+                            car = true;
+                            log("السيارة ردّت ✓ (" + p[1] + ")");
+                            break;
+                        }
+                        if (r.trim().isEmpty()) {
+                            // القطعة سكتت: نصحّيها ونتأكد إنها لسا حيّة
+                            String w = cmdRetry("ATI", 2500);
+                            log("أتأكد إن القطعة حيّة: " + oneLine(w));
+                            if (w.trim().isEmpty() && ++silent >= 2) throw new Exception("القطعة سكتت وما عادت ترد. افصل القطعة من السيارة ورجّعها، وتأكد إن تطبيق MAXOBD مسكّر، وجرّب مرة ثانية");
+                        }
+                    }
+                    if (!car) throw new Exception("القطعة شغّالة بس السيارة ما ردّت. شغّل السيارة (أو حط السويتش على ON) وجرّب مرة ثانية");
                     a.getSharedPreferences("obd", 0).edit().putString("last", addr).apply();
                     status("on", "متصل");
                     readCodes();
@@ -411,6 +444,15 @@ public class Extra {
                 if (out == null && wch == null) throw new Exception("انقطع الاتصال");
                 return res.replace("SEARCHING...", "").replace("\u0000", "").trim();
             }
+        }
+
+        /** يرسل الأمر، وإذا القطعة ما ردّت يصحّيها بسطر فاضي ويعيده مرة ثانية */
+        String cmdRetry(String c, long timeout) throws Exception {
+            String r = cmd(c, timeout);
+            if (!r.trim().isEmpty()) return r;
+            cmd("", 1200);
+            try { Thread.sleep(300); } catch (Exception ignored) {}
+            return cmd(c, timeout);
         }
 
         /** يرجع بايتات الرد بعد 41 PID، أو null إذا ما فيه بيانات */
