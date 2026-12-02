@@ -411,9 +411,28 @@ public class Extra {
 
         void connectClassic(BluetoothDevice d) throws Exception {
             log("أجرّب البلوتوث العادي…");
-            pairIfNeeded(d);
-            BluetoothSocket s;
-            try {
+            BluetoothSocket s = null;
+            // بعض الجوالات (مثل شاومي) ترفض تقترن بالقطع الزرقاء، فنتصل فيها أول بدون اقتران
+            if (d.getBondState() != BluetoothDevice.BOND_BONDED) {
+                log("أتصل بالقطعة بدون اقتران…");
+                try {
+                    s = d.createInsecureRfcommSocketToServiceRecord(SPP);
+                    s.connect();
+                } catch (Exception e0) {
+                    try { if (s != null) s.close(); } catch (Exception ignored) {}
+                    s = null;
+                    try {
+                        s = (BluetoothSocket) d.getClass().getMethod("createInsecureRfcommSocket", int.class).invoke(d, 1);
+                        s.connect();
+                    } catch (Exception e00) {
+                        try { if (s != null) s.close(); } catch (Exception ignored) {}
+                        s = null;
+                        log("ما نفع بدون اقتران، أجرّب الاقتران…");
+                        pairIfNeeded(d);
+                    }
+                }
+            }
+            if (s == null) try {
                 s = d.createRfcommSocketToServiceRecord(SPP);
                 s.connect();
             } catch (Exception e1) {
