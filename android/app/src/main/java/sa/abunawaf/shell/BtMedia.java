@@ -273,6 +273,124 @@ public class BtMedia {
         if (cust != null) for (String a : cust) { try { act.sendBroadcast(new Intent(a)); } catch (Exception ignored) {} }
     }
 
+    /* ===== اليوتيوب المعدّل: صورة المقطع واسمه والتحكم فيه ===== */
+
+    /** مشغّل تطبيق معيّن بالاسم (مو أي مشغّل شغّال) */
+    private MediaController of(String pkg) {
+        if (pkg == null || pkg.isEmpty() || Build.VERSION.SDK_INT < 21 || !granted()) return null;
+        pkg = pkg.split("/")[0];
+        try {
+            MediaSessionManager m = (MediaSessionManager) act.getSystemService(Context.MEDIA_SESSION_SERVICE);
+            for (MediaController c : m.getActiveSessions(new ComponentName(act.getPackageName(), "sa.abunawaf.shell.BtListener")))
+                if (pkg.equals(c.getPackageName())) return c;
+        } catch (Exception ignored) {}
+        return null;
+    }
+
+    /** وين وصل المقطع الحين (بالملّي ثانية) */
+    private static long pos(PlaybackState ps) {
+        if (ps == null) return -1;
+        long p = ps.getPosition();
+        if (p < 0) return -1;
+        if (ps.getState() == PlaybackState.STATE_PLAYING && ps.getLastPositionUpdateTime() > 0)
+            p += (long) ((SystemClock.elapsedRealtime() - ps.getLastPositionUpdateTime()) * (ps.getPlaybackSpeed() == 0 ? 1 : ps.getPlaybackSpeed()));
+        return p;
+    }
+
+    private static android.graphics.Bitmap artOf(MediaMetadata m) {
+        if (m == null) return null;
+        for (String k : new String[]{MediaMetadata.METADATA_KEY_ART, MediaMetadata.METADATA_KEY_ALBUM_ART, MediaMetadata.METADATA_KEY_DISPLAY_ICON}) {
+            try { android.graphics.Bitmap b = m.getBitmap(k); if (b != null) return b; } catch (Exception ignored) {}
+        }
+        return null;
+    }
+
+    /** معلومات مقطع تطبيق اليوتيوب: الاسم والقناة وشغّال ولا لا والمدة، و ak يتغيّر إذا تغيّرت الصورة */
+    @JavascriptInterface
+    public String ytInfo(String pkg) {
+        JSONObject o = new JSONObject();
+        try {
+            o.put("perm", granted());
+            MediaController c = of(pkg);
+            o.put("has", c != null);
+            if (c != null) {
+                o.put("p", playing(c));
+                PlaybackState ps = c.getPlaybackState();
+                o.put("pos", pos(ps));
+                MediaMetadata m = c.getMetadata();
+                if (m != null) {
+                    o.put("t", s(m.getString(MediaMetadata.METADATA_KEY_TITLE)));
+                    String a = s(m.getString(MediaMetadata.METADATA_KEY_ARTIST));
+                    if (a.isEmpty()) a = s(m.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST));
+                    o.put("a", a);
+                    o.put("dur", m.getLong(MediaMetadata.METADATA_KEY_DURATION));
+                    android.graphics.Bitmap b = artOf(m);
+                    o.put("ak", b == null ? "" : b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + s(m.getString(MediaMetadata.METADATA_KEY_TITLE)).hashCode());
+                }
+            }
+        } catch (Exception ignored) {}
+        return o.toString();
+    }
+
+    private String artKey = "", artData = "";
+
+    /** صورة المقطع كـ data:image/jpeg عشان تنعرض في المربع */
+    @JavascriptInterface
+    public String ytArt(String pkg) {
+        try {
+            MediaController c = of(pkg);
+            if (c == null) return "";
+            MediaMetadata m = c.getMetadata();
+            android.graphics.Bitmap b = artOf(m);
+            if (b == null) return "";
+            String k = b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + s(m.getString(MediaMetadata.METADATA_KEY_TITLE)).hashCode();
+            synchronized (this) { if (k.equals(artKey)) return artData; }
+            int w = b.getWidth(), h = b.getHeight(), mx = 480;
+            if (w > mx || h > mx) {
+                float r = Math.min(mx / (float) w, mx / (float) h);
+                b = android.graphics.Bitmap.createScaledBitmap(b, Math.max(1, (int) (w * r)), Math.max(1, (int) (h * r)), true);
+            }
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            b.compress(android.graphics.Bitmap.CompressFormat.JPEG, 82, out);
+            String d = "data:image/jpeg;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+            synchronized (this) { artKey = k; artData = d; }
+            return d;
+        } catch (Exception e) {
+            return "";
+        }
+    }
+
+    /** تحكّم بتطبيق اليوتيوب: pp تشغيل/إيقاف، next/prev، وأرقام = تقديم أو ترجيع بالملّي ثانية */
+    @JavascriptInterface
+    public boolean ytCtl(String pkg, String cmd) {
+        MediaController c = of(pkg);
+        if (c == null) return false;
+        try {
+            MediaController.TransportControls tc = c.getTransportControls();
+            switch (cmd) {
+                case "pp": if (playing(c)) tc.pause(); else tc.play(); return true;
+                case "next": tc.skipToNext(); return true;
+                case "prev": tc.skipToPrevious(); return true;
+                default:
+                    long d = Long.parseLong(cmd);
+                    PlaybackState ps = c.getPlaybackState();
+                    long p = pos(ps);
+                    boolean canSeek = ps != null && (ps.getActions() & PlaybackState.ACTION_SEEK_TO) != 0;
+                    if (p >= 0 && (canSeek || ps.getActions() == 0)) {
+                        long n = Math.max(0, p + d);
+                        MediaMetadata m = c.getMetadata();
+                        long dur = m == null ? 0 : m.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                        if (dur > 0) n = Math.min(n, Math.max(0, dur - 1000));
+                        tc.seekTo(n);
+                    } else if (d > 0) tc.fastForward();
+                    else tc.rewind();
+                    return true;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     private final Map<String, String[]> custom = new java.util.HashMap<>();
     /** الواجهة تعطينا أوامر خاصة بالشاشة: cmd = "pp" أو "next" أو "prev"، والأوامر مفصولة بفاصلة */
     @JavascriptInterface public void setCustom(String cmd, String actions) { custom.put(cmd, actions == null || actions.isEmpty() ? null : actions.split(",")); }
