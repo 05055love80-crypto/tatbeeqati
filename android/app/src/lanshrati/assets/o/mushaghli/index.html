@@ -66,6 +66,15 @@ body.T-day .card{box-shadow:0 6px 24px rgba(15,23,42,.08)}
 .ph .big:after{content:'';border-left:30px solid #fff;border-top:19px solid transparent;border-bottom:19px solid transparent;margin-left:8px}
 .ph b{font-size:24px}
 .ph span{font-size:15px;opacity:.75}
+/* اليوتيوب المعدّل داخل المربع */
+.ym{z-index:2;cursor:pointer}
+.ym .ymArt{position:absolute;inset:0;background:center/cover no-repeat;display:none}
+.ym.art .ymArt{display:block}.ym.art .big{display:none}
+.ym .ymTxt{display:flex;flex-direction:column;align-items:center;gap:6px;max-width:94%;min-width:0}
+.ym .ymTxt b,.ym .ymTxt span{max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ym.art .ymTxt{position:absolute;left:0;right:0;bottom:0;max-width:none;align-items:flex-start;padding:80px 24px 24px;background:linear-gradient(transparent,rgba(0,0,0,.85));text-shadow:0 1px 4px #000}
+.ym .ymPerm{font:inherit;font-size:15px;font-weight:700;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-radius:12px;padding:8px 14px;position:relative;z-index:1}
+.ym .ymBar{position:absolute;left:0;bottom:0;height:5px;width:0;background:#ff2d2d;border-radius:0 3px 3px 0;transition:width 1.4s linear}
 .ctrl{direction:ltr;display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:nowrap}
 .cb{width:64px;height:clamp(46px,9.5vh,58px);border:0;border-radius:18px;background:var(--btn);border:1px solid var(--line);color:var(--txt);display:grid;place-items:center;cursor:pointer;font-family:inherit;font-weight:800;font-size:13px;position:relative}
 .cb svg{width:28px;height:28px;fill:currentColor}
@@ -376,6 +385,7 @@ body.noSt .spd small{color:#e6ecf5}
     <div class="stage" id="stage">
       <div class="box" id="box">
         <div class="ph" id="ph"><div class="big"></div><b>الفيديو يظهر هنا</b><span>ابحث وشغّل أي مقطع وأنت في الشاشة الرئيسية</span></div>
+        <div class="ph ym" id="ym" hidden><div class="ymArt" id="ymArt"></div><div class="big"></div><div class="ymTxt"><b id="ymT">يوتيوب</b><span id="ymA"></span></div><button class="ymPerm" id="ymPerm" hidden>فعّل الإذن عشان يطلع المقطع ⚙️</button><i class="ymBar" id="ymBar"></i></div>
       </div>
       <div class="box mbox" id="mbox" hidden>
         <div class="ph"><div class="big" style="font-size:44px">🗺️</div><b>الخرائط تظهر هنا</b><span>قوقل ماب داخل المشغّل</span></div>
@@ -846,11 +856,12 @@ function setVer(v){VER=v;store.set('ver',v.k);$('verTxt').textContent=v.n;
   if(window.YT&&YT.setMode)YT.setMode(v.u,v.ua)}
 VERS.forEach(v=>{const b=document.createElement('button');b.className='ver-b';b.innerHTML='<i>'+v.e+'</i><span><b></b><small></small></span>';
   b.querySelector('b').textContent=v.n;b.querySelector('small').textContent=v.d;
-  b.onclick=()=>{setVer(v);$('verOv').classList.remove('show');toast('صار المشغل: '+v.n)};$('verList').appendChild(b)});
+  b.onclick=()=>{ymSet('');setVer(v);$('verOv').classList.remove('show');toast('صار المشغل: '+v.n)};$('verList').appendChild(b)});
 function ytApps(){return apps().filter(a=>/youtube|يوتيوب|tube|vanced|newpipe|revanced|libretube|songtube/i.test(a.n+' '+a.pkg)&&!/manager|microg|mgoogle|مايكرو|gms|settings|إعدادات|installer/i.test(a.n+' '+a.pkg))}
 $('bVer').onclick=()=>{const L=$('verApps');L.innerHTML='';const list=NATIVE?ytApps():[];
   if(!list.length)L.innerHTML='<p class="hint">ما لقيت تطبيقات يوتيوب مثبتة</p>';
   list.forEach(a=>{const b=tileEl(a);b.onclick=()=>{$('verOv').classList.remove('show');
+    if(HBTM&&!YM_NOT.test(a.pkg)){ymSet(a.pkg);ymOpen();toast('المربع صار يعرض «'+a.n+'»');return}
     const r=__vr($('box').getBoundingClientRect()),d=__vd();
     if(Native.openInBox&&Native.openInBox(a.pkg,Math.round(r.left*d),Math.round(r.top*d),Math.round(r.width*d),Math.round(r.height*d)))toast('يفتح '+a.n+'…');
     else if(Native.openSide&&Native.openSide(a.pkg))toast('يفتح '+a.n+'…');else openApp(a)};L.appendChild(b)});
@@ -895,7 +906,7 @@ if(HASYT){
   if(YT.setMode)YT.setMode(VER.u,VER.ua);
   const box=$('box');let last='';
   function sync(){const r=__vr(box.getBoundingClientRect()),d=__vd();
-    const show=!document.querySelector('.ov.show')&&r.width>20&&!document.hidden;
+    const show=!document.querySelector('.ov.show')&&r.width>20&&!document.hidden&&!ymOn();
     const key=show?[r.left,r.top,r.width,r.height].map(v=>Math.round(v*d)).join(','):'off';
     if(key===last)return;last=key;if(show){const[x,y,w,h]=key.split(',').map(Number);YT.show(x,y,w,h)}else YT.hide()}
   new ResizeObserver(sync).observe(box);
@@ -910,6 +921,38 @@ if(HASYT){
   $('bHome').onclick=()=>YT.home();
 }else{
   ['cPlay','cBack','cFwd','cNext','cPrev','bHome'].forEach(id=>$(id).onclick=()=>toast('يوتيوب يشتغل داخل تطبيق الأندرويد'));
+}
+/* ===== اليوتيوب المعدّل (ريفانسد وأخواته) =====
+   المربع يعرض المقطع الشغّال فيه: صورته واسمه والقناة ووين وصل، والأزرار تتحكم فيه،
+   والضغط على المربع يفتحه. يحتاج إذن «لانشراتي - مشغّل البلوتوث» مرة وحدة */
+var YM_NOT=/^com\.google\.android\.(youtube|apps\.youtube\.(music|kids|unplugged|creator))$/;
+var HBTM=!!(window.BTM&&BTM.ytInfo),YM=store.get('ytmod',null),ymK=null,ymI={};
+function ymOn(){return HBTM&&!!YM}
+function ymApps(){return NATIVE?ytApps().filter(a=>!YM_NOT.test(a.pkg)).sort((a,b)=>(/revanced|rvx|morphe/i.test(b.pkg)?1:0)-(/revanced|rvx|morphe/i.test(a.pkg)?1:0)):[]}
+function ymName(){const a=apps().find(x=>x.pkg===YM);return a?a.n:'يوتيوب'}
+function ymSet(p){YM=p||'';store.set('ytmod',YM);ymPaint()}
+function ymOpen(){if(!YM)return;if(!(NATIVE&&Native.open(YM)))toast('ما لقيت «'+ymName()+'»، اختره من زر 🔄')}
+function ymCtl(c){try{if(BTM.ytCtl(YM,c)){setTimeout(ymPoll,400);return true}}catch(e){}toast('شغّل مقطع في «'+ymName()+'» أول');return false}
+const PLAY_D='M8 5v14l11-7z',PAUSE_D='M6 5h4v14H6zm8 0h4v14h-4z';
+function ymPaint(){const on=ymOn();$('ym').hidden=!on;$('ph').hidden=on;$('verTxt').textContent=on?ymName():VER.n;ymK=null;
+  if(on)ymPoll();else{const pa=$('cPlay').querySelector('path');if(pa)pa.setAttribute('d',PLAY_D)}}
+function ymPoll(){if(!ymOn())return;let i={};try{i=JSON.parse(BTM.ytInfo(YM))}catch(e){return}ymI=i;
+  const t=i.has&&i.t?i.t:'',a=i.has?i.a||'':'';
+  if((i.ak||'')!==ymK){ymK=i.ak||'';let d='';if(ymK)try{d=BTM.ytArt(YM)||''}catch(e){}$('ymArt').style.backgroundImage=d?'url("'+d+'")':'';$('ym').classList.toggle('art',!!d)}
+  $('ymT').textContent=t||ymName();
+  $('ymA').textContent=t?(a+(i.p===false?(a?' · ':'')+'موقّف':'')):(i.perm===false?'':'اضغط هنا وافتحه، وشغّل أي مقطع');
+  $('ymPerm').hidden=i.perm!==false;
+  const pr=i.has&&i.dur>0&&i.pos>=0?Math.min(100,i.pos/i.dur*100):-1;$('ymBar').hidden=pr<0;$('ymBar').style.width=(pr<0?0:pr)+'%';
+  const pa=$('cPlay').querySelector('path');if(pa)pa.setAttribute('d',i.has&&i.p?PAUSE_D:PLAY_D)}
+if(HBTM){
+  /* أول مرة: نختار اليوتيوب المعدّل المنزّل في الشاشة تلقائي */
+  if(YM===null){const L=ymApps();YM=L[0]?L[0].pkg:'';store.set('ytmod',YM);if(YM)setTimeout(()=>toast('المربع صار يعرض «'+L[0].n+'» ✅'),1500)}
+  $('ym').onclick=ymOpen;
+  $('ymPerm').onclick=e=>{e.stopPropagation();try{BTM.perm()}catch(x){}};
+  const wrap=(id,fn)=>{const o=$(id).onclick;$(id).onclick=e=>{if(ymOn())fn();else if(o)o(e)}};
+  wrap('cPlay',()=>ymCtl('pp'));wrap('cBack',()=>ymCtl('-10000'));wrap('cFwd',()=>ymCtl('10000'));
+  wrap('cNext',()=>ymCtl('next'));wrap('cPrev',()=>ymCtl('prev'));wrap('bHome',ymOpen);
+  setInterval(ymPoll,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)ymPoll()});ymPaint();
 }
 /* ===== الشريط اللي فوق ===== */
 if(!store.get('lnNoTop','')){store.set('stbar','0');store.set('lnNoTop','1')}
@@ -1435,8 +1478,9 @@ function findApp(q){q=norm(q).replace(/^(تطبيق|برنامج)\s+/,'');if(!q)
     if(s>bs){bs=s;best=a}});return best}
 const WN={'دقيقه':1,'دقيقتين':2,'ثلاث':3,'ثلاثه':3,'اربع':4,'اربعه':4,'خمس':5,'خمسه':5,'ست':6,'سته':6,'سبع':7,'سبعه':7,'ثمان':8,'ثمانيه':8,'تسع':9,'تسعه':9,'عشر':10,'عشره':10,'ربع ساعه':15,'عشرين':20,'نص ساعه':30,'ثلاثين':30,'ساعه':60};
 function mins(n){const m=n.match(/\d+/);if(m)return +m[0]*(/ساعه|ساعات/.test(n)&&!/دقي/.test(n)?60:1);let v=0;Object.keys(WN).sort((a,b)=>b.length-a.length).some(k=>{if(n.includes(k)){v=WN[k];return true}});return v}
-function ytCtl(js){if(window.YT&&YT.run)YT.run("var v=document.querySelector('video');"+js)}
+function ytCtl(js){if(ymOn()){ymCtl(/duration/.test(js)?'next':/pause\(\)/.test(js)?'pause':/play\(\)/.test(js)?'play':'pp');return}if(window.YT&&YT.run)YT.run("var v=document.querySelector('video');"+js)}
 function ytSearch(q){const music=typeof VER!=='undefined'&&VER.k==='music';const u=music?'https://music.youtube.com/search?q='+encodeURIComponent(q):'https://m.youtube.com/results?search_query='+encodeURIComponent(q);
+  if(ymOn()){const ok=NATIVE&&Native.openUrl&&Native.openUrl('intent://www.youtube.com/results?search_query='+encodeURIComponent(q)+'#Intent;scheme=https;package='+YM+';end');if(!ok)ymOpen();say('أبشر، أدوّر لك على '+q+' 🎵');return}
   if(window.YT&&YT.load){YT.load(u);say('أبشر، أدوّر لك على '+q+' 🎵')}else toast('البحث يشتغل داخل التطبيق')}
 function runCmd(t){const n=norm(t);
   if(/(كم|وش) (الساعه|الوقت)|الساعه كم|الوقت كم/.test(n)){const d=new Date();let h=d.getHours();const p=h<12?'الصبح':h<17?'الظهر':h<19?'العصر':'بالليل';h=h%12||12;say('الساعة '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+p);return}
@@ -1458,7 +1502,7 @@ function runCmd(t){const n=norm(t);
   let m=n.match(/^(?:ودني|وديني|خذني|روح|وصلني|دلني)(?: علي| الي| ل| لـ)? (.+)$/);
   if(m){const pl=m[1].replace(/^(علي|الي)\s+/,'');say('أبشر، أوديك '+pl+' 🗺️');go('geo:0,0?q='+encodeURIComponent(pl));return}
   if(/يوتيوب/.test(n)){const q=n.replace(/يوتيوب ميوزك|يوتيوب|افتح|شغل|ابحث|دور|عن|في|على|علي|لي|من/g,' ').trim();
-    if(q)ytSearch(q);else{if(window.YT&&YT.home)YT.home();if(FULL)$('bFull').click();say('هذا يوتيوب ▶️')}return}
+    if(q)ytSearch(q);else if(ymOn()){ymOpen();say('هذا يوتيوب ▶️')}else{if(window.YT&&YT.home)YT.home();if(FULL)$('bFull').click();say('هذا يوتيوب ▶️')}return}
   if(/خرائط|خريطه|ماب|الملاحه/.test(n)){quick('maps');return}
   if(/اتصل|اتصال|الهاتف|اتصالات/.test(n)){quick('phone');return}
   if(/بلوتوث|بلو توث/.test(n)){quick('bt');return}
@@ -1485,7 +1529,7 @@ const prevs=[];
 WSTY.forEach(([k,n])=>{const b=document.createElement('button');b.className=k===WS?'on':'';b.innerHTML='<canvas></canvas><span></span>';b.lastChild.textContent=n;
   b.onclick=()=>{WS=k;store.set('wvs',k);document.querySelectorAll('#wvSty button').forEach(x=>x.classList.toggle('on',x===b));toast('شكل الموجات: '+n)};
   $('wvSty').appendChild(b);prevs.push([b.firstChild,k])});
-if(HX)setInterval(()=>{playing=X.ytPlaying()},1000);else playing=true;
+if(HX)setInterval(()=>{playing=ymOn()?!!ymI.p:X.ytPlaying()},1000);else playing=true;
 function colors(c,i,N,h,ts){const g=(a,b)=>{const x=c.createLinearGradient(0,h,0,0);x.addColorStop(0,a);x.addColorStop(1,b);return x};
   const st=getComputedStyle(B);
   switch(WC){case 'rainbow':return 'hsl('+((i/N*320+ts/25)%360)+',95%,62%)';case 'white':return '#ffffff';case 'fire':return g('#ff2a00','#ffd23a');
