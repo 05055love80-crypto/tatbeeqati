@@ -1,3 +1,4 @@
+import { day as today10, cc } from '../../lib/db.js';
 import { json, CORS, cleanCode, cleanDev, dec, sig, dayToDate, today, secretOf } from '../../lib/lic.js';
 export const onRequestOptions = () => new Response(null, { headers: CORS });
 export async function onRequestPost({ request, env }) {
@@ -9,5 +10,15 @@ export async function onRequestPost({ request, env }) {
   const day = dec(code.slice(0, 3));
   if (day < 0 || (await sig(secret, dev, day)) !== code.slice(3)) return json({ ok: false, msg: 'الكود غلط أو مو لهذي الشاشة' });
   if (day < today()) return json({ ok: false, msg: 'الكود منتهي من ' + dayToDate(day) });
+  // نسجّل الشاشة مشتركة في العدّاد على طول (لو صار خطأ، التفعيل يمشي عادي)
+  try {
+    const d10 = String(b.dev || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32);
+    if (env.DB && d10.length >= 8 && d10 !== 'VETW5XPWJZ') {
+      await env.DB.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run();
+      const t = today10();
+      await env.DB.prepare('INSERT INTO installs(dev,app,first,last,ver,sub,cc) VALUES(?,?,?,?,?,1,?) ON CONFLICT(dev) DO UPDATE SET sub=1, last=excluded.last')
+        .bind(d10, 'lanshrati', t, t, '', cc(request)).run();
+    }
+  } catch (e) {}
   return json({ ok: true, exp: dayToDate(day) });
 }

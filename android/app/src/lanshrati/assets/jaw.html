@@ -327,8 +327,19 @@ function layer(t,o,h,y,a){
   const W0=Math.round(w);for(let x=-Math.round((o*W0)%W0);x<W;x+=W0)cx.drawImage(t,x,y,W0,h);cx.globalAlpha=1;
 }
 
-let last=performance.now();
+let last=performance.now(),lastRun=performance.now(),loopId=0;
+/* السما ترتسم 30 مرة بالثانية بس (أخف على الشاشة)، وأي خطأ ما يوقف الرسم */
 function frame(now){
+  const my=++loopId;lastRun=performance.now();
+  requestAnimationFrame(t=>{if(my===loopId)frame(t)});
+  now=now||performance.now();
+  if(now-last<32)return;
+  try{drawSky(now)}catch(e){try{cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.filter='none'}catch(x){}last=now}
+}
+/* الحارس: لو وقف الرسم أكثر من 3 ثواني يرجّعه */
+setInterval(()=>{if(document.hidden)return;if(performance.now()-lastRun>3000){last=performance.now();frame(performance.now())}},3000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){last=performance.now();frame(performance.now())}});
+function drawSky(now){window.__skyN=(window.__skyN||0)+1;
   const dt=Math.min((now-last)/1000,.05);last=now;
   const Lk=looks[mode],k=1-Math.pow(.03,dt);
   cur.top=mix(cur.top,Lk.top,k);cur.bot=mix(cur.bot,Lk.bot,k);cur.tint=mix(cur.tint,Lk.tint,k);keys.forEach(p=>cur[p]=lerp(cur[p],Lk[p],k));
@@ -398,7 +409,6 @@ function frame(now){
   }
   const vg=cx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(0,0,0,.14)');vg.addColorStop(.3,'rgba(0,0,0,0)');vg.addColorStop(.75,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.22)');
   cx.fillStyle=vg;cx.fillRect(0,0,W,H);
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 
