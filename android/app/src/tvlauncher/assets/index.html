@@ -41,6 +41,11 @@
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14vw,1fr));gap:2vh 1.5vw}
   .grid button{display:flex;flex-direction:column;align-items:center;gap:1vh}
   .grid img{width:7vh;height:7vh}
+  #seaAl{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:radial-gradient(circle,rgba(40,30,10,.92),rgba(0,0,0,.95));text-align:center}
+  #seaAl.show{display:grid}
+  #seaAl b{font-size:7vh;display:block;color:#ffd27a}
+  #seaAl button{margin-top:4vh;font:inherit;font-size:3vh;padding:1.5vh 4vw;border-radius:2vh;border:3px solid #fff;background:none;color:#fff;outline:none}
+  #seaAl button:focus{background:rgba(255,255,255,.2)}
   #alarm{position:fixed;inset:0;z-index:9;display:none;place-items:center;background:rgba(0,0,0,.85);text-align:center}
   #alarm.show{display:grid}
   #alarm b{font-size:8vh;display:block}
@@ -89,10 +94,12 @@
   <h3>المشهد</h3><div class="opts" id="scenes"></div>
   <h3>المدينة (للصلاة والطقس)</h3><div class="opts" id="cities"></div>
   <h3>عدّاد الفصول والمواسم</h3><div class="opts" id="seaOpt"></div>
+  <h3>تنبيه دخول المواسم والفصول</h3><div class="opts" id="seaAlOpt"></div>
   <h3>منبه الصلاة</h3><div class="opts" id="alarmOpt"></div>
   <h3>الشاشة الرئيسية</h3><div class="opts"><button id="homeBtn">🏠 خلّه الشاشة الرئيسية</button><button id="bgBtn">📷 صورتي خلفية</button></div>
   <input type="file" id="bgFile" accept="image/*" hidden>
 </div>
+<div id="seaAl"><div><span id="seaAlE" style="font-size:14vh;display:block;line-height:1.2"></span><b id="seaAlT"></b><div id="seaAlD" style="font-size:3vh;max-width:70vw;margin:2vh auto 0;opacity:.9;line-height:1.7"></div><button id="seaAlOk">تم 👍</button></div></div>
 <div id="alarm"><div><b id="alarmT"></b><div style="font-size:3vh">حان وقت الصلاة</div><button id="alarmOk">تم</button></div></div>
 
 <script>
@@ -112,13 +119,13 @@ const SCENES={
 };
 const CITIES={riyadh:['الرياض',24.71,46.68],jeddah:['جدة',21.49,39.19],makkah:['مكة',21.39,39.86],madinah:['المدينة',24.47,39.61],dammam:['الدمام',26.43,50.10],khobar:['الخبر',26.28,50.21],qassim:['بريدة',26.33,43.97],hail:['حائل',27.52,41.69],tabuk:['تبوك',28.38,36.57],abha:['أبها',18.22,42.51],jazan:['جازان',16.89,42.55],najran:['نجران',17.49,44.13],taif:['الطائف',21.27,40.42],jouf:['سكاكا',29.97,40.21],arar:['عرعر',30.98,41.04],baha:['الباحة',20.01,41.47],ahsa:['الأحساء',25.38,49.59],jubail:['الجبيل',27.01,49.66],yanbu:['ينبع',24.09,38.06],kharj:['الخرج',24.15,47.31],kuwait:['الكويت',29.37,47.98],doha:['الدوحة',25.29,51.53],dubai:['دبي',25.20,55.27],abudhabi:['أبوظبي',24.45,54.38],manama:['المنامة',26.23,50.59],muscat:['مسقط',23.59,58.41]};
 const NAMES={Fajr:'الفجر',Sunrise:'الشروق',Dhuhr:'الظهر',Asr:'العصر',Maghrib:'المغرب',Isha:'العشاء'};
-let S={sea:st.get('sea','on'),scene:st.get('scene','mount'),city:st.get('city','riyadh'),alarm:st.get('alarm','on'),bg:st.get('bg','')};
+let S={sea:st.get('sea','on'),seaAl:st.get('seaAl','on'),scene:st.get('scene','mount'),city:st.get('city','riyadh'),alarm:st.get('alarm','on'),bg:st.get('bg','')};
 
 function applyScene(){const sc=SCENES[S.scene];$('scene').style.backgroundImage=S.bg&&S.scene==='photo'?'url("'+S.bg+'")':svgScene(...sc.slice(1,5));document.documentElement.style.setProperty('--glow',sc?sc[5]:'rgba(255,255,255,.5)')}
 
 function tick(){const d=new Date();let h=d.getHours()%12||12;$('time').textContent=h+':'+String(d.getMinutes()).padStart(2,'0');
   let hj='';try{hj=' · '+d.toLocaleDateString('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'long'})}catch(e){}
-  $('date').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+hj;drawNext();if(tick.day!==d.getDate()){tick.day=d.getDate();drawSea()}}
+  $('date').textContent=d.toLocaleDateString('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long'})+hj;drawNext();if(tick.day!==d.getDate()){tick.day=d.getDate();drawSea();setTimeout(seaAlert,1500)}}
 
 /* الصلاة */
 let TIMES=null,lastAlarm='';
@@ -173,6 +180,16 @@ function openSea(){const t=now0(),ci=sea4(t),{list,star}=seaNow(t),m=star.m;
   document.querySelectorAll('#seaOv .slist button').forEach(b=>{b.onfocus=()=>{show(b);b.scrollIntoView({block:'nearest'})};b.onclick=()=>show(b)});
   openOv('seaOv');const f=document.querySelector('#seaOv .slist button.now');if(f)f.focus()}
 
+
+/* تنبيه دخول موسم أو فصل جديد (مرة وحدة باليوم) */
+function seaAlert(){if(S.sea==='off'||S.seaAl==='off')return;const t=now0(),key=t.toISOString().slice(0,10);if(st.get('seaAlDay','')===key)return;
+  const{list,star}=seaNow(t),m=star.m,cr=msRange(list,m),ci=sea4(t),cs=SEA4[ci];let a=null;
+  if(+cr.start===+t)a=[MS[m][1],'اليوم دخل موسم '+MS[m][0],MS[m][2]+'<br>نجم '+star.n];
+  else if(+U(t.getUTCFullYear(),cs.m,cs.d)===+t)a=[cs.e,'اليوم بدأ فصل '+cs.n,'كل عام وأنتم بخير 🌿'];
+  else if(+star.start===+t)a=['🌟','اليوم طلع نجم '+star.n,'واحنا في موسم '+MS[m][0]+' '+MS[m][1]];
+  if(!a)return;st.set('seaAlDay',key);$('seaAlE').textContent=a[0];$('seaAlT').textContent=a[1];$('seaAlD').innerHTML=a[2];$('seaAl').classList.add('show');$('seaAlOk').focus();try{beep()}catch(e){}}
+$('seaAlOk').onclick=()=>{$('seaAl').classList.remove('show');focusRow()};
+
 /* التطبيقات */
 let APPS=[];
 function tile(a,onClick){const b=document.createElement('button');b.className='tile';b.innerHTML='<span class="ic">'+(a.img?'<img src="'+a.img+'">':a.e)+'</span><span>'+esc(a.n)+'</span>';b.onclick=onClick;b.onfocus=()=>b.scrollIntoView({inline:'center',block:'nearest'});return b}
@@ -192,7 +209,7 @@ function openAll(){const g=$('allGrid');g.innerHTML='';const fav=st.get('fav',AP
   openOv('allOv')}
 function toggleFav(p){let f=st.get('fav',APPS.slice(0,10).map(a=>a.pkg));f=f.includes(p)?f.filter(x=>x!==p):f.concat(p);st.set('fav',f);drawRow()}
 function openOv(id){$(id).classList.add('show');const f=$(id).querySelector('button');if(f)f.focus()}
-window.appBack=()=>{if($('alarm').classList.contains('show')){$('alarmOk').click();return true}const o=document.querySelectorAll('.ov.show');if(o.length){o.forEach(x=>x.classList.remove('show'));focusRow();return true}return false};
+window.appBack=()=>{if($('seaAl').classList.contains('show')){$('seaAlOk').click();return true}if($('alarm').classList.contains('show')){$('alarmOk').click();return true}const o=document.querySelectorAll('.ov.show');if(o.length){o.forEach(x=>x.classList.remove('show'));focusRow();return true}return false};
 
 /* الريموت: الأسهم تتنقل */
 document.addEventListener('keydown',e=>{const k=e.key;if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;
@@ -209,6 +226,7 @@ function opts(id,items,cur,pick){const r=$(id);r.innerHTML='';items.forEach(([v,
 opts('scenes',Object.entries(SCENES).map(([k,v])=>[k,v[0]]).concat(S.bg?[['photo','صورتي']]:[]),S.scene,v=>{S.scene=v;st.set('scene',v);applyScene()});
 opts('cities',Object.entries(CITIES).map(([k,v])=>[k,v[0]]),S.city,v=>{S.city=v;st.set('city',v);loadPray();loadWx()});
 opts('seaOpt',[['on','يطلع على الشاشة 🌤️'],['off','مخفي']],S.sea,v=>{S.sea=v;st.set('sea',v);drawSea()});
+opts('seaAlOpt',[['on','شغّال 🔔'],['off','مطفي']],S.seaAl,v=>{S.seaAl=v;st.set('seaAl',v)});
 opts('alarmOpt',[['on','شغّال 🔔'],['off','مطفي']],S.alarm,v=>{S.alarm=v;st.set('alarm',v)});
 $('homeBtn').onclick=()=>{if(APP)Android.openIntent('intent:#Intent;action=android.settings.HOME_SETTINGS;end')||Android.openSettings('android.settings.SETTINGS')};
 $('bgBtn').onclick=()=>$('bgFile').click();
