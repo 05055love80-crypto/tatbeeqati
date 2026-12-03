@@ -32,6 +32,8 @@
   .code{direction:ltr;font-size:30px;font-weight:800;letter-spacing:3px;margin:8px 0;color:#ffd166;text-align:center}
   .foot{text-align:center;color:#6f7a93;font-size:12px;margin-top:18px}
   .spin{text-align:center;opacity:.7;padding:20px}
+  /* الحقوق ورقم الإصدار موجودة في الإعدادات، فما نبيها فوق الأزرار */
+  #abuCredit{display:none!important}
 </style>
 </head>
 <body>
@@ -75,7 +77,7 @@
     <div class="card"><b>🔔 التنبيهات</b><p class="muted" style="font-size:14px;line-height:1.7">التطبيق يشيك كل ربع ساعة تقريبًا، وإذا فيه مشترك جديد أو كود انفعّل أو رسالة، يجيك إشعار.</p><button class="sm" id="tst">جرّب إشعار</button></div>
     <div class="card"><b>🔄 التحديث</b><p class="muted" style="font-size:14px">التطبيق يتحدث بروحه، وتقدر تشيك الحين.</p><button class="sm" id="chk">شيك على تحديث</button></div>
     <div class="card"><b>🚪 خروج</b><p class="muted" style="font-size:14px">يمسح كلمة السر من الجهاز ويوقف التنبيهات.</p><button class="sm" id="out" style="background:#5a2330">اطلع</button></div>
-    <div class="foot">برمجة أبو نواف · الإصدار <span id="ver"></span></div>
+    <div class="foot" onclick="AN&&AN.checkUpdateNow&&AN.checkUpdateNow()">برمجة أبو نواف · الإصدار <span id="ver"></span></div>
   </div>
 
   <nav>
