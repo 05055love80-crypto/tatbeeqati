@@ -801,12 +801,20 @@ function render(){
   applyWp();
   bind();refreshAll();placePlayer();
 }
+const LP={fired:false,launch:0,touch:0};
+addEventListener('visibilitychange',()=>{if(document.hidden)LP.launch=Date.now()});
 function bind(){
   $('screen').querySelectorAll('[data-dock]').forEach((el,i)=>{
-    el.onclick=()=>launchDock(S.dock[i]);
-    let t;el.addEventListener('touchstart',()=>{t=setTimeout(()=>{t=null;pickFor(i)},650)},{passive:true});
-    el.addEventListener('touchend',e=>{if(t===null)e.preventDefault();clearTimeout(t)});
-    el.oncontextmenu=e=>{e.preventDefault();pickFor(i)};
+    /* ضغطة عادية = يفتح التطبيق. ضغطة مطوّلة (ثانية كاملة بدون تحريك) = تغيير التطبيق.
+       قبل: الشاشة لما تثقل كانت تحسب الضغطة العادية مطوّلة، فيفتح التطبيق وترجع تلقى قائمة التطبيقات مفتوحة */
+    el.onclick=()=>{if(LP.fired){LP.fired=false;return}LP.launch=Date.now();launchDock(S.dock[i])};
+    let t=0,x0=0,y0=0;const stop=()=>{clearTimeout(t);t=0};
+    el.addEventListener('touchstart',e=>{LP.touch=Date.now();LP.fired=false;const p=e.touches[0];x0=p.clientX;y0=p.clientY;stop();
+      t=setTimeout(()=>{t=0;if(document.hidden||Date.now()-LP.launch<2500)return;LP.fired=true;pickFor(i)},1000)},{passive:true});
+    el.addEventListener('touchmove',e=>{const p=e.touches[0];if(Math.abs(p.clientX-x0)>12||Math.abs(p.clientY-y0)>12)stop()},{passive:true});
+    el.addEventListener('touchend',e=>{if(LP.fired)e.preventDefault();stop()});
+    el.addEventListener('touchcancel',stop);
+    el.oncontextmenu=e=>{e.preventDefault();if(Date.now()-LP.touch<3000)return;pickFor(i)};
   });
   $('screen').querySelectorAll('[data-bclock]').forEach(el=>el.onclick=()=>{S.bmwClock=el.dataset.bclock;st.set('bmwClock',S.bmwClock);render()});
   $('screen').querySelectorAll('[data-bview]').forEach(el=>el.onclick=()=>{S.bmwView=el.dataset.bview;st.set('bmwView',S.bmwView);render()});
