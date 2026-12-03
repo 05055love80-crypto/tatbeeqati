@@ -330,9 +330,10 @@ const VER=APP?Android.version():'1.0';
 let UZ=1,AUTO=true;window.__lsOwnZoom=(z,a)=>{UZ=z;AUTO=!!a;fit()};
 /* تلقائي: الواجهة تملأ الشاشة بالضبط مهما كان مقاسها */
 function fit(){const st=$('stage');
-  if(AUTO){const w=Math.max(820,Math.min(1400,Math.round(600*innerWidth/innerHeight)));st.style.width=w+'px';st.style.height='600px';
-    st.style.transform='translate(-50%,-50%) scale('+(innerWidth/w)+','+(innerHeight/600)+')'}
-  else{st.style.width='1024px';st.style.height='600px';st.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1024,innerHeight/600)*UZ+')'}}
+  /* الواجهة تملأ الشاشة دايم مهما كان مقاسها: الخانات تتمدد وتتقلص بدون ما تنمط، والتكبير يكبّر المحتوى بس */
+  const z=AUTO?1:UZ,r=innerWidth/Math.max(1,innerHeight);let w=600*r,h=600;if(w<820){w=820;h=820/r}
+  w=Math.round(w/z);h=Math.round(h/z);
+  st.style.width=w+'px';st.style.height=h+'px';st.style.transform='translate(-50%,-50%) scale('+(innerWidth/w)+')'}
 addEventListener('resize',fit);fit();
 
 /* الأيقونات */
