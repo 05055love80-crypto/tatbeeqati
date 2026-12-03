@@ -286,7 +286,7 @@
   var TTS = 1 << 19, TTM = TTS - 1;
   var tK1 = new Int32Array(TTS), tK2 = new Int32Array(TTS), tD = new Int8Array(TTS), tF = new Int8Array(TTS), tS = new Int32Array(TTS), tM = new Int32Array(TTS);
   var killers = [], hh = new Int32Array(128 * 128);
-  var nodes, stopAt, stopped, bestRoot;
+  var nodes, stopAt, stopped, bestRoot, bestRootSc;
 
   function ttProbe(pos) {
     var i = pos.h1 & TTM;
@@ -354,6 +354,7 @@
       ttm = tM[ti];
       if (ply && tD[ti] >= d) {
         var ts = tS[ti];
+        if (ts > MATE - 500) ts -= ply; else if (ts < -MATE + 500) ts += ply; // مسافة المات من هنا مو من مكان ما انحفظت
         if (tF[ti] === 0) return ts;
         if (tF[ti] === 1 && ts >= bt) return ts;
         if (tF[ti] === 2 && ts <= a) return ts;
@@ -390,7 +391,7 @@
       }
       pos.unmake();
       if (stopped) return 0;
-      if (sc > best) { best = sc; bm = m; if (!ply) bestRoot = m; }
+      if (sc > best) { best = sc; bm = m; if (!ply) { bestRoot = m; bestRootSc = sc; } }
       if (sc > a) a = sc;
       if (a >= bt) {
         if (quiet) {
@@ -402,7 +403,8 @@
       }
     }
     if (!legal) return inChk ? -MATE + ply : 0;
-    ttStore(pos, d, best >= bt ? 1 : best <= a0 ? 2 : 0, best, bm);
+    var stv = best > MATE - 500 ? best + ply : best < -MATE + 500 ? best - ply : best;
+    ttStore(pos, d, best >= bt ? 1 : best <= a0 ? 2 : 0, stv, bm);
     return best;
   }
 
@@ -432,6 +434,8 @@
       var sc = search(pos, d, -MATE * 2, MATE * 2, 0, false);
       if (stopped && !bestRoot) break;
       if (bestRoot) {
+        // لو الوقت خلص وسط العمق: البحث يرجع 0، فنأخذ تقييم أفضل نقلة كملت فعلاً
+        if (stopped) sc = bestRootSc;
         res = { move: bestRoot, score: sc, depth: d, pv: stopped ? [bestRoot] : pv(pos, bestRoot, 8) };
         if (Math.abs(sc) > MATE - 200) res.mate = Math.ceil((MATE - Math.abs(sc)) / 2) * (sc > 0 ? 1 : -1);
         if (onInfo) onInfo(res);

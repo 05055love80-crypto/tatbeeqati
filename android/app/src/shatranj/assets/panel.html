@@ -91,11 +91,11 @@
   var SHORT = {1:'بيدق',2:'حصان',3:'فيل',4:'طابية',5:'وزير',6:'ملك'}, VAL = {1:1,2:3,3:3,4:5,5:9,6:100};
   // مستويات اللعب: كل ما ارتفع المستوى يفكّر أعمق وأطول
   var POWER = [
-    {n:'مبتدئ', ic:'🐣', s:1, depth:1,  ms:300,  d:'نقلات بسيطة وسريعة'},
-    {n:'سهل',   ic:'🙂', s:2, depth:2,  ms:500,  d:'يشوف نقلة قدّام'},
-    {n:'متوسط', ic:'😎', s:3, depth:4,  ms:1200, d:'مناسب لأغلب الألعاب'},
-    {n:'قوي',   ic:'💪', s:4, depth:7,  ms:2500, d:'يفكّر أعمق'},
-    {n:'خبير',  ic:'🧠', s:5, depth:12, ms:4000, d:'قوي جدًا'},
+    {n:'مبتدئ', ic:'🐣', s:1, depth:3,  ms:400,  d:'نقلات بسيطة وسريعة'},
+    {n:'سهل',   ic:'🙂', s:2, depth:4,  ms:700,  d:'يشوف كم نقلة قدّام'},
+    {n:'متوسط', ic:'😎', s:3, depth:6,  ms:1500, d:'مناسب لأغلب الألعاب'},
+    {n:'قوي',   ic:'💪', s:4, depth:9,  ms:2500, d:'يفكّر أعمق'},
+    {n:'خبير',  ic:'🧠', s:5, depth:14, ms:4000, d:'قوي جدًا'},
     {n:'أسطورة',ic:'👑', s:6, depth:64, ms:7000, d:'أقوى شي، ياخذ وقت أطول'}
   ];
   var KEY = 'chessHelper.v1';
@@ -186,9 +186,10 @@
     var s = d.mate ? (d.mate > 0 ? 1000 : -1000) : d.score;
     h += '<span class="ev">📊 ' + (Math.abs(s) < 40 ? 'متعادل' : s > 0 ? 'أنت متقدم ' + scoreTxt(d) : 'أنت متأخر ' + scoreTxt(d)) + '</span>';
     if (tops.length > 1) {
-      var best = tops[0].mate ? 99999 : tops[0].score;
+      var val = function(o){ return o.mate ? (o.mate > 0 ? 99999 - o.mate : -99999 - o.mate) : o.score; };
+      var best = val(tops[0]);
       tops.forEach(function(o, i){
-        var sc = o.mate ? (o.mate > 0 ? 99999 - o.mate : -99999) : o.score, diff = best - sc;
+        var sc = val(o), diff = best - sc;
         var q = i === 0 ? 'الأفضل' : diff <= 30 ? 'ممتازة' : diff <= 100 ? 'جيدة' : 'مقبولة';
         h += '<span class="m' + (i + 1) + '">' + (i + 1) + '. ' + moveName(o.move) + ' · ' + q + '</span>';
       });
