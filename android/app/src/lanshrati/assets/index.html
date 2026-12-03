@@ -720,7 +720,7 @@ orbit:{n:'مدار الأرض',d:'الأرض من الفضاء تدور على �
    ${lpDock('rgba(4,12,30,.66)','rgba(140,200,255,.22)','#e8f3ff','#bcd9f5')}
    ${credit('#b9dcff')}</div></div>`}},
 
-qamar:{n:'القمر',d:'قمر حقيقي يتغيّر مع الشهر الهجري: أول الشهر هلال، وليلة 15 بدر كامل، والسحب تعدّي من قدامه',f:['قمر حقيقي بأطواره','زجاج فاخر','يوتيوب'],pv:'radial-gradient(circle at 25% 45%,#9a9aa2,#232a44 40%,#0b0e1a)',c:'#e9e4d0',
+qamar:{n:'القمر',d:'قمر حقيقي بتضاريسه وجباله وفوهاته، ونور الشمس عليه يتغيّر مع الشهر الهجري: أول الشهر هلال، وليلة 15 بدر كامل',f:['قمر حقيقي بأطواره','زجاج فاخر','يوتيوب'],pv:'radial-gradient(circle at 25% 45%,#9a9aa2,#232a44 40%,#0b0e1a)',c:'#e9e4d0',
  html:()=>{const A='#e9e4d0',T='background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px';
  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(700px 600px at 22% 45%,#353f62 0%,#1a2138 45%,#0c1020 80%);color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
   ${lpStars(110,520,31)}
@@ -1405,24 +1405,37 @@ if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 <script src="ed.js"></script>
 
 <script>
-/* القمر الحقيقي: الطور حسب اليوم الهجري (1 هلال، 15 بدر) */
+/* القمر الحقيقي: إضاءة شمس حقيقية على تضاريس القمر، والطور حسب اليوم الهجري (1 هلال، 15 بدر) */
 (function(){
- const img=new Image();img.src='moon-real.webp';
+ const A=new Image(),B=new Image();let ready=0,alb=null,nrm=null,N=0,out=null,lastP=null;
+ A.onload=B.onload=()=>{if(++ready===2)prep()};A.src='moon-alb.webp';B.src='moon-nrm.webp';
+ function px(img){const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;
+  const x=c.getContext('2d');x.drawImage(img,0,0);return x.getImageData(0,0,c.width,c.height).data}
+ function prep(){try{N=A.naturalWidth;alb=px(A);nrm=px(B);out=document.createElement('canvas');out.width=out.height=N;tick()}catch(e){}}
  function hijriDay(d){try{return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'}).format(d)}catch(e){return 15}}
- function phase(){const d=new Date(),day=hijriDay(d),fr=(d.getHours()+d.getMinutes()/60)/24;
+ function phase(){const d=new Date(),day=window.__moonDay||hijriDay(d),fr=(d.getHours()+d.getMinutes()/60)/24;
   let p=(day-1+fr+1.2)/29.53;return p-Math.floor(p)}
- function draw(cv,p){const c=cv.getContext('2d'),N=cv.width,r=N/2;c.clearRect(0,0,N,N);c.drawImage(img,0,0,N,N);
-  const wax=p<0.5,q=wax?p:1-p,k=Math.cos(2*Math.PI*q),s=wax?1:-1;
-  c.save();c.globalCompositeOperation='source-atop';try{c.filter='blur('+Math.round(N/90)+'px)'}catch(e){}
-  const P=N*.2,F=r-s*(r+P);c.fillStyle='rgba(4,6,14,.87)';c.beginPath();c.moveTo(F,-P);c.lineTo(r,-P);
-  for(let i=0;i<=160;i++){const y=-r+2*r*i/160,w=Math.sqrt(Math.max(0,r*r-y*y));c.lineTo(r+s*k*w,r+y)}
-  c.lineTo(r,N+P);c.lineTo(F,N+P);c.closePath();c.fill();c.restore();
-  const ill=(1-Math.cos(2*Math.PI*p))/2,e=cv.closest('#screen,body')&&document.querySelector('.lpMedge'),h=document.querySelector('.lpHalo');
-  if(e)e.style.opacity=(0.15+0.85*ill).toFixed(2);if(h)h.style.opacity=(0.2+0.8*ill).toFixed(2);
-  cv.dataset.p=p.toFixed(3)}
- function tick(){if(!img.complete||!img.naturalWidth)return;const p=phase().toFixed(3);
-  document.querySelectorAll('canvas[data-moon]').forEach(cv=>{if(cv.dataset.p!==p)draw(cv,+p)})}
- img.onload=tick;setInterval(tick,1500);
+ function shade(p){const a=2*Math.PI*p,Lx=Math.sin(a),Ly=-0.12*Math.sin(a),Lz=-Math.cos(a),ln=Math.hypot(Lx,Ly,Lz),lx=Lx/ln,ly=Ly/ln,lz=Lz/ln;
+  const ill=(1-Math.cos(a))/2,es=0.07*(1-ill)+0.012,K=3.05,w=0.72;
+  const o=out.getContext('2d'),im=o.createImageData(N,N),d=im.data,h=N/2;
+  for(let j=0;j<N;j++){const y=(j+.5-h)/h;for(let i=0;i<N;i++){const k=(j*N+i)*4,m=alb[k+3];if(!m)continue;
+   const x=(i+.5-h)/h,z0=Math.sqrt(Math.max(0,1-x*x-y*y));
+   const nx=nrm[k]/127.5-1,ny=nrm[k+1]/127.5-1,nz=nrm[k+2]/127.5-1;
+   let ci=nx*lx+ny*ly+nz*lz;const c0=x*lx+y*ly+z0*lz;
+   // ظل ناعم عند خط الليل والنهار
+   const t=Math.min(1,Math.max(0,(c0+0.035)/0.07)),sm=t*t*(3-2*t);
+   let L=0;if(ci>0){L=((1-w)*ci+w*2*ci/(ci+Math.max(z0,0.05)))*sm}
+   const al=alb[k]/255*K;let r=al*(L+es*0.8),g=al*(L+es*0.88),b=al*(L+es);
+   d[k]=Math.min(255,r*255*1.0);d[k+1]=Math.min(255,g*252);d[k+2]=Math.min(255,b*246);d[k+3]=m}}
+  o.putImageData(im,0,0);return ill}
+ function tick(){if(!out)return;const p=+phase().toFixed(3);let ill=null;
+  if(p!==lastP){ill=shade(p);lastP=p;window.__moonIll=ill}
+  document.querySelectorAll('canvas[data-moon]').forEach(cv=>{if(cv.dataset.p===String(p))return;
+   const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingQuality='high';c.drawImage(out,0,0,cv.width,cv.height);cv.dataset.p=p;
+   const I=window.__moonIll||0,e=document.querySelector('.lpMedge'),hl=document.querySelector('.lpHalo');
+   if(e)e.style.opacity=(0.12+0.88*I).toFixed(2);if(hl)hl.style.opacity=(0.15+0.85*I).toFixed(2)})}
+ window.__moonRedraw=()=>{lastP=null;document.querySelectorAll('canvas[data-moon]').forEach(c=>c.dataset.p='');tick()};
+ setInterval(tick,1500);
 })();
 </script>
 </body>
