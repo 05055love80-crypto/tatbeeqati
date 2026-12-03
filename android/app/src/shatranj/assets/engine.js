@@ -445,11 +445,11 @@
   }
 
   // أفضل n نقلات مع تقييم كل وحدة (من منظور اللي عليه الدور)
-  function multi(pos, n, ms) {
+  function multi(pos, n, ms, maxD) {
     nodes = 0; stopped = false; stopAt = Date.now() + ms;
     var lg = pos.legal(), done = null;
     if (lg.length < 2) return [];
-    for (var d = 1; d <= 64; d++) {
+    for (var d = 1; d <= (maxD || 64); d++) {
       var sc = [];
       for (var i = 0; i < lg.length; i++) {
         pos.make(lg[i]);
@@ -528,7 +528,7 @@
       var top = [];
       if (r && !r.only) {
         try {
-          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6));
+          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6), d.depth);
           var bu = uci(r.move), k = -1;
           for (var j = 0; j < top.length; j++) if (top[j].move === bu) k = j;
           var first = { move: bu, score: r.score, mate: r.mate };
