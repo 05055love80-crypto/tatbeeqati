@@ -103,6 +103,7 @@ public class BtMedia {
 
     void attach() {
         web.addJavascriptInterface(this, "BTM");
+        startWorker();
         rx = new BroadcastReceiver() {
             @Override
             public void onReceive(Context c, Intent i) {
@@ -158,7 +159,34 @@ public class BtMedia {
         } catch (Exception ignored) {}
     }
 
-    void destroy() { try { act.unregisterReceiver(rx); } catch (Exception ignored) {} }
+    void destroy() { alive = false; try { act.unregisterReceiver(rx); } catch (Exception ignored) {} }
+
+    /* ===== القراءة في الخلفية =====
+       قبل: الواجهة كانت تسأل المشغّل كل ثانية ونص، وكل سؤال يوقّف الشاشة لين يجي الرد
+       (ومعه صورة المقطع كاملة). على الشاشات البطيئة هذا اللي كان يعلّق اللمس.
+       الحين خيط في الخلفية يقرا ويحفظ، والواجهة تاخذ آخر قراءة على طول بدون ما تنتظر */
+    private volatile boolean alive = true;
+    private volatile String infoCache = null, ytCache = null, ytCachePkg = "";
+    private volatile long infoAsk = 0, ytAsk = 0;
+    private Thread worker;
+
+    private void startWorker() {
+        if (worker != null) return;
+        worker = new Thread(() -> {
+            while (alive) {
+                try {
+                    long now = System.currentTimeMillis();
+                    if (now - infoAsk < 8000) infoCache = infoNow();
+                    String yp = ytCachePkg;
+                    if (now - ytAsk < 8000 && !yp.isEmpty()) { String r = ytInfoNow(yp); if (yp.equals(ytCachePkg)) ytCache = r; }
+                } catch (Throwable ignored) {}
+                try { Thread.sleep(1200); } catch (InterruptedException e) { break; }
+            }
+        }, "btm-poll");
+        worker.setDaemon(true);
+        worker.setPriority(Thread.MIN_PRIORITY);
+        worker.start();
+    }
 
     private static String s(String v) { return v == null ? "" : v; }
 
@@ -197,6 +225,13 @@ public class BtMedia {
 
     @JavascriptInterface
     public String info() {
+        infoAsk = System.currentTimeMillis();
+        String c = infoCache;
+        if (c != null) return c;
+        return infoCache = infoNow();
+    }
+
+    private String infoNow() {
         JSONObject o = new JSONObject();
         try {
             o.put("perm", granted());
@@ -379,13 +414,28 @@ public class BtMedia {
     private static String artKeyOf(MediaController c, Object a) {
         MediaMetadata m = c.getMetadata();
         String t = m == null ? "" : s(m.getString(MediaMetadata.METADATA_KEY_TITLE));
-        if (a instanceof android.graphics.Bitmap) { android.graphics.Bitmap b = (android.graphics.Bitmap) a; return b.getWidth() + "x" + b.getHeight() + ":" + b.getGenerationId() + ":" + t.hashCode(); }
+        // بصمة ثابتة للصورة (قبل كانت تتغير كل مرة، فالواجهة تعيد رسم الصورة كل ثانية ونص)
+        if (a instanceof android.graphics.Bitmap) {
+            android.graphics.Bitmap b = (android.graphics.Bitmap) a;
+            int w = b.getWidth(), h = b.getHeight(), px = 0;
+            try { for (int i = 1; i <= 4; i++) px = px * 31 + b.getPixel(w * i / 5, h * i / 5); } catch (Throwable ignored) {}
+            return w + "x" + h + ":" + px + ":" + t.hashCode();
+        }
         return a == null ? "" : a + ":" + t.hashCode();
     }
 
     /** معلومات مقطع تطبيق اليوتيوب: الاسم والقناة وشغّال ولا لا والمدة، و ak يتغيّر إذا تغيّرت الصورة */
     @JavascriptInterface
     public String ytInfo(String pkg) {
+        ytAsk = System.currentTimeMillis();
+        String p = pkg == null ? "" : pkg;
+        String c = ytCache;
+        if (c != null && p.equals(ytCachePkg)) return c;
+        ytCachePkg = p;
+        return ytCache = ytInfoNow(p);
+    }
+
+    private String ytInfoNow(String pkg) {
         JSONObject o = new JSONObject();
         try {
             o.put("perm", granted());
