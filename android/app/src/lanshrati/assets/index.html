@@ -204,11 +204,9 @@
 @keyframes lpHl{50%{transform:scale(1.06);opacity:.8}}
 .lpMoon,.lpMedge{position:absolute;left:30px;top:80px;width:420px;height:420px;border-radius:50%}
 #screen.flip .lpMoon,#screen.flip .lpMedge,#screen.flip .lpHalo{left:auto;right:30px}
-.lpMoon{overflow:hidden;animation:lpLb 40s ease-in-out infinite alternate}
-@keyframes lpLb{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
-.lpMtex{position:absolute;top:0;right:0;bottom:0;left:0;background:url(moon.jpg) 0 0/auto 100% repeat-x;animation:lpMs 220s linear infinite}
-@keyframes lpMs{to{background-position:-840px 0}}
-.lpMshade{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:radial-gradient(circle at 34% 32%,rgba(255,255,250,.3) 0%,transparent 40%),radial-gradient(circle at 50% 50%,transparent 55%,rgba(10,12,25,.5) 72%,rgba(5,6,14,.9) 100%),linear-gradient(115deg,transparent 52%,rgba(6,8,20,.5) 70%,rgba(4,5,12,.88) 85%)}
+.lpMoon{overflow:visible;animation:lpLb 60s ease-in-out infinite alternate}
+@keyframes lpLb{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+.lpMoon canvas{position:absolute;top:0;left:0;width:100%;height:100%;display:block}
 .lpMedge{box-shadow:0 0 50px 8px rgba(225,230,255,.2),inset 0 0 0 1px rgba(255,255,255,.08)}
 .lpCloud{position:absolute;left:0;height:60px;border-radius:50%;background:radial-gradient(ellipse,rgba(190,200,240,.2),transparent 70%);animation:lpCd linear infinite}
 @keyframes lpCd{from{transform:translateX(-500px)}to{transform:translateX(1300px)}}
@@ -722,11 +720,11 @@ orbit:{n:'مدار الأرض',d:'الأرض من الفضاء تدور على �
    ${lpDock('rgba(4,12,30,.66)','rgba(140,200,255,.22)','#e8f3ff','#bcd9f5')}
    ${credit('#b9dcff')}</div></div>`}},
 
-qamar:{n:'القمر',d:'قمر كبير بتفاصيل سطحه يدور ويتمايل، والسحب تعدّي من قدامه، ومربعات زجاج للسرعة والرحلة',f:['قمر متحرك','زجاج فاخر','يوتيوب'],pv:'radial-gradient(circle at 25% 45%,#9a9aa2,#232a44 40%,#0b0e1a)',c:'#e9e4d0',
+qamar:{n:'القمر',d:'قمر حقيقي يتغيّر مع الشهر الهجري: أول الشهر هلال، وليلة 15 بدر كامل، والسحب تعدّي من قدامه',f:['قمر حقيقي بأطواره','زجاج فاخر','يوتيوب'],pv:'radial-gradient(circle at 25% 45%,#9a9aa2,#232a44 40%,#0b0e1a)',c:'#e9e4d0',
  html:()=>{const A='#e9e4d0',T='background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:18px';
  return `<div style="position:absolute;top:0;right:0;bottom:0;left:0;background:radial-gradient(700px 600px at 22% 45%,#353f62 0%,#1a2138 45%,#0c1020 80%);color:#fff;font-family:ReadexF,Tajawal,sans-serif;overflow:hidden">
   ${lpStars(110,520,31)}
-  <div class="lpHalo"></div><div class="lpMoon"><div class="lpMtex"></div><div class="lpMshade"></div></div><div class="lpMedge"></div>
+  <div class="lpHalo"></div><div class="lpMoon"><canvas data-moon width="840" height="840"></canvas></div><div class="lpMedge"></div>
   <div class="lpCloud" style="top:300px;width:520px;animation-duration:110s;animation-delay:-40s"></div><div class="lpCloud" style="top:180px;width:380px;animation-duration:140s;animation-delay:-100s"></div>
   <div style="position:absolute;top:0;right:0;bottom:0;left:0;display:flex;flex-direction:column;padding:18px 26px 6px;gap:12px">
    <div data-row style="flex:1;min-height:0;display:flex;gap:20px">
@@ -1405,5 +1403,27 @@ if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 <script src="ln-dock.js"></script>
 <script src="ls.js"></script>
 <script src="ed.js"></script>
+
+<script>
+/* القمر الحقيقي: الطور حسب اليوم الهجري (1 هلال، 15 بدر) */
+(function(){
+ const img=new Image();img.src='moon-real.webp';
+ function hijriDay(d){try{return +new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn',{day:'numeric'}).format(d)}catch(e){return 15}}
+ function phase(){const d=new Date(),day=hijriDay(d),fr=(d.getHours()+d.getMinutes()/60)/24;
+  let p=(day-1+fr+1.2)/29.53;return p-Math.floor(p)}
+ function draw(cv,p){const c=cv.getContext('2d'),N=cv.width,r=N/2;c.clearRect(0,0,N,N);c.drawImage(img,0,0,N,N);
+  const wax=p<0.5,q=wax?p:1-p,k=Math.cos(2*Math.PI*q),s=wax?1:-1;
+  c.save();c.globalCompositeOperation='source-atop';try{c.filter='blur('+Math.round(N/90)+'px)'}catch(e){}
+  const P=N*.2,F=r-s*(r+P);c.fillStyle='rgba(4,6,14,.87)';c.beginPath();c.moveTo(F,-P);c.lineTo(r,-P);
+  for(let i=0;i<=160;i++){const y=-r+2*r*i/160,w=Math.sqrt(Math.max(0,r*r-y*y));c.lineTo(r+s*k*w,r+y)}
+  c.lineTo(r,N+P);c.lineTo(F,N+P);c.closePath();c.fill();c.restore();
+  const ill=(1-Math.cos(2*Math.PI*p))/2,e=cv.closest('#screen,body')&&document.querySelector('.lpMedge'),h=document.querySelector('.lpHalo');
+  if(e)e.style.opacity=(0.15+0.85*ill).toFixed(2);if(h)h.style.opacity=(0.2+0.8*ill).toFixed(2);
+  cv.dataset.p=p.toFixed(3)}
+ function tick(){if(!img.complete||!img.naturalWidth)return;const p=phase().toFixed(3);
+  document.querySelectorAll('canvas[data-moon]').forEach(cv=>{if(cv.dataset.p!==p)draw(cv,+p)})}
+ img.onload=tick;setInterval(tick,1500);
+})();
+</script>
 </body>
 </html>
