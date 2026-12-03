@@ -511,6 +511,19 @@
       if (a === t) return lg[i];
       if (uci(lg[i]) === t.toLowerCase()) return lg[i];
     }
+    // قائمة نقلات بالرسوم (مثل Chess.com): أيقونة القطعة صورة، فيوصلنا المربع بس (f3 بدل Nf3)
+    var mm = /^([a-h])?([1-8])?([a-h][1-8])$/.exec(t);
+    if (mm) {
+      var to = sqOf(mm[3]), c = [];
+      for (i = 0; i < lg.length; i++) {
+        var f = mF(lg[i]);
+        if (mT(lg[i]) !== to || Math.abs(pos.b[f]) === P || mP(lg[i])) continue;
+        if (mm[1] && sqName(f)[0] !== mm[1]) continue;
+        if (mm[2] && sqName(f)[1] !== mm[2]) continue;
+        c.push(lg[i]);
+      }
+      if (c.length === 1) return c[0];
+    }
     return 0;
   }
 

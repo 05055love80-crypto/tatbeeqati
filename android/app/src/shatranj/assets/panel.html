@@ -423,9 +423,18 @@
       setTimeout(function(){ var g = document.getElementById('goA11y'); if (g) g.onclick = function(e){ e.stopPropagation(); Link.openA11y(); }; }, 0);
       return;
     }
-    setLinked(true); link.mode = 'a11y'; link.trees = 0; Link.a11yWant(true); Link.compactNow();
+    setLinked(true); link.mode = 'a11y'; link.trees = 0; link.useful = false; Link.a11yWant(true); Link.compactNow();
     tip('🔗 مربوط! أقرأ لوحة اللعبة…', '', '🔗');
+    // تطبيقات مثل Chess.com ما تعطي أماكن القطع لإمكانية الوصول: لو ما جانا شي مفيد ننتقل لقراءة الشاشة
+    clearTimeout(link.fb);
+    link.fb = setTimeout(toScreen, 5000);
   };
+  function toScreen(){
+    if (!link.on || link.mode !== 'a11y' || link.useful) return;
+    try { Link.a11yWant(false); } catch(e){}
+    link.mode = 'screen'; Link.start();
+    tip('هالتطبيق ما يعطيني أماكن القطع، فبقرأها من الشاشة 📷<br><small>وافق على <b>مشاركة الشاشة</b> (الشاشة كاملة)، وابدأ اللعبة من أولها</small>', 'wait', '🔗');
+  }
   // ضغطة طويلة: ننسخ اللي يشوفه المساعد عشان ترسله
   document.getElementById('bLink').oncontextmenu = function(e){ e.preventDefault(); copyTree(); };
   window.copyTree = function(){
@@ -489,6 +498,7 @@
           if (!v !== !w2) return false;
           if (v && (Math.abs(v) !== w2.p || (w2.c && (v > 0 ? 'w' : 'b') !== w2.c))) return false; }
         return true; };
+      link.useful = true;
       if (match(pos)) { link.miss = 0; return; }
       var lg = pos.legal();
       for (i = 0; i < lg.length; i++) { pos.make(lg[i]); var ok = match(pos); pos.unmake(); if (ok) { play(E.uci(lg[i])); return; } }
@@ -518,15 +528,17 @@
       if (m) { seq.push(E.uci(m)); p2.make(m); if (seq.length > best.length) best = seq.slice(); }
       else if (seq.length) { seq = []; p2 = new E.Pos().load(E.START); m = E.parseSan(p2, words[i]); if (m) { seq.push(E.uci(m)); p2.make(m); } }
     }
-    if (best.length) {
+    if (best.length >= 2 || (best.length && st.moves.length < 2)) {
+      link.useful = true;
       ls.textContent = '👁 ' + (d.pkg || '') + ' · نقلات: ' + best.length;
       if (st.base || best.join(' ') !== st.moves.join(' ')) { st.base = null; st.moves = best; save(); rebuild(); update(); }
       return;
     }
     ls.textContent = '👁 ' + (d.pkg || '') + ' · ما لقيت معلومات اللوحة';
-    if (link.trees === 4) tip('هالتطبيق ما يعطيني أماكن القطع 😕 اضغط ضغطة طويلة على 🔗 عشان تنسخ اللي أشوفه وترسله لي', 'over', '📋');
+    if (link.trees >= 2) toScreen();
   };
   function setLinked(on){
+    if (!on) clearTimeout(link.fb);
     link.on = on; window.__linked = on; link.last = link.done = ''; link.miss = 0; link.base = null;
     if (!on) document.getElementById('ls').className = '';
     document.getElementById('bLink').className = on ? 'on' : '';
