@@ -126,6 +126,15 @@ public class MainActivity extends Activity {
                 return true;
             }
 
+            // لو محرك الصفحة طاح (ذاكرة الشاشة امتلت): نرجّع الواجهة بدل ما يقفل التطبيق كله
+            // ويطلع للمستخدم قائمة «اختر اللانشر»
+            @android.annotation.TargetApi(26)
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                rendererGone(v);
+                return true;
+            }
+
             @Override
             public void onPageStarted(WebView v, String url, Bitmap fav) {
                 if (compat != null) compat.onPageStarted();
@@ -182,6 +191,7 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         compat = new Compat(this, root, web);
         compat.attach();
+        warmApps();
         // لانشراتي: مشغّل البلوتوث داخل الواجهة
         // ومعها مشغّلي وثيم هادي: قراءة مقطع اليوتيوب المعدّل والتحكم فيه داخل المربع
         if (java.util.Arrays.asList("lanshrati", "mushaghli", "car-theme").contains(BuildConfig.APK_NAME)) { btMedia = new BtMedia(this, web); btMedia.attach(); }
@@ -482,7 +492,7 @@ public class MainActivity extends Activity {
 
     private String iconData(Drawable dr) {
         try {
-            int sz = 96;
+            int sz = 72;
             Bitmap bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
             Canvas c = new Canvas(bm);
             dr.setBounds(0, 0, sz, sz);
@@ -800,7 +810,63 @@ public class MainActivity extends Activity {
         return i;
     }
 
+    private boolean recreating = false;
+
+    void rendererGone(WebView v) {
+        try { if (v.getParent() instanceof android.view.ViewGroup) ((android.view.ViewGroup) v.getParent()).removeView(v); } catch (Throwable ignored) {}
+        try { v.destroy(); } catch (Throwable ignored) {}
+        if (recreating) return;
+        recreating = true;
+        runOnUiThread(() -> { try { recreate(); } catch (Throwable t) { finish(); startActivity(getIntent()); } });
+    }
+
+    /* قائمة تطبيقات الشاشة: كانت تنبني من جديد (مع رسم كل الأيقونات) كل ما ضغطت تغيير تطبيق،
+       وهذا اللي كان يعلّق الشاشة ويطيّح التطبيق. الحين تنبني مرة وحدة في الخلفية وتنحفظ،
+       وتتجدد بس إذا نزّلت أو حذفت تطبيق */
+    private static volatile String appsCache = null;
+    private static final Object appsLock = new Object();
+    private static boolean appsWatch = false;
+    private static java.lang.ref.WeakReference<MainActivity> cur = new java.lang.ref.WeakReference<>(null);
+
+    void warmApps() {
+        cur = new java.lang.ref.WeakReference<>(this);
+        if (!appsWatch) {
+            appsWatch = true;
+            try {
+                IntentFilter f = new IntentFilter();
+                f.addAction(Intent.ACTION_PACKAGE_ADDED);
+                f.addAction(Intent.ACTION_PACKAGE_REMOVED);
+                f.addAction(Intent.ACTION_PACKAGE_CHANGED);
+                f.addAction(Intent.ACTION_PACKAGE_REPLACED);
+                f.addDataScheme("package");
+                getApplicationContext().registerReceiver(new BroadcastReceiver() {
+                    @Override public void onReceive(Context c, Intent i) { appsCache = null; warmLater(); }
+                }, f);
+            } catch (Throwable ignored) {}
+        }
+        warmLater();
+    }
+
+    private static void warmLater() {
+        new Thread(() -> {
+            try { Thread.sleep(2500); } catch (InterruptedException ignored) {}
+            MainActivity a = cur.get();
+            if (appsCache == null && a != null) try { a.appsJson(); } catch (Throwable ignored) {}
+        }).start();
+    }
+
     String appsJson() {
+        String c = appsCache;
+        if (c != null) return c;
+        synchronized (appsLock) {
+            if (appsCache != null) return appsCache;
+            String r = buildAppsJson();
+            if (r.length() > 2) appsCache = r;
+            return r;
+        }
+    }
+
+    private String buildAppsJson() {
         JSONArray out = new JSONArray();
         PackageManager pm = getPackageManager();
         String[] cats = {Intent.CATEGORY_LAUNCHER, "android.intent.category.LEANBACK_LAUNCHER"};

@@ -190,6 +190,14 @@ public class Compat {
                     return true;
                 }
 
+                @android.annotation.TargetApi(26)
+                @Override
+                public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                    if (v == w) w = null;
+                    ((MainActivity) act).rendererGone(v);
+                    return true;
+                }
+
                 @Override
                 public void onPageStarted(WebView v, String url, android.graphics.Bitmap f) {
                     if (adOn()) v.evaluateJavascript(adblock, null);
