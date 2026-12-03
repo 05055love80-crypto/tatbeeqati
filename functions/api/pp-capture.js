@@ -1,3 +1,4 @@
+import { saveCode } from '../../lib/codes.js';
 import { json, CORS, cleanDev, enc, sig, dayToDate, secretOf } from '../../lib/lic.js';
 import { ppReady, pp, PRICE, CUR } from '../../lib/pp.js';
 const BASE = Date.UTC(2026, 0, 1);
@@ -20,5 +21,9 @@ export async function onRequestPost({ request, env }) {
   const paidDay = Math.floor((Date.parse(cap.create_time || o.create_time || Date.now()) - BASE) / 864e5);
   const day = paidDay + 365;
   const code = enc(day, 3) + await sig(secret, dev, day);
+  const py = o.payer || {}, nm = py.name || {};
+  await saveCode(env, { code, dev, exp: dayToDate(day), src: 'paypal', order_id: id + (cap.id ? ' / ' + cap.id : ''),
+    payer: ((nm.given_name || '') + ' ' + (nm.surname || '')).trim(), email: py.email_address || '',
+    amount: cap.amount.value, cur: cap.amount.currency_code, pstatus: cap.status });
   return json({ ok: true, code: code.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'), exp: dayToDate(day), dev });
 }

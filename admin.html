@@ -46,6 +46,7 @@
 </div>
 
 <div class="card"><b>آخر الأكواد</b><div class="log" id="log"></div></div>
+<div class="card"><b>🧾 سجل الاشتراكات</b> <button id="cdGo" style="margin-top:10px">اعرض الأكواد</button><div id="cdBox" style="margin-top:10px"></div></div>
 <div class="card"><b>📊 كم شاشة فيها لانشراتي</b> <button id="stGo" style="margin-top:10px">اعرض الأرقام</button><div id="stBox" style="margin-top:10px"></div></div>
 <div class="card"><b>📥 صندوق الرسائل</b> <button id="inGo" style="margin-top:10px">افتح الرسائل</button><div id="inbox" style="margin-top:10px"></div></div>
 
@@ -100,6 +101,39 @@ drawLog();
         +(d.list.length?'<div style="margin-top:10px;font-size:13px;opacity:.85">'+d.list.map(x=>'<div style="padding:6px 0;border-top:1px solid rgba(255,255,255,.08)">'+F(x.cc)+' <span dir="ltr">'+x.dev.slice(0,4)+'…</span> · أول مرة '+x.first+' · آخر مرة '+x.last+(x.sub?' · ✅ مشترك':'')+'</div>').join('')+'</div>':'<div style="margin-top:10px;opacity:.75">للحين ما انحسبت ولا شاشة. العدّاد يبدأ من التحديث الجديد.</div>');
     }).catch(()=>box.textContent='تأكد من الإنترنت')}
   document.getElementById('stGo').onclick=load;
+})();
+</script>
+<script>
+(function(){
+  const box=document.getElementById('cdBox');
+  const F=c=>c&&c.length===2&&c!=='XX'?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
+  const e=t=>String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const D=t=>t?new Date(t).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}):'';
+  const fmt=c=>String(c).replace(/(.{4})(.{4})(.{4})/,'$1-$2-$3');
+  function st(x){
+    if(x.src==='paypal'&&x.pstatus==='COMPLETED')return['✅','مدفوع','#3ddc97'];
+    if(x.src==='paypal')return['🟡','الفلوس معلّقة في باي بال ('+e(x.pstatus)+')','#ffd166'];
+    if(x.src==='manual')return['🔵','كود طلّعته أنت بيدك','#5bc0be'];
+    return['🔴','ما فيه دفعة مسجّلة لهذا الكود','#ff6b6b'];
+  }
+  const sum=(n,l,c)=>'<div style="flex:1;min-width:90px;background:rgba(255,255,255,.07);border-radius:14px;padding:10px;text-align:center"><div style="font-size:26px;font-weight:800;color:'+c+'">'+n+'</div><div style="font-size:12px;opacity:.8">'+l+'</div></div>';
+  function load(){const pw=encodeURIComponent(document.getElementById('pass').value.trim());if(!pw){box.textContent='اكتب كلمة السر فوق أول';return}
+    box.textContent='لحظة…';
+    fetch('/api/codes',{headers:{'X-Pass':pw}}).then(r=>r.json()).then(d=>{
+      if(!d.ok){box.textContent=d.error==='pass'?'كلمة السر غلط':'السجل يتجهز';return}
+      const cs=d.codes,paid=cs.filter(x=>x.src==='paypal'&&x.pstatus==='COMPLETED').length,pend=cs.filter(x=>x.src==='paypal'&&x.pstatus!=='COMPLETED').length,act=cs.filter(x=>x.act_t).length,bad=cs.filter(x=>x.src==='unknown').length+d.old.length;
+      let h='<div style="display:flex;gap:8px;flex-wrap:wrap">'+sum(act,'✅ مفعّل','#3ddc97')+sum(paid,'💰 مدفوع','#3ddc97')+sum(pend,'🟡 معلّق','#ffd166')+sum(bad,'🔴 بدون دفعة','#ff6b6b')+'</div>';
+      h+=cs.map(x=>{const s=st(x);return '<div style="border:1px solid '+s[2]+'55;border-right:4px solid '+s[2]+';border-radius:14px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.8">'
+        +'<div style="display:flex;justify-content:space-between;gap:8px"><b dir="ltr" style="letter-spacing:1px">'+fmt(x.code)+'</b><span>'+(x.act_t?'✅ انفعّل':'⏳ للحين ما انفعّل')+'</span></div>'
+        +'<div style="color:'+s[2]+'">'+s[0]+' '+s[1]+'</div>'
+        +(x.payer||x.email?'<div>👤 '+e(x.payer)+(x.email?' · <span dir="ltr">'+e(x.email)+'</span>':'')+'</div>':'')
+        +(x.amount?'<div>💵 '+e(x.amount)+' '+e(x.cur)+(x.order_id?' · <span dir="ltr" style="font-size:12px;opacity:.7">'+e(x.order_id)+'</span>':'')+'</div>':'')
+        +'<div style="font-size:12px;opacity:.75">📺 <span dir="ltr">'+e(x.dev)+'</span> · ينتهي '+e(x.exp)+(x.src!=='unknown'?' · طلع '+D(x.t):'')+(x.act_t?' · انفعّل '+D(x.act_t)+' '+F(x.act_cc):'')+'</div></div>'}).join('');
+      if(d.old.length)h+='<div style="margin-top:12px;font-size:14px;color:#ff6b6b">🔴 شاشات مشتركة قبل ما يبدأ السجل (ما نعرف كودها):</div>'+d.old.map(x=>'<div style="font-size:13px;padding:6px 0;border-top:1px solid rgba(255,255,255,.08)">'+F(x.cc)+' <span dir="ltr">'+e(x.dev)+'</span> · أول مرة '+e(x.first)+' · آخر مرة '+e(x.last)+'</div>').join('');
+      if(!cs.length&&!d.old.length)h+='<div style="margin-top:10px;opacity:.75">ما فيه أكواد للحين</div>';
+      box.innerHTML=h;
+    }).catch(()=>box.textContent='تأكد من الإنترنت')}
+  document.getElementById('cdGo').onclick=load;
 })();
 </script>
 </body>

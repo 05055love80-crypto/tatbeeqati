@@ -1,3 +1,4 @@
+import { saveCode } from '../../lib/codes.js';
 import { json, CORS, cleanDev, enc, sig, dayToDate, today, secretOf } from '../../lib/lic.js';
 export const onRequestOptions = () => new Response(null, { headers: CORS });
 export async function onRequestPost({ request, env }) {
@@ -10,5 +11,6 @@ export async function onRequestPost({ request, env }) {
   const days = Math.max(1, Math.min(3660, parseInt(b.days, 10) || 365));
   const day = today() + days;
   const code = enc(day, 3) + await sig(secret, dev, day);
+  await saveCode(env, { code, dev, exp: dayToDate(day), src: 'manual' });
   return json({ ok: true, code: code.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'), exp: dayToDate(day), dev });
 }
