@@ -341,8 +341,9 @@ const ico=(d,c,w,fill)=>'<svg width="'+(w||22)+'" height="'+(w||22)+'" viewBox="
 
 /* الإعدادات المحفوظة */
 let S={bmwClock:st.get('bmwClock','analog'),bmwView:st.get('bmwView','clock'),theme:st.get('theme',''),fmt:st.get('fmt','12'),lim:st.get('lim',120),dock:st.get('dock',null)};
-const DEF_DOCK=[{k:'nav',n:'الملاحة'},{k:'yt',n:'يوتيوب'},{k:'radio',n:'الراديو'},{k:'phone',n:'الهاتف'},{k:'music',n:'الموسيقى'},{k:'apps',n:'التطبيقات'}];
-if(!S.dock)S.dock=DEF_DOCK;
+const DEF_DOCK=[{k:'apps',n:'التطبيقات'},{k:'bt',n:'بلوتوث'},{k:'music',n:'الموسيقى'},{k:'nav',n:'خرائط'}];
+/* الشريط اللي تحت صار في كل الواجهات: التطبيقات، بلوتوث، الموسيقى، خرائط */
+if(!S.dock||st.get('dockV',0)<2){S.dock=DEF_DOCK.map(d=>({...d}));st.set('dock',S.dock);st.set('dockV',2)}
 
 /* ========== الثيمات ========== */
 const dockTpl=(cls,itemFn)=>'<div class="dock '+cls+'">'+S.dock.map((a,i)=>itemFn(a,i)).join('')+'</div>';
@@ -520,7 +521,7 @@ lanshari:{n:'لانشري',d:'أربع بطاقات ملوّنة: الساعة �
   ${dockTpl('',a=>`<div class="tap" data-dock style="display:flex;flex-direction:column;align-items:center;gap:4px">${dIcon(a,'#fff')}<div style="font-size:15px;color:#eef1f6">${esc(a.n)}</div></div>`).replace('class="dock "','class="dock" style="height:70px;flex-shrink:0;display:flex;justify-content:space-around;align-items:center;direction:ltr;border-radius:16px;background:#151922"')}
   ${credit('#5d6470')}</div>`},
 noir:{n:'الأسود الاحترافي',d:'خريطة كبيرة بالاتجاهات، وساعة ويوتيوب في بطاقات أنيقة، وأيقونات ملوّنة',f:['خريطة كبيرة','ساعة ويوتيوب','أيقونات ملوّنة'],pv:'linear-gradient(135deg,#373e50,#202534 60%,#78a9ff)',c:'#78a9ff',
- html:()=>{const DC={nav:'#78a9ff',yt:'#ff8079',radio:'#9392f3',phone:'#70e68d',music:'#ffbf5d',apps:'#b5b5b9'};
+ html:()=>{const DC={nav:'#78a9ff',yt:'#ff8079',radio:'#9392f3',phone:'#70e68d',music:'#ffbf5d',apps:'#b5b5b9',bt:'#4f9dff'};
  const card='border-radius:18px;background:linear-gradient(180deg,#373e50,#2d3446);box-shadow:inset 0 1px 0 rgba(255,255,255,0.078),0 0 0 1px rgba(255,255,255,0.052)';
  const glass='background:rgba(37,46,63,0.672);border-radius:14px;box-shadow:0 10px 30px rgba(11,11,11,0.36)';
  let roads='';for(let i=-1;i<12;i++){const x=i*76+(i*37%13);roads+='<line x1="'+x+'" y1="-20" x2="'+(x+40)+'" y2="430" stroke="'+(i%4==1?'#405377':'#364461')+'" stroke-width="'+(i%4==1?8:2.5)+'"/>'}
@@ -1054,7 +1055,7 @@ function act(k){
     case 'phone':APP?Android.openIntent('intent:#Intent;action=android.intent.action.DIAL;end'):toast('يشتغل في السيارة');break;
     case 'music':if(!openPkgs(KNOWN.music)&&APP)Android.openIntent('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end')||toast('ما لقيت تطبيق موسيقى');break;
     case 'apps':openApps(null);break;
-    case 'bt':APP?Android.openSettings('android.settings.BLUETOOTH_SETTINGS'):toast('يشتغل في السيارة');break;
+    case 'bt':if(!APP){toast('يشتغل في السيارة');break}btFind(k=>{if(k&&Android.openApp(k)){st.set('btPkg',k);return}Android.openSettings('android.settings.BLUETOOTH_SETTINGS')});break;
     case 'wifi':wifiToggle();break;
   }
 }
