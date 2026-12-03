@@ -286,7 +286,7 @@
   var TTS = 1 << 19, TTM = TTS - 1;
   var tK1 = new Int32Array(TTS), tK2 = new Int32Array(TTS), tD = new Int8Array(TTS), tF = new Int8Array(TTS), tS = new Int32Array(TTS), tM = new Int32Array(TTS);
   var killers = [], hh = new Int32Array(128 * 128);
-  var nodes, stopAt, stopped, bestRoot, bestRootSc;
+  var nodes, stopAt, stopped, bestRoot;
 
   function ttProbe(pos) {
     var i = pos.h1 & TTM;
@@ -354,7 +354,6 @@
       ttm = tM[ti];
       if (ply && tD[ti] >= d) {
         var ts = tS[ti];
-        if (ts > MATE - 500) ts -= ply; else if (ts < -MATE + 500) ts += ply; // مسافة المات من هنا مو من مكان ما انحفظت
         if (tF[ti] === 0) return ts;
         if (tF[ti] === 1 && ts >= bt) return ts;
         if (tF[ti] === 2 && ts <= a) return ts;
@@ -391,7 +390,7 @@
       }
       pos.unmake();
       if (stopped) return 0;
-      if (sc > best) { best = sc; bm = m; if (!ply) { bestRoot = m; bestRootSc = sc; } }
+      if (sc > best) { best = sc; bm = m; if (!ply) bestRoot = m; }
       if (sc > a) a = sc;
       if (a >= bt) {
         if (quiet) {
@@ -403,8 +402,7 @@
       }
     }
     if (!legal) return inChk ? -MATE + ply : 0;
-    var stv = best > MATE - 500 ? best + ply : best < -MATE + 500 ? best - ply : best;
-    ttStore(pos, d, best >= bt ? 1 : best <= a0 ? 2 : 0, stv, bm);
+    ttStore(pos, d, best >= bt ? 1 : best <= a0 ? 2 : 0, best, bm);
     return best;
   }
 
@@ -434,8 +432,6 @@
       var sc = search(pos, d, -MATE * 2, MATE * 2, 0, false);
       if (stopped && !bestRoot) break;
       if (bestRoot) {
-        // لو الوقت خلص وسط العمق: البحث يرجع 0، فنأخذ تقييم أفضل نقلة كملت فعلاً
-        if (stopped) sc = bestRootSc;
         res = { move: bestRoot, score: sc, depth: d, pv: stopped ? [bestRoot] : pv(pos, bestRoot, 8) };
         if (Math.abs(sc) > MATE - 200) res.mate = Math.ceil((MATE - Math.abs(sc)) / 2) * (sc > 0 ? 1 : -1);
         if (onInfo) onInfo(res);
@@ -449,11 +445,11 @@
   }
 
   // أفضل n نقلات مع تقييم كل وحدة (من منظور اللي عليه الدور)
-  function multi(pos, n, ms, maxD) {
+  function multi(pos, n, ms) {
     nodes = 0; stopped = false; stopAt = Date.now() + ms;
     var lg = pos.legal(), done = null;
     if (lg.length < 2) return [];
-    for (var d = 1; d <= (maxD || 64); d++) {
+    for (var d = 1; d <= 64; d++) {
       var sc = [];
       for (var i = 0; i < lg.length; i++) {
         pos.make(lg[i]);
@@ -511,19 +507,6 @@
       if (a === t) return lg[i];
       if (uci(lg[i]) === t.toLowerCase()) return lg[i];
     }
-    // قائمة نقلات بالرسوم (مثل Chess.com): أيقونة القطعة صورة، فيوصلنا المربع بس (f3 بدل Nf3)
-    var mm = /^([a-h])?([1-8])?([a-h][1-8])$/.exec(t);
-    if (mm) {
-      var to = sqOf(mm[3]), c = [];
-      for (i = 0; i < lg.length; i++) {
-        var f = mF(lg[i]);
-        if (mT(lg[i]) !== to || Math.abs(pos.b[f]) === P || mP(lg[i])) continue;
-        if (mm[1] && sqName(f)[0] !== mm[1]) continue;
-        if (mm[2] && sqName(f)[1] !== mm[2]) continue;
-        c.push(lg[i]);
-      }
-      if (c.length === 1) return c[0];
-    }
     return 0;
   }
 
@@ -545,7 +528,7 @@
       var top = [];
       if (r && !r.only) {
         try {
-          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6), d.depth);
+          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6));
           var bu = uci(r.move), k = -1;
           for (var j = 0; j < top.length; j++) if (top[j].move === bu) k = j;
           var first = { move: bu, score: r.score, mate: r.mate };

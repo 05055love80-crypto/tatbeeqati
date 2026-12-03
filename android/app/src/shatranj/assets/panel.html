@@ -51,15 +51,6 @@
   body.compact #tip{min-height:0;height:100%;font-size:15px;padding:6px 10px}
   #promo{position:absolute;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;gap:6px;border-radius:8px}
   #promo img{width:22%;background:#eeeed2;border-radius:10px;padding:4px}
-  #lvl{position:fixed;inset:0;background:#000a;display:none;align-items:flex-end;justify-content:center;z-index:9}
-  #lvl.on{display:flex}
-  #lvl .box{background:#1d2027;width:100%;max-width:420px;border-radius:16px 16px 0 0;padding:10px 10px 14px;max-height:100%;overflow:auto}
-  #lvl h3{margin:2px 4px 8px;font-size:15px;text-align:center}
-  #lvl .it{display:flex;align-items:center;gap:10px;background:#2b3039;border-radius:12px;padding:9px 12px;margin-top:6px;font-size:14px}
-  #lvl .it.cur{background:#1f6feb}
-  #lvl .it .st{color:#ffd166;font-size:13px;letter-spacing:1px;direction:ltr;min-width:62px;text-align:center}
-  #lvl .it small{display:block;color:#c9d1d9;font-size:11px;margin-top:1px}
-  #lvl .it.cur small{color:#e6edf3}
   #toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:#000c;padding:6px 12px;border-radius:10px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap}
 </style>
 </head>
@@ -76,11 +67,10 @@
   <button id="bPlay" class="go"><span>✔</span>لعبتها</button>
   <button id="bUndo"><span>↩</span>تراجع</button>
   <button id="bColor"><span>♔</span>لوني</button>
-  <button id="bPower"><span>🎯</span>متوسط</button>
+  <button id="bPower"><span>⚡</span>عادي</button>
   <button id="bNew"><span>⟳</span>جديد</button>
 </div>
 <div id="toast"></div>
-<div id="lvl"><div class="box"><h3>🎯 مستوى المساعد</h3><div id="lvlList"></div></div></div>
 
 <script src="pieces.js"></script>
 <script src="engine.js"></script>
@@ -89,27 +79,17 @@
   var E = window.Engine;
   var NAMES = {1:'البيدق',2:'الحصان',3:'الفيل',4:'الطابية',5:'الوزير',6:'الملك'};
   var SHORT = {1:'بيدق',2:'حصان',3:'فيل',4:'طابية',5:'وزير',6:'ملك'}, VAL = {1:1,2:3,3:3,4:5,5:9,6:100};
-  // مستويات اللعب: كل ما ارتفع المستوى يفكّر أعمق وأطول
-  var POWER = [
-    {n:'مبتدئ', ic:'🐣', s:1, depth:3,  ms:400,  d:'نقلات بسيطة وسريعة'},
-    {n:'سهل',   ic:'🙂', s:2, depth:4,  ms:700,  d:'يشوف كم نقلة قدّام'},
-    {n:'متوسط', ic:'😎', s:3, depth:6,  ms:1500, d:'مناسب لأغلب الألعاب'},
-    {n:'قوي',   ic:'💪', s:4, depth:9,  ms:2500, d:'يفكّر أعمق'},
-    {n:'خبير',  ic:'🧠', s:5, depth:14, ms:4000, d:'قوي جدًا'},
-    {n:'أسطورة',ic:'👑', s:6, depth:64, ms:7000, d:'أقوى شي، ياخذ وقت أطول'}
-  ];
+  var POWER = [{n:'سريع',ms:500},{n:'عادي',ms:1500},{n:'قوي',ms:4000}];
   var KEY = 'chessHelper.v1';
   var st = load();
   var pos, sel = -1, targets = [], hint = null, thinkId = 0, worker = null, pendingPromo = null;
 
   function load(){
-    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.moves) return s; } catch(e){}
-    return { moves: [], me: 'w', power: 2, lv: 2 };
-  }
-  function lv(){ // المستوى الحالي (ونحوّل الإعداد القديم سريع/عادي/قوي)
-    if (st.lv !== 2) { st.power = [1, 2, 3][st.power] != null ? [1, 2, 3][st.power] : 2; st.lv = 2; save(); }
-    if (!(st.power >= 0 && st.power < POWER.length)) st.power = 2;
-    return POWER[st.power];
+    try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.moves) {
+      // إعداد المستويات اللي انشالت: نرجع «عادي»
+      if (s.lv || !(s.power >= 0 && s.power < 3)) { s.power = 1; delete s.lv; }
+      return s; } } catch(e){}
+    return { moves: [], me: 'w', power: 1 };
   }
   function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch(e){} }
 
@@ -141,19 +121,19 @@
       if (id !== thinkId) return;
       try {
         var p = new E.Pos().load(pos.fen());
-        var r = E.think(p, Math.min(lv().ms, 1500), lv().depth);
+        var r = E.think(p, Math.min(POWER[st.power].ms, 1500));
         onResult({ id:id, done:true, move:r&&E.uci(r.move), score:r?r.score:0, depth:r?r.depth:0, mate:r&&r.mate });
       } catch(e) { tip('صار خطأ في التفكير، اضغط <b>تراجع</b> ثم أعد النقلة', 'over', '⚠️'); }
     }, 30);
   }
   function ask(){
     hint = null; thinkId++;
-    var id = thinkId, ms = lv().ms, depth = lv().depth;
+    var id = thinkId, ms = POWER[st.power].ms;
     clearTimeout(watch);
     if (worker && busy) { try { worker.terminate(); } catch(e){} newWorker(); } // نلغي التفكير القديم
     if (worker) {
       busy = true;
-      try { worker.postMessage({ id:id, fen:st.base || E.START, moves:st.moves, ms:ms, depth:depth }); }
+      try { worker.postMessage({ id:id, fen:st.base || E.START, moves:st.moves, ms:ms }); }
       catch(e) { worker = null; busy = false; syncThink(id); return; }
       // حارس: لو المحرك علّق وما رد، نعيد تشغيله ونطلع النتيجة بطريقة ثانية
       watch = setTimeout(function(){
@@ -168,7 +148,7 @@
     if (!d.move) return;
     hint = d;
     if (d.done) { tops = d.top || []; drawArrow(); tipHint(d); evalBar(d); showAlts(d); }
-    else if (d.depth >= Math.min(4, lv().depth)) { drawArrow(); tipHint(d, true); evalBar(d); }
+    else if (d.depth >= 4) { drawArrow(); tipHint(d, true); evalBar(d); }
   }
 
   var tops = [];
@@ -186,10 +166,9 @@
     var s = d.mate ? (d.mate > 0 ? 1000 : -1000) : d.score;
     h += '<span class="ev">📊 ' + (Math.abs(s) < 40 ? 'متعادل' : s > 0 ? 'أنت متقدم ' + scoreTxt(d) : 'أنت متأخر ' + scoreTxt(d)) + '</span>';
     if (tops.length > 1) {
-      var val = function(o){ return o.mate ? (o.mate > 0 ? 99999 - o.mate : -99999 - o.mate) : o.score; };
-      var best = val(tops[0]);
+      var best = tops[0].mate ? 99999 : tops[0].score;
       tops.forEach(function(o, i){
-        var sc = val(o), diff = best - sc;
+        var sc = o.mate ? (o.mate > 0 ? 99999 - o.mate : -99999) : o.score, diff = best - sc;
         var q = i === 0 ? 'الأفضل' : diff <= 30 ? 'ممتازة' : diff <= 100 ? 'جيدة' : 'مقبولة';
         h += '<span class="m' + (i + 1) + '">' + (i + 1) + '. ' + moveName(o.move) + ' · ' + q + '</span>';
       });
@@ -379,26 +358,13 @@
     st.me = st.me === 'w' ? 'b' : 'w'; save(); paintBtns(); sel = -1; targets = []; update();
     toast(st.me === 'w' ? 'أنت تلعب بالأبيض' : 'أنت تلعب بالأسود');
   };
-  var lvlEl = document.getElementById('lvl');
   document.getElementById('bPower').onclick = function(){
-    lv();
-    document.getElementById('lvlList').innerHTML = POWER.map(function(o, i){
-      return '<div class="it' + (i === st.power ? ' cur' : '') + '" data-i="' + i + '"><span style="font-size:22px">' + o.ic + '</span>'
-        + '<div style="flex:1"><b>' + o.n + '</b><small>' + o.d + '</small></div><span class="st">' + '★'.repeat(o.s) + '</span></div>';
-    }).join('');
-    lvlEl.className = 'on';
-  };
-  lvlEl.onclick = function(e){
-    var it = e.target.closest('.it');
-    lvlEl.className = '';
-    if (!it) return;
-    var i = +it.dataset.i; if (i === st.power) return;
-    st.power = i; save(); paintBtns(); toast('المستوى: ' + POWER[i].ic + ' ' + POWER[i].n);
+    st.power = (st.power + 1) % POWER.length; save(); paintBtns(); toast('قوة التفكير: ' + POWER[st.power].n);
     if (myTurn()) update();
   };
   function paintBtns(){
     document.querySelector('#bColor span').textContent = st.me === 'w' ? '♔' : '♚';
-    var o = lv(); document.querySelector('#bPower').innerHTML = '<span>' + o.ic + '</span>' + o.n;
+    document.querySelector('#bPower').innerHTML = '<span>⚡</span>' + POWER[st.power].n;
   }
 
   // لما تتغير اللعبة من نافذة ثانية (التطبيق ↔ الفقاعة)
@@ -423,18 +389,9 @@
       setTimeout(function(){ var g = document.getElementById('goA11y'); if (g) g.onclick = function(e){ e.stopPropagation(); Link.openA11y(); }; }, 0);
       return;
     }
-    setLinked(true); link.mode = 'a11y'; link.trees = 0; link.useful = false; Link.a11yWant(true); Link.compactNow();
+    setLinked(true); link.mode = 'a11y'; link.trees = 0; Link.a11yWant(true); Link.compactNow();
     tip('🔗 مربوط! أقرأ لوحة اللعبة…', '', '🔗');
-    // تطبيقات مثل Chess.com ما تعطي أماكن القطع لإمكانية الوصول: لو ما جانا شي مفيد ننتقل لقراءة الشاشة
-    clearTimeout(link.fb);
-    link.fb = setTimeout(toScreen, 5000);
   };
-  function toScreen(){
-    if (!link.on || link.mode !== 'a11y' || link.useful) return;
-    try { Link.a11yWant(false); } catch(e){}
-    link.mode = 'screen'; Link.start();
-    tip('هالتطبيق ما يعطيني أماكن القطع، فبقرأها من الشاشة 📷<br><small>وافق على <b>مشاركة الشاشة</b> (الشاشة كاملة)، وابدأ اللعبة من أولها</small>', 'wait', '🔗');
-  }
   // ضغطة طويلة: ننسخ اللي يشوفه المساعد عشان ترسله
   document.getElementById('bLink').oncontextmenu = function(e){ e.preventDefault(); copyTree(); };
   window.copyTree = function(){
@@ -498,7 +455,6 @@
           if (!v !== !w2) return false;
           if (v && (Math.abs(v) !== w2.p || (w2.c && (v > 0 ? 'w' : 'b') !== w2.c))) return false; }
         return true; };
-      link.useful = true;
       if (match(pos)) { link.miss = 0; return; }
       var lg = pos.legal();
       for (i = 0; i < lg.length; i++) { pos.make(lg[i]); var ok = match(pos); pos.unmake(); if (ok) { play(E.uci(lg[i])); return; } }
@@ -528,17 +484,15 @@
       if (m) { seq.push(E.uci(m)); p2.make(m); if (seq.length > best.length) best = seq.slice(); }
       else if (seq.length) { seq = []; p2 = new E.Pos().load(E.START); m = E.parseSan(p2, words[i]); if (m) { seq.push(E.uci(m)); p2.make(m); } }
     }
-    if (best.length >= 2 || (best.length && st.moves.length < 2)) {
-      link.useful = true;
+    if (best.length) {
       ls.textContent = '👁 ' + (d.pkg || '') + ' · نقلات: ' + best.length;
       if (st.base || best.join(' ') !== st.moves.join(' ')) { st.base = null; st.moves = best; save(); rebuild(); update(); }
       return;
     }
     ls.textContent = '👁 ' + (d.pkg || '') + ' · ما لقيت معلومات اللوحة';
-    if (link.trees >= 2) toScreen();
+    if (link.trees === 4) tip('هالتطبيق ما يعطيني أماكن القطع 😕 اضغط ضغطة طويلة على 🔗 عشان تنسخ اللي أشوفه وترسله لي', 'over', '📋');
   };
   function setLinked(on){
-    if (!on) clearTimeout(link.fb);
     link.on = on; window.__linked = on; link.last = link.done = ''; link.miss = 0; link.base = null;
     if (!on) document.getElementById('ls').className = '';
     document.getElementById('bLink').className = on ? 'on' : '';
