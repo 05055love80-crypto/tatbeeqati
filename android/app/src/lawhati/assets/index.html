@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحتي</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,'Noto Sans Arabic',sans-serif;background:radial-gradient(600px 400px at 100% -10%,#1d2b55,transparent 60%),#0b1020;background-attachment:fixed;color:#eef2fa;padding:18px 16px 100px;min-height:100vh}
+  header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  header b{font-size:26px}header small{display:block;color:#97a3bd;font-size:12px;margin-top:2px}
+  .ib{width:44px;height:44px;border-radius:22px;border:1px solid rgba(255,255,255,.12);background:#151b2e;color:#fff;font-size:20px}
+  .card{background:#151b2e;border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:16px;margin-bottom:12px}
+  label{display:block;font-size:14px;color:#97a3bd;margin:10px 0 6px}
+  input,select{width:100%;font:inherit;font-size:17px;background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.12);color:#fff;border-radius:12px;padding:12px}
+  .ltr{direction:ltr;text-align:center;letter-spacing:2px;text-transform:uppercase}
+  button.big{font:inherit;font-weight:800;font-size:17px;border:0;border-radius:14px;padding:14px;width:100%;margin-top:14px;background:#5bc0be;color:#06221f}
+  .sm{font:inherit;font-size:14px;border:0;border-radius:12px;padding:9px 14px;background:#2a3450;color:#fff}
+  .msg{color:#ff9a8a;text-align:center;margin-top:10px;min-height:20px}
+  .tiles{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .tile{flex:1 1 0;min-width:0;background:#151b2e;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:10px 6px;text-align:center}
+  .tile b{display:block;font-size:26px}.tile span{font-size:11px;opacity:.8;white-space:nowrap}
+  .it{border-radius:16px;padding:12px;margin:10px 0;font-size:14px;line-height:1.8}
+  .row{display:flex;justify-content:space-between;gap:8px;align-items:center}
+  .muted{font-size:12px;opacity:.75}
+  nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:rgba(11,16,32,.96);border-top:1px solid rgba(255,255,255,.1);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+  nav button{flex:1;font:inherit;background:none;border:0;color:#97a3bd;font-size:12px;padding:6px 0;position:relative}
+  nav button i{display:block;font-style:normal;font-size:22px}
+  nav button.on{color:#5bc0be;font-weight:800}
+  nav em{position:absolute;top:0;left:50%;margin-left:8px;background:#ff4d4d;color:#fff;font-style:normal;font-size:11px;border-radius:9px;padding:0 6px;display:none}
+  .pg{display:none}.pg.on{display:block}
+  .code{direction:ltr;font-size:30px;font-weight:800;letter-spacing:3px;margin:8px 0;color:#ffd166;text-align:center}
+  .foot{text-align:center;color:#6f7a93;font-size:12px;margin-top:18px}
+  .spin{text-align:center;opacity:.7;padding:20px}
+</style>
+</head>
+<body>
+
+<!-- الدخول -->
+<div id="login" style="display:none">
+  <div style="text-align:center;margin:40px 0 20px"><div style="font-size:64px">🗝️</div><b style="font-size:28px">لوحتي</b><p style="color:#97a3bd">لوحة اشتراكات ورسائل تطبيقاتك</p></div>
+  <div class="card">
+    <label>كلمة السر</label>
+    <input id="pass" type="password" placeholder="نفس كلمة سر صفحة الإدارة">
+    <button class="big" id="enter">دخول</button>
+    <div class="msg" id="lmsg"></div>
+  </div>
+</div>
+
+<div id="app" style="display:none">
+  <header><div><b id="ttl">الاشتراكات</b><small id="upd"></small></div><button class="ib" id="ref">↻</button></header>
+
+  <div class="pg on" id="p-subs"><div id="subs" class="spin">لحظة…</div></div>
+
+  <div class="pg" id="p-gen">
+    <div class="card">
+      <label>رقم الشاشة (يرسله لك المشترك)</label>
+      <input id="dev" class="ltr" placeholder="ABCD-1234-EF">
+      <label>المدة</label>
+      <select id="days"><option value="365">سنة (30 ريال)</option><option value="30">شهر</option><option value="7">أسبوع</option><option value="730">سنتين</option></select>
+      <button class="big" id="go">طلّع الكود</button>
+      <div class="msg" id="gmsg"></div>
+    </div>
+    <div class="card" id="res" style="display:none;text-align:center">
+      <div>الكود</div><div class="code" id="code"></div><div id="exp" class="muted"></div>
+      <div class="row" style="margin-top:10px"><button class="sm" style="flex:1" id="copy">📋 نسخ</button><button class="sm" style="flex:1;background:#25d366;color:#04230f" id="wa">💬 واتساب</button></div>
+    </div>
+  </div>
+
+  <div class="pg" id="p-stats"><div id="stats" class="spin">لحظة…</div></div>
+
+  <div class="pg" id="p-inbox"><div id="inbox" class="spin">لحظة…</div></div>
+
+  <div class="pg" id="p-set">
+    <div class="card"><b>🔔 التنبيهات</b><p class="muted" style="font-size:14px;line-height:1.7">التطبيق يشيك كل ربع ساعة تقريبًا، وإذا فيه مشترك جديد أو كود انفعّل أو رسالة، يجيك إشعار.</p><button class="sm" id="tst">جرّب إشعار</button></div>
+    <div class="card"><b>🔄 التحديث</b><p class="muted" style="font-size:14px">التطبيق يتحدث بروحه، وتقدر تشيك الحين.</p><button class="sm" id="chk">شيك على تحديث</button></div>
+    <div class="card"><b>🚪 خروج</b><p class="muted" style="font-size:14px">يمسح كلمة السر من الجهاز ويوقف التنبيهات.</p><button class="sm" id="out" style="background:#5a2330">اطلع</button></div>
+    <div class="foot">برمجة أبو نواف · الإصدار <span id="ver"></span></div>
+  </div>
+
+  <nav>
+    <button class="on" data-p="subs" data-t="الاشتراكات"><i>🧾</i>الاشتراكات<em id="bSubs"></em></button>
+    <button data-p="gen" data-t="كود جديد"><i>🔑</i>كود</button>
+    <button data-p="stats" data-t="الشاشات"><i>📊</i>الشاشات</button>
+    <button data-p="inbox" data-t="الرسائل"><i>📥</i>الرسائل<em id="bIn"></em></button>
+    <button data-p="set" data-t="الإعدادات"><i>⚙️</i>الإعدادات</button>
+  </nav>
+</div>
+
+<script>
+const SITE='https://tatbeeqati-app.pages.dev';
+const $=id=>document.getElementById(id);
+const LW=window.LW,AN=window.Android;
+const e=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const F=c=>c&&c.length===2&&c!=='XX'?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
+const D=t=>t?new Date(t).toLocaleString('ar-SA',{dateStyle:'medium',timeStyle:'short'}):'';
+const fmt=c=>String(c).replace(/(.{4})(.{4})(.{4})/,'$1-$2-$3');
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(x){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(x){}}};
+let PASS=(LW&&LW.getPass())||LS.get('pass')||'';
+$('ver').textContent=AN&&AN.version?AN.version():'';
+
+const api=(p,o)=>fetch(SITE+p,Object.assign({cache:'no-store'},o||{})).then(r=>r.json());
+const auth=()=>({headers:{'X-Pass':encodeURIComponent(PASS)}});
+
+function show(logged){$('login').style.display=logged?'none':'block';$('app').style.display=logged?'block':'none';if(logged)loadAll()}
+$('enter').onclick=()=>{const p=$('pass').value.trim();if(!p){$('lmsg').textContent='اكتب كلمة السر';return}
+  $('lmsg').textContent='لحظة…';
+  api('/api/codes',{headers:{'X-Pass':encodeURIComponent(p)}}).then(d=>{
+    if(!d.ok){$('lmsg').textContent=d.error==='pass'?'كلمة السر غلط':'صار خطأ، جرّب مرة ثانية';return}
+    PASS=p;LS.set('pass',p);LW&&LW.setPass(p);$('lmsg').textContent='';show(true)}).catch(()=>$('lmsg').textContent='تأكد من الإنترنت')};
+
+// التنقل
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pg').forEach(x=>x.classList.toggle('on',x.id==='p-'+b.dataset.p));
+  $('ttl').textContent=b.dataset.t;scrollTo(0,0);
+  if(b.dataset.p==='inbox'){LS.set('seenMsg',String(Date.now()));$('bIn').style.display='none'}
+  if(b.dataset.p==='subs'){LS.set('seenSub',String(Date.now()));$('bSubs').style.display='none'}
+});
+$('ref').onclick=loadAll;
+
+function st(x){
+  if(x.src==='paypal'&&x.pstatus==='COMPLETED')return['🟢','مدفوع','#3ddc97'];
+  if(x.src==='paypal')return['🟡','الفلوس معلّقة في باي بال ('+e(x.pstatus)+')','#ffd166'];
+  if(x.src==='manual')return['🔵','كود طلّعته أنت بيدك','#5bc0be'];
+  return['🔴','ما فيه دفعة مسجّلة لهذا الكود','#ff6b6b'];
+}
+const tile=(n,l,c)=>'<div class="tile"><b style="color:'+c+'">'+n+'</b><span>'+l+'</span></div>';
+const card=(c,inner)=>'<div class="it" style="border:1px solid '+c+'55;border-right:4px solid '+c+';background:'+c+'14">'+inner+'</div>';
+
+function loadSubs(){
+  return api('/api/codes',auth()).then(d=>{
+    if(!d.ok){if(d.error==='pass')return logout();$('subs').textContent='السجل يتجهز';return}
+    const cs=d.codes,paid=cs.filter(x=>x.src==='paypal'&&x.pstatus==='COMPLETED').length,pend=cs.filter(x=>x.src==='paypal'&&x.pstatus!=='COMPLETED').length,act=cs.filter(x=>x.act_t).length+d.old.length,bad=cs.filter(x=>x.src==='unknown').length+d.old.length;
+    let h='<div class="tiles">'+tile(act,'✅ مفعّل','#3ddc97')+tile(paid,'💰 مدفوع','#3ddc97')+tile(pend,'🟡 معلّق','#ffd166')+tile(bad,'🔴 بدون دفعة','#ff6b6b')+'</div>';
+    h+=cs.map(x=>{const s=st(x);return card(s[2],
+      '<div class="row"><b dir="ltr" style="letter-spacing:1px">'+fmt(x.code)+'</b><span>'+(x.act_t?'✅ انفعّل':'⏳ ما انفعّل')+'</span></div>'
+      +'<div style="color:'+s[2]+'">'+s[0]+' '+s[1]+'</div>'
+      +(x.payer||x.email?'<div>👤 '+e(x.payer)+(x.email?' · <span dir="ltr">'+e(x.email)+'</span>':'')+'</div>':'')
+      +(x.amount?'<div>💵 '+e(x.amount)+' '+e(x.cur)+'</div>':'')
+      +'<div class="muted">📺 <span dir="ltr">'+e(x.dev)+'</span> · ينتهي '+e(x.exp)+(x.src!=='unknown'?' · طلع '+D(x.t):'')+(x.act_t?' · انفعّل '+D(x.act_t)+' '+F(x.act_cc):'')+'</div>')}).join('');
+    h+=d.old.map(x=>card('#ff6b6b','<div class="row"><b dir="ltr">'+e(x.dev)+'</b><span>✅ مشترك</span></div><div style="color:#ff6b6b">🔴 اشترك قبل ما يبدأ السجل، ما عندنا معلومات دفعته</div><div class="muted">'+F(x.cc)+' أول مرة '+e(x.first)+' · آخر مرة '+e(x.last)+'</div>')).join('');
+    if(!cs.length&&!d.old.length)h+='<div class="spin">ما فيه أكواد للحين</div>';
+    $('subs').innerHTML=h;
+    const seen=+LS.get('seenSub')||0,n=cs.filter(x=>Math.max(x.t||0,x.act_t||0)>seen).length;
+    if(seen&&n){$('bSubs').textContent=n;$('bSubs').style.display='block'}else LS.set('seenSub',String(Date.now()));
+  });
+}
+function loadStats(){
+  return api('/api/installs',auth()).then(d=>{
+    if(!d.ok){$('stats').textContent='العدّاد يتجهز';return}
+    $('stats').innerHTML='<div class="tiles">'+tile(d.total,'كل الشاشات','#eef2fa')+tile(d.week,'هالأسبوع','#5bc0be')+tile(d.today,'جديد اليوم','#ffd166')+tile(d.subs,'مشتركين','#3ddc97')+'</div>'
+      +(d.countries.length?'<div class="card" style="font-size:15px;line-height:2">'+d.countries.map(c=>F(c.cc)+' '+c.n).join(' · ')+'</div>':'')
+      +'<div class="card">'+d.list.map(x=>'<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px">'+F(x.cc)+' <span dir="ltr">'+e(x.dev)+'</span>'+(x.sub?' · ✅ مشترك':'')+'<div class="muted">أول مرة '+e(x.first)+' · آخر مرة '+e(x.last)+(x.ver?' · v'+e(x.ver):'')+'</div></div>').join('')+'</div>';
+  });
+}
+const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثاني'};
+function reach(m){const r=String(m.reach||'').trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r))return 'mailto:'+r;const d=r.replace(/[^\d]/g,'');if(d.length>=9&&/^[+\d\s-]+$/.test(r))return 'https://wa.me/'+(d.startsWith('05')?'966'+d.slice(1):d);if(/^@?[\w.]{2,}$/.test(r))return 'https://www.tiktok.com/@'+r.replace(/^@/,'');return ''}
+function loadInbox(){
+  return api('/api/messages',auth()).then(d=>{
+    if(!d.ok){$('inbox').textContent='صندوق الرسائل يتجهز';return}
+    if(!d.items.length){$('inbox').innerHTML='<div class="spin">ما فيه رسائل</div>';return}
+    $('inbox').innerHTML=d.items.map(m=>'<div class="card"><div class="row muted"><span>'+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+D(m.t)+'</span></div><p style="margin:8px 0;white-space:pre-wrap;line-height:1.7">'+e(m.body)+'</p><div class="muted" style="font-size:13px">'+(e(m.name)||'بدون اسم')+(m.reach?' · '+e(m.reach):'')+' '+F(m.cc)+'</div><div class="row" style="justify-content:flex-start;margin-top:8px">'+(reach(m)?'<button class="sm" style="background:#0a84ff" data-r="'+e(reach(m))+'">✉️ رد عليه</button>':'')+'<button class="sm" data-id="'+m.id+'">🗑️ احذف</button></div></div>').join('');
+    $('inbox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>location.href=b.dataset.r);
+    $('inbox').querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{if(!confirm('تحذف الرسالة؟'))return;fetch(SITE+'/api/messages?id='+b.dataset.id,{method:'DELETE',headers:auth().headers}).then(loadInbox)});
+    const seen=+LS.get('seenMsg')||0,n=d.items.filter(m=>m.t>seen).length;
+    if(seen&&n){$('bIn').textContent=n;$('bIn').style.display='block'}else if(!seen)LS.set('seenMsg',String(Date.now()));
+  });
+}
+function loadAll(){
+  $('upd').textContent='يحدّث…';
+  Promise.all([loadSubs(),loadStats(),loadInbox()]).then(()=>{$('upd').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-SA',{timeStyle:'short'});LW&&LW.seen()})
+    .catch(()=>$('upd').textContent='تأكد من الإنترنت');
+}
+// تطليع كود يدوي
+$('go').onclick=()=>{$('gmsg').textContent='';const dev=$('dev').value.trim();if(!dev){$('gmsg').textContent='اكتب رقم الشاشة';return}
+  $('go').disabled=true;$('go').textContent='لحظة…';
+  api('/api/gen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:PASS,dev,days:$('days').value})}).then(j=>{
+    if(!j.ok){$('gmsg').textContent=j.msg||'صار خطأ';return}
+    $('code').textContent=j.code;$('exp').textContent='للشاشة '+j.dev+' · ينتهي '+j.exp;$('res').style.display='block';loadSubs()})
+  .catch(()=>$('gmsg').textContent='تأكد من الإنترنت').finally(()=>{$('go').disabled=false;$('go').textContent='طلّع الكود'})};
+$('copy').onclick=()=>{const t=$('code').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copy').textContent='✅ انتسخ').catch(()=>AN&&AN.share(t))};
+$('wa').onclick=()=>{const t='هلا 👋 هذا كود تفعيل «لانشراتي»:\n'+$('code').textContent+'\n'+$('exp').textContent+'\nافتح لانشراتي ← اكتب الكود ← تفعيل. برمجة أبو نواف';location.href='https://wa.me/?text='+encodeURIComponent(t)};
+$('tst').onclick=()=>LW?LW.test():alert('التنبيهات تشتغل داخل التطبيق بس');
+$('chk').onclick=()=>AN&&AN.checkUpdateNow&&AN.checkUpdateNow();
+function logout(){PASS='';LS.set('pass','');LW&&LW.setPass('');show(false)}
+$('out').onclick=()=>{if(confirm('تطلع من لوحتي؟'))logout()};
+// كل ما رجعت للتطبيق يحدّث
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&PASS)loadAll()});
+if(PASS&&LW&&!LW.getPass())LW.setPass(PASS);
+show(!!PASS);
+</script>
+</body>
+</html>
