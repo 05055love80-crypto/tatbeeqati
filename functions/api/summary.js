@@ -1,0 +1,46 @@
+// ملخص لوحتي: الفلوس، التجربة المجانية، اللي قرب يخلص اشتراكهم، وأكثر الواجهات • برمجة أبو نواف
+import { out, opts, day } from '../../lib/db.js';
+import { codesReady } from '../../lib/codes.js';
+export const onRequestOptions = opts;
+const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
+export async function onRequestGet({ request, env }) {
+  if (!env.DB) return out({ ok: false, error: 'no-db' });
+  if (!env.ADMIN_PASS || pw(request.headers.get('X-Pass')) !== String(env.ADMIN_PASS).trim()) return out({ ok: false, error: 'pass' }, 403);
+  const db = env.DB;
+  await codesReady(db);
+  try { await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run() } catch (e) {}
+  try { await db.prepare('ALTER TABLE installs ADD COLUMN th TEXT').run() } catch (e) {}
+  const all = async (q, ...a) => (await db.prepare(q).bind(...a).all()).results;
+  const one = async (q, ...a) => (await db.prepare(q).bind(...a).first()) || {};
+
+  // 💰 الفلوس (من دفعات باي بال اللي جت من زر الدفع)
+  const pays = await all("SELECT amount, cur, pstatus, t FROM codes WHERE src='paypal' AND amount IS NOT NULL");
+  const now = new Date(), mStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1);
+  const money = { total: 0, month: 0, count: pays.length, monthCount: 0, pending: 0, cur: 'USD' };
+  for (const p of pays) {
+    const v = parseFloat(p.amount) || 0; money.total += v; if (p.cur) money.cur = p.cur;
+    if ((p.t || 0) >= mStart) { money.month += v; money.monthCount++ }
+    if (p.pstatus !== 'COMPLETED') money.pending += v;
+  }
+  money.total = +money.total.toFixed(2); money.month = +money.month.toFixed(2); money.pending = +money.pending.toFixed(2);
+  const subsNow = (await one("SELECT count(*) n FROM codes WHERE act_t IS NOT NULL AND COALESCE(revoked,0)=0 AND exp>=?", day())).n || 0;
+
+  // ⏳ اشتراكات تخلص خلال 30 يوم (أو خلصت من أقل من أسبوع)
+  const in30 = new Date(Date.now() + 30 * 864e5).toISOString().slice(0, 10), ago7 = new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+  const expiring = await all("SELECT code, dev, exp, payer, email, src FROM codes WHERE act_t IS NOT NULL AND COALESCE(revoked,0)=0 AND exp<=? AND exp>=? ORDER BY exp", in30, ago7);
+
+  // 🎁 التجربة المجانية (3 أيام من أول يوم ظهرت فيه الشاشة)
+  const tEnd = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+  const tr = await one(`SELECT count(*) total,
+     sum(CASE WHEN sub=0 AND first>? THEN 1 ELSE 0 END) inTrial,
+     sum(CASE WHEN sub=1 THEN 1 ELSE 0 END) subbed,
+     sum(CASE WHEN sub=0 AND first<=? THEN 1 ELSE 0 END) left_ FROM installs`, tEnd, tEnd);
+  const trial = { total: tr.total || 0, inTrial: tr.inTrial || 0, subbed: tr.subbed || 0, left: tr.left_ || 0 };
+  const done = trial.subbed + trial.left; trial.rate = done ? Math.round(trial.subbed * 100 / done) : 0;
+
+  // 🎨 أكثر الواجهات استخدام
+  const themes = await all("SELECT th, count(*) n FROM installs WHERE th IS NOT NULL AND th<>'' GROUP BY th ORDER BY n DESC LIMIT 15");
+  const noTh = (await one("SELECT count(*) n FROM installs WHERE th IS NULL OR th=''")).n || 0;
+
+  return out({ ok: true, money, subsNow, expiring, trial, themes, noTh });
+}

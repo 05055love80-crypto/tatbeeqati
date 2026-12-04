@@ -108,6 +108,31 @@ public class Lw extends BroadcastReceiver {
                     }
                 }
             }
+            // ⏳ اشتراك باقي عليه أسبوع أو أقل: تنبيه مرة وحدة لكل كود
+            String sm = get(SITE + "/api/summary", pass);
+            if (sm != null) {
+                JSONObject d = new JSONObject(sm);
+                JSONArray ex = d.optJSONArray("expiring");
+                String warned = s.getString("warned", ",");
+                if (d.optBoolean("ok") && ex != null) {
+                    long now = System.currentTimeMillis();
+                    for (int k = 0; k < ex.length(); k++) {
+                        JSONObject x = ex.getJSONObject(k);
+                        String code = x.optString("code"), exp = x.optString("exp");
+                        long end;
+                        try { java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US); f.setTimeZone(java.util.TimeZone.getTimeZone("UTC")); end = f.parse(exp + " 23:59").getTime(); } catch (Exception e2) { continue; }
+                        long left = (end - now) / 86400000L;
+                        if (left < 0 || left > 7 || warned.contains("," + code + ",")) continue;
+                        warned += code + ",";
+                        if (first) continue;
+                        String who = x.optString("payer", "");
+                        notify(c, 900 + Math.abs(code.hashCode() % 90), "⏳ اشتراك قرب يخلص",
+                                (who.isEmpty() ? "الشاشة " + x.optString("dev") : who) + " · ينتهي " + exp + (left == 0 ? " (اليوم)" : " · باقي " + left + " يوم"));
+                    }
+                    if (warned.length() > 4000) warned = "," + warned.substring(warned.length() - 2000);
+                    s.edit().putString("warned", warned).apply();
+                }
+            }
         } catch (Exception ignored) {}
         s.edit().putLong("lastT", maxT).putLong("lastAct", maxAct).putLong("lastMsg", maxMsg).putBoolean("init", true).apply();
     }

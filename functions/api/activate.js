@@ -1,5 +1,5 @@
 import { day as today10, cc } from '../../lib/db.js';
-import { markActivated } from '../../lib/codes.js';
+import { markActivated, isRevoked } from '../../lib/codes.js';
 import { json, CORS, cleanCode, cleanDev, dec, sig, dayToDate, today, secretOf } from '../../lib/lic.js';
 export const onRequestOptions = () => new Response(null, { headers: CORS });
 export async function onRequestPost({ request, env }) {
@@ -10,6 +10,7 @@ export async function onRequestPost({ request, env }) {
   if (dev.length < 8 || code.length !== 12) return json({ ok: false, msg: 'الكود غلط، تأكد منه' });
   const day = dec(code.slice(0, 3));
   if (day < 0 || (await sig(secret, dev, day)) !== code.slice(3)) return json({ ok: false, msg: 'الكود غلط أو مو لهذي الشاشة' });
+  if (await isRevoked(env, code)) return json({ ok: false, msg: 'هذا الكود موقوف، تواصل مع أبو نواف' });
   if (day < today()) return json({ ok: false, msg: 'الكود منتهي من ' + dayToDate(day) });
   await markActivated(env, code, dev, dayToDate(day), cc(request));
   // نسجّل الشاشة مشتركة في العدّاد على طول (لو صار خطأ، التفعيل يمشي عادي)

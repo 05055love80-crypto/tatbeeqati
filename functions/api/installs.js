@@ -1,11 +1,14 @@
 // عدّاد شاشات لانشراتي: كل شاشة تنحسب مرة وحدة بس • برمجة أبو نواف
 import { out, opts, day, cc, clip, body } from '../../lib/db.js';
+import { isRevoked } from '../../lib/codes.js';
+import { cleanCode } from '../../lib/lic.js';
 export const onRequestOptions = opts;
 const OWNER = ['VETW5XPWJZ']; // شاشة أبو نواف ما تنحسب
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
 const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 async function ready(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run();
+  try { await db.prepare('ALTER TABLE installs ADD COLUMN th TEXT').run() } catch (e) {} // الواجهة اللي يستخدمها
 }
 // التطبيق يقول: «أنا انفتحت على هذي الشاشة»
 export async function onRequestPost({ request, env }) {
@@ -14,12 +17,15 @@ export async function onRequestPost({ request, env }) {
   const dev = String(b.dev || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 32);
   if (dev.length < 8 || OWNER.includes(dev)) return out({ ok: true });
   await ready(env.DB);
-  const d = day(), ver = clip(b.ver, 20), sub = b.sub ? 1 : 0;
-  await env.DB.prepare('INSERT INTO installs(dev,app,first,last,ver,sub,cc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(dev) DO UPDATE SET last=excluded.last, ver=excluded.ver, sub=excluded.sub')
-    .bind(dev, 'lanshrati', d, d, ver, sub, cc(request)).run();
+  const d = day(), ver = clip(b.ver, 20), th = clip(b.th, 24).replace(/[^\w-]/g, '') || null;
+  // لو كوده موقوف نقول للتطبيق يقفل الاشتراك
+  const revoked = b.code ? await isRevoked(env, cleanCode(b.code)) : false;
+  const sub = b.sub && !revoked ? 1 : 0;
+  await env.DB.prepare('INSERT INTO installs(dev,app,first,last,ver,sub,cc,th) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(dev) DO UPDATE SET last=excluded.last, ver=excluded.ver, sub=excluded.sub, th=COALESCE(excluded.th,th)')
+    .bind(dev, 'lanshrati', d, d, ver, sub, cc(request), th).run();
   // نرجّع أول يوم ظهرت فيه الشاشة، عشان التجربة المجانية ما ترجع لو حذف التطبيق ونزّله من جديد
   const r = await env.DB.prepare('SELECT first FROM installs WHERE dev=?').bind(dev).first();
-  return out({ ok: true, first: r ? r.first : d });
+  return out({ ok: true, first: r ? r.first : d, revoked });
 }
 // الأرقام (لك بس، بكلمة السر)
 export async function onRequestGet({ request, env }) {

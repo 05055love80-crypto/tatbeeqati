@@ -1176,7 +1176,7 @@ function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+
   $('gDet').classList.add('show')}
 const FREE=['darbi','lanshari'];const isLocked=k=>lic().state==='locked'&&!FREE.includes(k);
 function applyTheme(k){const t=THEMES[k];if(isLocked(k)){openSub(true);return}
-  S.theme=k;st.set('theme',k);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق واجهة '+t.n)}
+  S.theme=k;st.set('theme',k);setTimeout(pingInstall,1500);if(t.page){location.replace(t.page);return}history.replaceState(null,'','index.html');render();$('themeOv').classList.remove('show');toast('تم تطبيق واجهة '+t.n)}
 const GT={all:'كل الواجهات',orig:'الواجهات الأصلية',new:'الواجهات الجديدة',mine:'واجهتي'};
 function drawGrid(){const list=GF==='orig'?ORIG:GF==='new'?NEW:GF==='mine'?[S.theme].filter(k=>THEMES[k]):FREE.concat(ORIG,NEW.filter(k=>!FREE.includes(k)));
   $('gTitle').textContent=GT[GF];$('gCount').textContent=list.length+(list.length>2?' واجهات':' واجهة');
@@ -1352,8 +1352,12 @@ function trialT(){let t=0;try{t=APP&&Android.trialStart?+Android.trialStart():0}
   const f=st.get('srvFirst','');if(f){const ft=new Date(f+'T00:00:00Z').getTime();if(ft&&ft<t)t=ft}return t}
 function licSync(){const l=lic();st.set('until',l.until);return l}
 /* عدّاد الشاشات: يقول لموقع أبو نواف «فيه شاشة فيها لانشراتي» مرة باليوم (رقم الشاشة بس، بدون أي معلومات شخصية) */
-function pingInstall(){if(!APP||OWNER.includes(DEVID))return;const d=new Date().toISOString().slice(0,10);if(st.get('pingDay','')===d)return;
-  fetch('https://tatbeeqati-app.pages.dev/api/installs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEVID,ver:VER,sub:lic().state==='sub'?1:0})}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;st.set('pingDay',d);if(j.first){st.set('srvFirst',j.first);licGuard()}}).catch(()=>{})}
+/* يرسل كمان اسم الواجهة اللي يستخدمها (عشان أبو نواف يعرف أكثر الواجهات حب)، وكوده عشان لو انوقف يتقفل */
+function pingInstall(){if(!APP||OWNER.includes(DEVID))return;const d=new Date().toISOString().slice(0,10),th=S.theme||'';if(st.get('pingDay','')===d&&st.get('pingTh','')===th)return;
+  const L=st.get('lic',null);
+  fetch('https://tatbeeqati-app.pages.dev/api/installs',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:DEVID,ver:VER,sub:lic().state==='sub'?1:0,th,code:L&&L.code||''})}).then(r=>r.ok?r.json():null).then(j=>{if(!j)return;st.set('pingDay',d);st.set('pingTh',th);
+    if(j.revoked&&L){st.set('lic',null);licSync();licBadge();toast('⛔ كود الاشتراك انوقف')}
+    if(j.first)st.set('srvFirst',j.first);licGuard()}).catch(()=>{})}
 setTimeout(pingInstall,8000);setInterval(pingInstall,3600e3);
 function licBadge(){const l=licSync(),b=$('licBadge');
   if(l.state==='sub'){b.className='lic ok';b.textContent=l.owner?'👑 صاحب التطبيق · كل الواجهات مفتوحة':'✓ مشترك لين '+l.exp}
