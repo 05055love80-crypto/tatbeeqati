@@ -874,7 +874,10 @@ function isDay(){const h=new Date().getHours();return h>=6&&h<18}
 let lastDayFlag=isDay();
 function render(){
   let th=THEMES[S.theme]||THEMES.mercedes;
+  // واجهة صفحة لحالها (مثل الجبل): ما نعرض المرسيدس الزرقا ورا قائمة الواجهات، نخفيها
+  const hidePg=!!th.page;
   if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.mercedes}
+  $('screen').style.visibility=hidePg?'hidden':'';
   $('screen').innerHTML=th.html();
   layoutApply();setTimeout(paintTabs,0);
   applyWp();
@@ -1483,7 +1486,7 @@ setTimeout(()=>{const r=st.get('resume',null);if(!r||!FEAT('resume'))return;
   else if(r.k==='radio'&&STATIONS.length){playStation(r.i);toast('📻 رجّعت آخر محطة كنت تسمعها')}},4000);
 function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint();if(S.theme==='haval')hvPaint()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
-if(location.hash==='#pick')setTimeout(openThemes,300);
+if(location.hash==='#pick')openThemes();
 setTimeout(licGuard,800);
 if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 </script>
