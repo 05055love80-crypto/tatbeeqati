@@ -24,6 +24,8 @@ main{flex:1;min-height:0;position:relative}
 .chip{flex:1;min-height:44px;border-radius:22px;font-size:16px;font-weight:700;background:#fff}
 #cSpring{border:2px solid var(--green);color:var(--green)}#cSpring.on{background:var(--green);color:#fff}
 #cCrowd{border:2px solid var(--orange);color:var(--orange)}#cCrowd.on{background:var(--orange);color:#fff}
+#cSat{border:2px solid #1E7B1E;color:#1E7B1E}#cSat.on{background:#1E7B1E;color:#fff}
+.chip{font-size:15px}
 .mapwrap{flex:1;min-height:0;margin:0 12px;border-radius:22px;overflow:hidden;position:relative;background:#E6CFA2}
 #map{position:absolute;inset:0}
 .fab{position:absolute;z-index:500;background:#fff;border:0;border-radius:14px;min-width:44px;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18)}
@@ -72,6 +74,7 @@ nav button.on{background:var(--ink);color:#fff}
   <section class="view on" id="vMap">
     <div class="chips">
       <button class="chip on" id="cSpring">الربيع</button>
+      <button class="chip" id="cSat">خضرة الأقمار</button>
       <button class="chip" id="cCrowd">التواجد</button>
     </div>
     <div class="mapwrap" dir="ltr">
@@ -160,28 +163,46 @@ const ar = n => Number(n).toLocaleString('ar-SA');
 const kmText = k => k<1 ? ar(Math.round(k*1000))+' متر' : ar(k<10?k.toFixed(1):Math.round(k))+' كم';
 
 // ===== الربيع: من المطر الحقيقي (Open-Meteo) =====
+// الربيع يطلع بعد المطر بأسبوعين لين شهرين: نحسب مطر آخر ٥٥ يوم ونفرّق بين القديم (اللي طلّع ربيع) والجديد (ربيع جاي)
 const LV = [{t:'ما فيه',c:'#C9B48C'},{t:'خفيف',c:'#A9CC7E'},{t:'متوسط',c:'#6FA552'},{t:'قوي',c:'#2F6B3A'}];
-const level = mm => mm>=25?3:mm>=8?2:mm>=2?1:0;
+const SOON = '#5FA8D3';
+const level = mm => mm>=30?3:mm>=12?2:mm>=4?1:0;
 function rainInfo(daily){
-  const p = (daily.precipitation_sum||[]).slice(0,-1); // بدون اليوم الجاي
-  let total=0,last=-1; p.forEach((v,i)=>{v=v||0;total+=v;if(v>=1)last=i});
-  return {total:Math.round(total), ago: last<0?null:(p.length-1-last)};
+  const p = daily.precipitation_sum||[], past = p.slice(0,55), fut = p.slice(55);
+  let base=0,fresh=0,total=0,last=-1;
+  past.forEach((v,i)=>{ v=v||0; const age=55-i; if(age>14) base+=v; else fresh+=v; total+=v; if(v>=1) last=i });
+  const next = fut.reduce((a,v)=>a+(v||0),0);
+  return {base:Math.round(base), fresh:Math.round(fresh), total:Math.round(total), next:Math.round(next), ago: last<0?null:55-last};
 }
-const agoText = r => !r ? '—' : r.ago===null ? 'ما فيه شهر' : r.ago===0 ? 'اليوم' : r.ago===1 ? 'أمس' : 'قبل '+ar(r.ago)+' يوم';
-async function fetchRain(pts){
-  const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(2)).join(',')+'&longitude='+pts.map(p=>p[1].toFixed(2)).join(',')+'&daily=precipitation_sum&past_days=31&forecast_days=1&timezone=Asia%2FRiyadh';
+const lv = r => r ? level(r.base) : 0;
+const soon = r => !!r && r.fresh>=10 && lv(r)<3;
+const springText = r => !r ? '—' : soon(r) && lv(r)===0 ? 'جاي قريب' : LV[lv(r)].t + (soon(r)?' ويزيد':'');
+const agoText = r => !r ? '—' : r.ago===null ? 'من أكثر من ٥٠ يوم' : r.ago<=1 ? (r.ago===0?'اليوم':'أمس') : 'قبل '+ar(r.ago)+' يوم';
+const placeColor = r => soon(r) && lv(r)===0 ? SOON : LV[lv(r)].c;
+async function fetchChunk(pts){
+  const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')+'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')+'&daily=precipitation_sum&past_days=55&forecast_days=3&timezone=Asia%2FRiyadh';
   const r = await fetch(u); if(!r.ok) throw 0; const j = await r.json();
   return (Array.isArray(j)?j:[j]).map(x=>rainInfo(x.daily||{}));
 }
+// موقع المطر المجاني يسمح بكمية محدودة بالدقيقة، فنجيب المربعات على دفعات
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+async function fetchRain(pts,each){ let out=[]; for(let i=0;i<pts.length;i+=110){ if(i) await sleep(62000); const part=await fetchChunk(pts.slice(i,i+110)); out=out.concat(part); if(each) each(out) } return out }
+// حدود المملكة (تقريبية) عشان المربعات تكون داخلها بس
+const SA=[[34.6,28.1],[36.5,29.4],[37.9,30],[37,31.5],[39.2,32.2],[42,31.1],[44.7,29.2],[46.5,29.1],[47.7,28.5],[48.4,27.9],[49.4,27],[50.2,26.3],[50.8,24.8],[51.6,24.3],[52.5,22.9],[55.6,22],[55.2,20],[52,19],[49.1,18.6],[48.2,17.5],[47.1,17],[46.4,17.3],[44,17.4],[43.2,16.7],[42.8,16.4],[42.7,17.5],[41.2,19.5],[39.7,20.8],[39.1,21.8],[38.6,23.6],[37.2,24.9],[36.6,26],[35.5,27.5]];
+function inSA(la,lo){let c=false;for(let i=0,j=SA.length-1;i<SA.length;j=i++){const [xi,yi]=SA[i],[xj,yj]=SA[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c}
+const STEP=1;
 async function loadRain(force){
-  let c = ls.get('barriRain');
-  if(force || !c || Date.now()-c.t > 3*3600e3){
-    const grid=[]; for(let la=17;la<=31.5;la+=1.5) for(let lo=36;lo<=55.5;lo+=1.5) grid.push([la,lo]);
-    const [pl,gr] = await Promise.all([fetchRain(PLACES.map(p=>[p.lat,p.lon])), fetchRain(grid)]);
-    c = {t:Date.now(), places:pl, grid:grid.map((g,i)=>[g[0],g[1],gr[i].total])};
-    ls.set('barriRain',c);
+  let c = ls.get('barriRain2');
+  if(force || !c || Date.now()-c.t > 6*3600e3){
+    const grid=[]; for(let la=16.5;la<=32.5;la+=STEP) for(let lo=34.5;lo<=56;lo+=STEP) if(inSA(la,lo)) grid.push([la,lo]);
+    const pl = await fetchChunk(PLACES.map(p=>[p.lat,p.lon]));
+    PLACES.forEach((p,i)=>p.rain=pl[i]); draw(); renderList();
+    if(grid.length>110) msg('نجهز خريطة الربيع لكل المملكة… تاخذ دقيقتين أول مرة بس');
+    const gr = await fetchRain(grid, part=>{ S.grid=part.map((r,i)=>[grid[i][0],grid[i][1],r]); draw() });
+    c = {t:Date.now(), places:pl, grid:grid.map((g,i)=>[g[0],g[1],gr[i]])};
+    ls.set('barriRain2',c);
   }
-  PLACES.forEach((p,i)=>p.rain=c.places[i]); S.grid=c.grid;
+  PLACES.forEach((p,i)=>p.rain=c.places[i]); S.grid=c.grid; S.rainT=c.t;
 }
 
 // ===== التواجد: من الناس اللي فاتحين «أنا بالبر الحين» =====
@@ -209,32 +230,60 @@ function initMap(){
   ];
   layers[0][1].addTo(map); $('bLayer').textContent=layers[1][0];
   overLayer = L.layerGroup().addTo(map); markLayer = L.layerGroup().addTo(map);
+  map.on('click',e=>pointInfo(e.latlng.lat,e.latlng.lng));
+}
+// خضرة الأرض الحقيقية من الأقمار الصناعية (ناسا، تتحدث كل ٨ أيام)
+let ndvi=null, ndviTry=0, ndviErr=0;
+const NDVI_TRY=[['VIIRS_NOAA20_NDVI_8Day',10],['VIIRS_NOAA20_NDVI_8Day',18],['VIIRS_SNPP_NDVI_8Day',12],['MODIS_Terra_NDVI_8Day',12],['MODIS_Terra_NDVI_8Day',24]];
+const dayStr = back => { const d=new Date(Date.now()-back*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
+function ndviLayer(){
+  if(ndvi) return ndvi;
+  const [lay,back]=NDVI_TRY[0];
+  ndvi = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi',{layers:lay,format:'image/png',transparent:true,time:dayStr(back),opacity:.85,attribution:'NASA GIBS',maxZoom:13});
+  ndvi.on('tileerror',()=>{ if(++ndviErr>3 && ndviTry<NDVI_TRY.length-1){ ndviErr=0; const [l,b]=NDVI_TRY[++ndviTry]; ndvi.setParams({layers:l,time:dayStr(b)}) } });
+  return ndvi;
 }
 function draw(){
   if(!map) return;
   overLayer.clearLayers(); markLayer.clearLayers();
-  const spring = S.mode==='spring';
-  if(spring){
-    S.grid.forEach(([la,lo,mm])=>{ const l=level(mm); if(l>0) L.circle([la,lo],{radius:85000,stroke:false,fillColor:LV[l].c,fillOpacity:.18+l*.08}).addTo(overLayer) });
-  } else {
+  const m=S.mode;
+  if(m==='sat'){ if(!map.hasLayer(ndviLayer())) ndvi.addTo(map) } else if(ndvi && map.hasLayer(ndvi)) map.removeLayer(ndvi);
+  if(m==='spring'){
+    const h=STEP/2;
+    S.grid.forEach(([la,lo,r])=>{ const l=lv(r), s=soon(r); if(l>0||s) L.rectangle([[la-h,lo-h],[la+h,lo+h]],{stroke:false,fillColor:l>0?LV[l].c:SOON,fillOpacity:l>0?.2+l*.1:.25,interactive:false}).addTo(overLayer) });
+  } else if(m==='crowd'){
     S.crowd.forEach(s=>L.circleMarker([s.lat,s.lon],{radius:Math.min(8+s.n*2,30),color:'#fff',weight:2,fillColor:'#B4531A',fillOpacity:.85}).bindTooltip(ar(s.n)+' بالبر هنا',{direction:'top'}).addTo(overLayer));
   }
   PLACES.forEach(p=>{
-    const n=crowdNear(p), col = spring ? LV[p.rain?level(p.rain.total):0].c : (n===0?'#F2C9A0':n<20?'#E08A3C':'#B4531A');
+    const n=crowdNear(p), col = m!=='crowd' ? placeColor(p.rain) : (n===0?'#F2C9A0':n<20?'#E08A3C':'#B4531A');
     L.circleMarker([p.lat,p.lon],{radius:p.i===S.sel?13:9,color:p.i===S.sel?'#2A1E14':'#fff',weight:3,fillColor:col,fillOpacity:1})
-      .on('click',()=>pick(p.i)).bindTooltip(p.n,{direction:'top',offset:[0,-8]}).addTo(markLayer);
+      .on('click',ev=>{L.DomEvent.stopPropagation(ev);pick(p.i)}).bindTooltip(p.n,{direction:'top',offset:[0,-8]}).addTo(markLayer);
   });
-  $('key').innerHTML = spring
-    ? LV.slice().reverse().map(l=>'<span><i style="background:'+l.c+'"></i>'+l.t+'</span>').join('')
+  if(S.pt) L.circleMarker(S.pt,{radius:10,color:'#2A1E14',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(markLayer);
+  $('key').innerHTML = m==='spring'
+    ? LV.slice(1).reverse().map(l=>'<span><i style="background:'+l.c+'"></i>ربيع '+l.t+'</span>').join('')+'<span><i style="background:'+SOON+'"></i>مطر جديد: ربيع جاي</span><span>اضغط أي مكان تعرف ربيعه</span>'
+    : m==='sat' ? '<span><i style="background:#1E7B1E"></i>خضرة كثيرة</span><span><i style="background:#A8C66C"></i>خضرة خفيفة</span><span><i style="background:#D8C49A"></i>أرض جرداء</span><span>صورة أقمار ناسا</span>'
     : '<span><i style="background:#B4531A"></i>زحمة</span><span><i style="background:#E08A3C"></i>متوسط</span><span><i style="background:#F2C9A0"></i>هادي</span><span>بالبر الحين: '+ar(S.crowdTotal||0)+'</span>';
 }
+function fillCard(name,area,r,n,lat,lon){
+  $('pName').textContent=name;
+  $('pArea').textContent=area+(r?' · مطر آخر ٥٥ يوم: '+ar(r.total)+' ملم'+(r.next>=2?' · متوقع مطر خلال ٣ أيام ('+ar(r.next)+' ملم)':''):'');
+  $('pSpring').textContent=springText(r); $('pRain').textContent=agoText(r);
+  $('pCrowd').textContent=crowdText(n); $('pDist').textContent=S.me?kmText(dist(S.me,[lat,lon])):'';
+}
 function pick(i){
-  S.sel=i; const p=PLACES[i], n=crowdNear(p);
-  $('pName').textContent=p.n; $('pArea').textContent=p.a+(p.rain?' · مطر الشهر: '+ar(p.rain.total)+' ملم':'');
-  $('pSpring').textContent=p.rain?LV[level(p.rain.total)].t:'—'; $('pRain').textContent=agoText(p.rain);
-  $('pCrowd').textContent=crowdText(n); $('pDist').textContent=S.me?kmText(dist(S.me,[p.lat,p.lon])):'';
+  S.sel=i; S.pt=null; const p=PLACES[i];
+  fillCard(p.n,p.a,p.rain,crowdNear(p),p.lat,p.lon);
   draw(); if(map) map.panTo([p.lat,p.lon]);
 }
+// اضغط أي نقطة بالخريطة: نجيب مطرها بالضبط
+async function pointInfo(lat,lon){
+  S.sel=-2; S.pt=[lat,lon]; draw();
+  const near={lat,lon}; fillCard('هالمكان اللي اخترته','نجيب مطره…',null,crowdNear(near),lat,lon);
+  try{ const [r]=await fetchChunk([[lat,lon]]); if(S.pt&&S.pt[0]===lat) fillCard('هالمكان اللي اخترته',lat.toFixed(3)+'، '+lon.toFixed(3),r,crowdNear(near),lat,lon) }
+  catch(e){ $('pArea').textContent='ما قدرنا نجيب المطر، تأكد من النت' }
+}
+const selPos = () => S.sel===-2&&S.pt ? {lat:S.pt[0],lon:S.pt[1],n:'مكان على الخريطة',a:''} : S.sel>=0 ? PLACES[S.sel] : null;
 function openNav(lat,lon,walk){
   const g='google.navigation:q='+lat+','+lon+(walk?'&mode=w':'');
   if(isApp && Android.openIntent(g)) return;
@@ -245,9 +294,9 @@ function openNav(lat,lon,walk){
 // ===== قائمة الأماكن =====
 function renderList(){
   const q=$('q').value.trim();
-  const rows=PLACES.filter(p=>!q||p.n.includes(q)||p.a.includes(q)).map(p=>({p,l:p.rain?level(p.rain.total):0,d:S.me?dist(S.me,[p.lat,p.lon]):0}))
+  const rows=PLACES.filter(p=>!q||p.n.includes(q)||p.a.includes(q)).map(p=>({p,l:lv(p.rain)+(soon(p.rain)?.5:0),d:S.me?dist(S.me,[p.lat,p.lon]):0}))
     .sort((a,b)=>b.l-a.l||a.d-b.d);
-  $('list').innerHTML = rows.length ? rows.map(({p,l,d})=>'<button class="row" data-i="'+p.i+'"><span class="dot" style="background:'+LV[l].c+'"></span><span class="m"><b>'+p.n+'</b><span>الربيع '+LV[l].t+' · آخر مطر '+agoText(p.rain)+' · '+crowdText(crowdNear(p))+'</span></span><span class="k">'+(S.me?kmText(d):'')+'</span></button>').join('')
+  $('list').innerHTML = rows.length ? rows.map(({p,d})=>'<button class="row" data-i="'+p.i+'"><span class="dot" style="background:'+placeColor(p.rain)+'"></span><span class="m"><b>'+p.n+'</b><span>الربيع '+springText(p.rain)+' · آخر مطر '+agoText(p.rain)+' · '+crowdText(crowdNear(p))+'</span></span><span class="k">'+(S.me?kmText(d):'')+'</span></button>').join('')
     : '<div class="note">ما لقينا مكان بهالاسم</div>';
 }
 $('list').onclick=e=>{const b=e.target.closest('.row');if(!b)return;show('vMap');pick(+b.dataset.i);if(map)map.setView([PLACES[+b.dataset.i].lat,PLACES[+b.dataset.i].lon],9)};
@@ -283,8 +332,8 @@ function onPos(p){
   compassDraw();
 }
 async function myRain(){
-  try{ const [r]=await fetchRain([S.me]); const l=level(r.total); const el=$('myRain');
-    el.textContent = r.ago===null ? 'ما نزل مطر عندك هالشهر' : 'مطر عندك '+agoText(r)+' · الربيع '+LV[l].t; el.classList.toggle('dry',l===0) }catch(e){ $('myRain').textContent='ما قدرنا نجيب المطر' }
+  try{ const [r]=await fetchChunk([S.me]); const el=$('myRain');
+    el.textContent = r.ago===null ? 'ما نزل مطر عندك من ٥٠ يوم' : 'آخر مطر عندك '+agoText(r)+' · الربيع '+springText(r); el.classList.toggle('dry',lv(r)===0&&!soon(r)) }catch(e){ $('myRain').textContent='ما قدرنا نجيب المطر' }
 }
 if(navigator.geolocation) navigator.geolocation.watchPosition(onPos,()=>{$('myRain').textContent='شغّل الموقع عشان نعرف المطر عندك'},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
 $('bMe').onclick=()=>{ if(S.me&&map) map.setView(S.me,11); else msg('ننتظر موقعك…') };
@@ -305,11 +354,11 @@ setInterval(async()=>{ if(S.here && S.me){ try{await sendHere(false)}catch(e){} 
 function show(v){ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v)); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='vMap'&&map) setTimeout(()=>map.invalidateSize(),50); if(v==='vList') renderList(); if(v==='vCompass') compassDraw() }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-$('cSpring').onclick=()=>{S.mode='spring';$('cSpring').classList.add('on');$('cCrowd').classList.remove('on');draw()};
-$('cCrowd').onclick=()=>{S.mode='crowd';$('cCrowd').classList.add('on');$('cSpring').classList.remove('on');draw()};
-$('bGo').onclick=()=>{ if(S.sel<0) return msg('اختر مكان أول'); const p=PLACES[S.sel]; openNav(p.lat,p.lon) };
-$('bShare').onclick=()=>{ if(S.sel<0) return msg('اختر مكان أول'); const p=PLACES[S.sel];
-  const t=p.n+' ('+p.a+') — الربيع '+$('pSpring').textContent+'، آخر مطر '+$('pRain').textContent+'\nhttps://www.google.com/maps?q='+p.lat+','+p.lon+'\nمن تطبيق برّي';
+function setMode(m){ S.mode=m; [['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m)); draw(); if(m==='sat') msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل') }
+$('cSpring').onclick=()=>setMode('spring'); $('cSat').onclick=()=>setMode('sat'); $('cCrowd').onclick=()=>setMode('crowd');
+$('bGo').onclick=()=>{ const p=selPos(); if(!p) return msg('اختر مكان أول'); openNav(p.lat,p.lon) };
+$('bShare').onclick=()=>{ const p=selPos(); if(!p) return msg('اختر مكان أول');
+  const t=p.n+(p.a?' ('+p.a+')':'')+' — الربيع '+$('pSpring').textContent+'، آخر مطر '+$('pRain').textContent+'\nhttps://www.google.com/maps?q='+p.lat+','+p.lon+'\nمن تطبيق برّي';
   if(isApp) Android.share(t); else if(navigator.share) navigator.share({text:t}).catch(()=>{}) };
 
 // ===== البداية =====
@@ -318,7 +367,7 @@ initMap(); draw();
 (async()=>{
   try{ await loadRain(false) }catch(e){ msg('ما قدرنا نجيب بيانات المطر، تأكد من النت') }
   await loadCrowd(); draw(); renderList();
-  const best = PLACES.slice().sort((a,b)=>(b.rain?b.rain.total:0)-(a.rain?a.rain.total:0))[0]; if(best) pick(best.i);
+  const best = PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0]; if(best) pick(best.i);
   if(S.here && S.me) sendHere(false).catch(()=>{});
 })();
 }
