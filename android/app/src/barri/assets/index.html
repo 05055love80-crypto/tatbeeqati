@@ -4,73 +4,103 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>برّي</title>
-<!-- برّي: وين الربيع ووين الناس • برمجة أبو نواف -->
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<!-- برّي: دليلك في البر — الربيع، التواجد، الطقس، غرفة الرحلة • برمجة أبو نواف -->
 <style>
-:root{--sand:#F4EBD8;--ink:#2A1E14;--soft:#6B5843;--green:#2F6B3A;--orange:#B4531A;--card:#fff;--line:#E6D5B5}
+:root{--sand:#F4EBD8;--ink:#2A1E14;--soft:#6B5843;--green:#2F6B3A;--orange:#B4531A;--blue:#245A7A;--red:#B3261E;--card:#fff;--line:#E6D5B5}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--sand);color:var(--ink);font-family:'Tajawal',system-ui,sans-serif}
 body{display:flex;flex-direction:column;overflow:hidden}
-button{font-family:inherit;cursor:pointer;color:inherit}
-header{padding:14px 16px 8px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-h1{margin:0;font-size:28px;line-height:1.05;font-weight:800}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+header{padding:12px 16px 6px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+h1{margin:0;font-size:27px;line-height:1.05;font-weight:800}
+h2{margin:4px 0 0;font-size:19px}
 .sub{font-size:14px;color:var(--soft)}
-.pill{background:var(--green);color:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;max-width:52%;text-align:center}
+.pill{background:var(--green);color:#fff;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;max-width:56%;text-align:center}
 .pill.dry{background:#C9B48C;color:var(--ink)}
 main{flex:1;min-height:0;position:relative}
 .view{position:absolute;inset:0;display:none;flex-direction:column}
 .view.on{display:flex}
-.chips{display:flex;gap:8px;padding:2px 14px 10px}
-.chip{flex:1;min-height:44px;border-radius:22px;font-size:16px;font-weight:700;background:#fff}
+.scroll{flex:1;overflow-y:auto;padding:0 12px 14px;display:flex;flex-direction:column;gap:10px}
+.chips{display:flex;gap:6px;padding:2px 12px 8px}
+.chip{flex:1;min-height:42px;border-radius:21px;font-size:14px;font-weight:700;background:#fff}
 #cSpring{border:2px solid var(--green);color:var(--green)}#cSpring.on{background:var(--green);color:#fff}
-#cCrowd{border:2px solid var(--orange);color:var(--orange)}#cCrowd.on{background:var(--orange);color:#fff}
 #cSat{border:2px solid #1E7B1E;color:#1E7B1E}#cSat.on{background:#1E7B1E;color:#fff}
-.chip{font-size:15px}
+#cCrowd{border:2px solid var(--orange);color:var(--orange)}#cCrowd.on{background:var(--orange);color:#fff}
 .mapwrap{flex:1;min-height:0;margin:0 12px;border-radius:22px;overflow:hidden;position:relative;background:#E6CFA2}
 #map{position:absolute;inset:0}
-.fab{position:absolute;z-index:500;background:#fff;border:0;border-radius:14px;min-width:44px;min-height:44px;padding:0 12px;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18)}
-#bMe{top:10px;right:10px}#bLayer{top:62px;right:10px}
+.fab{position:absolute;z-index:500;background:#fff;border:0;border-radius:14px;min-width:44px;min-height:44px;padding:0 11px;font-size:14px;font-weight:700;box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.fab.on{background:var(--ink);color:#fff}
+#bMe{top:10px;right:10px}#bLayer{top:60px;right:10px}#b3d{top:110px;right:10px}#bTools{top:160px;right:10px}#bPois{top:210px;right:10px}
 #bHere{bottom:12px;right:10px;left:10px;min-height:48px;background:var(--orange);color:#fff;font-size:16px}
 #bHere.on{background:var(--green)}
-.key{position:absolute;z-index:500;top:10px;left:10px;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px}
+#recBar{position:absolute;z-index:600;bottom:68px;right:10px;left:10px;background:var(--red);color:#fff;border-radius:14px;padding:8px 12px;display:none;align-items:center;justify-content:space-between;gap:8px;font-weight:700}
+#recBar button{background:#fff;color:var(--red);border:0;border-radius:10px;min-height:38px;padding:0 12px;font-weight:800}
+.key{position:absolute;z-index:500;top:10px;left:10px;background:rgba(255,255,255,.92);border-radius:12px;padding:6px 10px;font-size:12px;display:flex;flex-direction:column;gap:3px;max-width:46%}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:5px;vertical-align:middle}
-.card{margin:10px 12px 0;background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(80,50,20,.10)}
+.card{background:var(--card);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(80,50,20,.10)}
+#card{margin:10px 12px 0}
 .card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.card b{font-size:19px}.card .d{font-size:14px;color:var(--soft);white-space:nowrap}
+.card b{font-size:18px}.card .d{font-size:14px;color:var(--soft);white-space:nowrap}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .stats div{border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:2px}
 .stats span{font-size:12px}.stats strong{font-size:15px}
-.s1{background:#E4F0E1}.s1 span{color:var(--green)}.s2{background:#E3EEF5}.s2 span{color:#245A7A}.s3{background:#F8E6D6}.s3 span{color:#8A3F10}
-.acts{display:flex;gap:8px}.acts button{flex:1;min-height:44px;border:0;border-radius:14px;font-size:15px;font-weight:700;background:var(--ink);color:#fff}
-.acts button.alt{background:#EFE4CF;color:var(--ink)}
-.list{flex:1;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px}
-.search{margin:2px 12px 10px;min-height:46px;border-radius:16px;border:1px solid var(--line);padding:0 14px;font-size:16px;font-family:inherit;background:#fff}
-.row{background:#fff;border:0;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;text-align:right;min-height:62px;width:100%}
+.s1{background:#E4F0E1}.s1 span{color:var(--green)}.s2{background:#E3EEF5}.s2 span{color:var(--blue)}.s3{background:#F8E6D6}.s3 span{color:#8A3F10}
+.acts{display:flex;gap:8px;flex-wrap:wrap}.acts button,.btn{flex:1;min-height:44px;border:0;border-radius:14px;font-size:15px;font-weight:700;background:var(--ink);color:#fff;padding:0 12px}
+.scroll>.btn,.scroll>button,.scroll>input,.scroll>div{flex:none}
+.alt{background:#EFE4CF!important;color:var(--ink)!important}
+.danger{background:var(--red)!important;color:#fff!important}
+.search{min-height:46px;border-radius:16px;border:1px solid var(--line);padding:0 14px;font-size:16px;background:#fff;width:100%}
+.row{background:#fff;border:0;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;text-align:right;min-height:58px;width:100%}
 .dot{width:14px;height:14px;border-radius:50%;flex:none}
-.row .m{flex:1;display:flex;flex-direction:column;gap:2px}.row .m b{font-size:16px}.row .m span{font-size:13px;color:var(--soft)}
+.row .m{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.row .m b{font-size:16px}.row .m span{font-size:13px;color:var(--soft)}
 .row .k{font-size:13px;color:var(--soft);white-space:nowrap}
-.compass{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 18px 16px}
-#dial{width:min(76vw,300px);height:min(76vw,300px)}
-.big{font-size:18px;font-weight:700;text-align:center}
+.label{font-size:14px;color:var(--soft);font-weight:700;padding:4px 2px 0}
 .note{font-size:13px;color:var(--soft);text-align:center;line-height:1.6}
+.days{display:flex;flex-direction:column;gap:8px}
+.day{background:#fff;border-radius:16px;padding:10px 12px;display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 10px;align-items:center}
+.day .n{font-weight:800}.day .w{font-size:14px}.day .tt{font-weight:800;font-size:17px;white-space:nowrap}
+.day .tg{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:12px;border-radius:10px;padding:3px 8px;background:#F2EBDD}
+.tag.r{background:#E3EEF5;color:var(--blue)}.tag.d{background:#F8E6D6;color:#8A3F10}.tag.bad{background:#FBE1DE;color:var(--red)}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border-radius:16px;padding:12px 14px;min-height:56px}
+.switch input{width:24px;height:24px}
+.compass{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;gap:12px;padding:6px 18px 16px}
+#dial{width:min(70vw,290px);height:min(70vw,290px)}
+.big{font-size:18px;font-weight:700;text-align:center}
 .wide{width:100%;min-height:52px;border:0;border-radius:16px;font-size:17px;font-weight:700;background:var(--ink);color:#fff}
-.wide.alt{background:#EFE4CF;color:var(--ink)}
 .carbox{width:100%;background:#E4F0E1;color:var(--green);border-radius:16px;padding:12px;font-size:16px;font-weight:700;text-align:center;display:none}
-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px 10px 30px;background:#fff;border-top:1px solid var(--line)}
-nav button{min-height:50px;border:0;border-radius:14px;font-size:15px;font-weight:700;background:#fff}
+#ptt{width:100%;min-height:96px;border:0;border-radius:24px;background:var(--orange);color:#fff;font-size:20px;font-weight:800;touch-action:none;user-select:none;-webkit-user-select:none}
+#ptt.rec{background:var(--red)}
+#sosB{min-height:56px}
+.member{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#fff;border-radius:14px;padding:10px 12px}
+.codebox{font-size:32px;font-weight:800;letter-spacing:6px;text-align:center;direction:ltr}
+nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:6px 6px 28px;background:#fff;border-top:1px solid var(--line)}
+nav button{min-height:48px;border:0;border-radius:12px;font-size:14px;font-weight:700;background:#fff}
 nav button.on{background:var(--ink);color:#fff}
-#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:rgba(42,30,20,.92);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:3000;display:none;max-width:86vw;text-align:center}
+#msg{position:fixed;left:50%;transform:translateX(-50%);bottom:100px;background:rgba(42,30,20,.94);color:#fff;padding:10px 16px;border-radius:14px;font-size:14px;z-index:3000;display:none;max-width:88vw;text-align:center}
+#sosBanner{position:fixed;top:0;left:0;right:0;z-index:3500;background:var(--red);color:#fff;padding:14px 16px;display:none;flex-direction:column;gap:8px;font-weight:800;font-size:17px}
+#sosBanner .acts button{background:#fff;color:var(--red)}
+.back{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:2500;display:none;align-items:flex-end}
+.back.on{display:flex}
+.sheet{background:var(--sand);width:100%;max-height:86vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:16px 14px 30px;display:flex;flex-direction:column;gap:10px}
+.sheet .top{display:flex;justify-content:space-between;align-items:center}
+.x{background:#fff;border:0;border-radius:12px;min-width:44px;min-height:44px;font-size:18px;font-weight:800}
+.photo{width:100%;border-radius:16px;display:block;background:#ddd;min-height:120px}
+.prog{height:10px;background:#E6D5B5;border-radius:6px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--green)}
 .leaflet-container{font-family:inherit}
+.lbl{background:#fff;border:0;border-radius:8px;padding:2px 6px;font-weight:700;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <header>
-  <div><h1>برّي</h1><div class="sub">وين الربيع ووين الناس اليوم</div></div>
+  <div><h1>برّي</h1><div class="sub">دليلك في البر</div></div>
   <div class="pill dry" id="myRain">نشوف المطر عندك…</div>
 </header>
 
 <main>
+  <!-- ===== الخريطة ===== -->
   <section class="view on" id="vMap">
     <div class="chips">
       <button class="chip on" id="cSpring">الربيع</button>
@@ -79,28 +109,76 @@ nav button.on{background:var(--ink);color:#fff}
     </div>
     <div class="mapwrap" dir="ltr">
       <div id="map"></div>
-      <button class="fab" id="bMe" aria-label="موقعي">موقعي</button>
-      <button class="fab" id="bLayer">تضاريس</button>
+      <button class="fab" id="bMe">موقعي</button>
+      <button class="fab" id="bLayer">قمر صناعي</button>
+      <button class="fab" id="b3d">مجسّم</button>
+      <button class="fab" id="bTools">أدوات</button>
+      <button class="fab" id="bPois">أماكن البر</button>
       <div class="key" dir="rtl" id="key"></div>
+      <div id="recBar" dir="rtl"><span id="recTxt">نسجّل مشوارك…</span><button id="recStop">وقّف واحفظ</button></div>
       <button class="fab" id="bHere" dir="rtl">أنا بالبر الحين</button>
     </div>
     <div class="card" id="card">
       <div class="t"><b id="pName">اختر مكان من الخريطة</b><span class="d" id="pDist"></span></div>
-      <div class="sub" id="pArea">الأخضر = نزل مطر خلال الشهر اللي فات، يعني الربيع قريب منه</div>
+      <div class="sub" id="pArea">اضغط أي مكان بالخريطة تعرف ربيعه ومطره</div>
       <div class="stats">
         <div class="s1"><span>الربيع</span><strong id="pSpring">—</strong></div>
         <div class="s2"><span>آخر مطر</span><strong id="pRain">—</strong></div>
         <div class="s3"><span>التواجد</span><strong id="pCrowd">—</strong></div>
       </div>
-      <div class="acts"><button id="bGo">وديني</button><button class="alt" id="bShare">شارك</button></div>
+      <div class="acts"><button id="bGo">وديني</button><button class="alt" id="bWx">طقسه</button><button class="alt" id="bShare">شارك</button></div>
     </div>
   </section>
 
+  <!-- ===== الأماكن ===== -->
   <section class="view" id="vList">
-    <input class="search" id="q" placeholder="دوّر على مكان…" aria-label="بحث">
-    <div class="list" id="list"></div>
+    <div style="padding:2px 12px 10px;display:flex;gap:8px">
+      <input class="search" id="q" placeholder="دوّر على جبل، وادي، نفود، قرية…" aria-label="بحث">
+      <button class="btn" id="bNear" style="flex:none">القريب مني</button>
+    </div>
+    <div class="scroll" id="list"></div>
   </section>
 
+  <!-- ===== الطقس ===== -->
+  <section class="view" id="vWx">
+    <div class="scroll">
+      <div class="t" style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <div><h2 id="wxTitle">طقس موقعك</h2><div class="sub" id="wxSub">٧ أيام · المطر والرياح والغبار والرؤية</div></div>
+        <button class="btn alt" id="wxMine" style="flex:none">موقعي</button>
+      </div>
+      <div class="days" id="days"><div class="note">نجيب الطقس…</div></div>
+      <label class="switch"><span><b>نبهني على المطر والسيول</b><br><span class="sub">إشعار إذا متوقع مطر أو سيل عند هالمكان</span></span><input type="checkbox" id="alertSw"></label>
+      <div class="label">صور الناس: مطر وسيول وربيع (آخر ١٠ أيام)</div>
+      <button class="btn" id="bPhoto">أرسل صورة من مكانك</button>
+      <input type="file" id="photoIn" accept="image/*" hidden>
+      <div id="photos" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </section>
+
+  <!-- ===== غرفة الرحلة ===== -->
+  <section class="view" id="vTrip">
+    <div class="scroll" id="tripOut">
+      <h2>غرفة الرحلة</h2>
+      <div class="sub">سوّ غرفة لربعك (لين ١٥ شخص): تشوفون مواقع بعض على الخريطة، وتتكلمون مثل اللاسلكي، وفيها زر استغاثة.</div>
+      <input class="search" id="myName" placeholder="اسمك اللي يشوفونه" maxlength="24">
+      <button class="btn" id="bCreate">سوّ غرفة جديدة</button>
+      <div style="display:flex;gap:8px"><input class="search" id="joinCode" placeholder="كود الغرفة (٦ أرقام)" inputmode="numeric" maxlength="6" dir="ltr"><button class="btn" id="bJoin" style="flex:none">ادخل</button></div>
+    </div>
+    <div class="scroll" id="tripIn" style="display:none">
+      <div class="card" style="align-items:center">
+        <div class="sub">كود الغرفة · عطه ربعك</div>
+        <div class="codebox" id="roomCode">------</div>
+        <div class="acts" style="width:100%"><button class="alt" id="bShareRoom">أرسل الكود</button><button class="alt" id="bLeave">اطلع من الغرفة</button></div>
+      </div>
+      <button id="ptt">اضغط مطوّل وتكلم</button>
+      <div class="note" id="pttNote">ارفع إصبعك وتوصل رسالتك للكل. الرسائل الجاية تشتغل لحالها.</div>
+      <button class="btn danger" id="sosB">استغاثة: أرسل مكاني للكل</button>
+      <div class="label" id="memCount">الموجودين</div>
+      <div id="members" style="display:flex;flex-direction:column;gap:6px"></div>
+    </div>
+  </section>
+
+  <!-- ===== البوصلة ===== -->
   <section class="view" id="vCompass">
     <div class="compass">
       <svg id="dial" viewBox="0 0 240 240" role="img" aria-label="البوصلة">
@@ -118,7 +196,7 @@ nav button.on{background:var(--ink);color:#fff}
         <path d="M120 2 L126 14 L114 14 Z" fill="#2A1E14"/>
       </svg>
       <div class="big" id="qText">القبلة: نحدد موقعك…</div>
-      <div class="note" id="headText">لف الجوال لين يصير السهم الأخضر فوق. السهم البرتقالي يأشر على سيارتك.</div>
+      <div class="note" id="headText">لف الجوال لين يصير السهم الأخضر فوق. السهم البرتقالي يأشر على هدفك.</div>
       <div class="carbox" id="carBox"></div>
       <button class="wide" id="bCar">احفظ مكان سيارتي</button>
       <button class="wide alt" id="bCarGo" style="display:none">وديني لسيارتي</button>
@@ -129,17 +207,83 @@ nav button.on{background:var(--ink);color:#fff}
 <nav>
   <button class="on" data-v="vMap">الخريطة</button>
   <button data-v="vList">الأماكن</button>
+  <button data-v="vWx">الطقس</button>
+  <button data-v="vTrip">الرحلة</button>
   <button data-v="vCompass">البوصلة</button>
 </nav>
+
+<!-- لوحة الأدوات -->
+<div class="back" id="toolsBack"><div class="sheet" id="toolsSheet">
+  <div class="top"><h2>أدوات</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <div class="card">
+    <b>الخريطة بدون نت</b>
+    <div class="sub">كل مكان تشوفه بالخريطة ينحفظ لحاله ويشتغل بدون نت. وتقدر تحفظ المنطقة اللي قدامك الحين كاملة قبل لا تطلع.</div>
+    <div class="sub" id="offInfo">المحفوظ: …</div>
+    <div class="prog" id="offProg" style="display:none"><i></i></div>
+    <div class="acts"><button id="bSaveArea">احفظ هالمنطقة</button><button class="alt" id="bClearTiles">امسح المحفوظ</button></div>
+  </div>
+  <div class="card">
+    <b>تسجيل المشوار</b>
+    <div class="sub">يسجل طريقك وأنت ماشي، وترجع عليه، وتحفظه كملف تشاركه. خل التطبيق مفتوح وقت التسجيل.</div>
+    <div class="acts"><button id="bRec">ابدأ التسجيل</button></div>
+    <div id="tracks" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+  <div class="card">
+    <b>فتح ملف خرائط</b>
+    <div class="sub">يفتح ملفات GPX و KML و GeoJSON (طرق ونقاط). الملف يبقى بجوالك بس.</div>
+    <div class="acts"><button id="bImport">اختر ملف</button></div>
+    <input type="file" id="fileIn" hidden>
+    <div id="imports" style="display:flex;flex-direction:column;gap:6px"></div>
+  </div>
+</div></div>
+
+<!-- إرسال صورة -->
+<div class="back" id="upBack"><div class="sheet">
+  <div class="top"><h2>أرسل صورة</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <img class="photo" id="upImg" alt="">
+  <div class="acts" id="upKind"><button data-k="rain">مطر</button><button class="alt" data-k="flood">سيل</button><button class="alt" data-k="spring">ربيع</button></div>
+  <input class="search" id="upNote" placeholder="كلمة عن المكان (اختياري)" maxlength="120">
+  <div class="note">تنرسل مع مكانك الحالي، وتبان للكل ١٠ أيام بدون اسمك.</div>
+  <button class="btn" id="upSend">أرسل</button>
+</div></div>
+
+<!-- عرض صورة -->
+<div class="back" id="viewBack"><div class="sheet">
+  <div class="top"><h2 id="vwTitle">صورة</h2><button class="x" data-close aria-label="إغلاق">×</button></div>
+  <img class="photo" id="vwImg" alt="">
+  <div class="sub" id="vwInfo"></div>
+  <div class="acts"><button id="vwGo">وديني</button><button class="alt" id="vwRep">بلّغ عنها</button><button class="alt" id="vwDel" style="display:none">احذفها</button></div>
+</div></div>
+
+<!-- تأكيد -->
+<div class="back" id="askBack"><div class="sheet">
+  <h2 id="askT">متأكد؟</h2><div class="sub" id="askS"></div>
+  <div class="acts"><button class="danger" id="askYes">إيه</button><button class="alt" id="askNo">لا</button></div>
+</div></div>
+
+<div id="sosBanner"><span id="sosTxt"></span><div class="acts"><button id="sosSee">وريني مكانه</button><button id="sosOk">تمام</button></div></div>
 <div id="msg"></div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-{
-const API = 'https://tatbeeqati-app.pages.dev/api/barri';
-const KAABA = [21.4225, 39.8262];
-// أماكن البر المعروفة (المواقع تقريبية للمنطقة)
-const PLACES = [
+// مكتبة الخريطة: من النت أول مرة، وتنحفظ بالجوال عشان تشتغل بدون نت
+(function(){
+  const V='1.9.4', B='https://unpkg.com/leaflet@'+V+'/dist/';
+  const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+  function css(t){const s=document.createElement('style');s.textContent=t;document.head.appendChild(s)}
+  function done(){window.dispatchEvent(new Event('leafletready'))}
+  function fromStore(){const j=get('lfJS'),c=get('lfCSS');if(j){if(c)css(c);try{(0,eval)(j)}catch(e){}}done()}
+  const l=document.createElement('link');l.rel='stylesheet';l.href=B+'leaflet.css';document.head.appendChild(l);
+  const s=document.createElement('script');s.src=B+'leaflet.js';
+  s.onload=()=>{done(); if(get('lfV')!==V){Promise.all([fetch(B+'leaflet.js').then(r=>r.text()),fetch(B+'leaflet.css').then(r=>r.text())]).then(([j,c])=>{set('lfJS',j);set('lfCSS',c);set('lfV',V)}).catch(()=>{})}};
+  s.onerror=()=>{l.remove();fromStore()};
+  document.head.appendChild(s);
+})();
+</script>
+<script>
+window.addEventListener('leafletready',()=>{
+const API='https://tatbeeqati-app.pages.dev/api/';
+const KAABA=[21.4225,39.8262];
+const PLACES=[
   ['روضة خريم','شمال شرق الرياض',25.38,47.24],['رماح','شرق الرياض',25.57,47.16],
   ['الدهناء','بين الرياض والشرقية',25.55,47.75],['الصمان','المنطقة الشرقية',26.10,48.20],
   ['حافة العالم','جبال طويق - غرب الرياض',24.95,45.99],['وادي حنيفة','الرياض',24.70,46.60],
@@ -151,226 +295,475 @@ const PLACES = [
   ['وادي الدواسر','جنوب الرياض',20.45,44.80],['الأحساء - الجافورة','الشرقية',24.80,49.70]
 ].map(([n,a,lat,lon],i)=>({i,n,a,lat,lon,rain:null}));
 
-const $ = id => document.getElementById(id);
-const S = { mode:'spring', sel:-1, me:null, heading:null, crowd:[], grid:[], here:false };
-const ls = { get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}}, set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}} };
-const isApp = typeof Android !== 'undefined';
-function msg(t){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',3200)}
-const rad = d => d*Math.PI/180;
+const $=id=>document.getElementById(id);
+const S={mode:'spring',sel:-1,pt:null,ptName:'',me:null,heading:null,crowd:[],grid:[],here:false,photos:[],room:null,rec:null,target:null,wxAt:null};
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const isApp=typeof Android!=='undefined', hasBR=typeof BR!=='undefined';
+const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(t,ms){const m=$('msg');m.textContent=t;m.style.display='block';clearTimeout(msg.t);msg.t=setTimeout(()=>m.style.display='none',ms||3200)}
+const rad=d=>d*Math.PI/180;
 function dist(a,b){const R=6371,dLa=rad(b[0]-a[0]),dLo=rad(b[1]-a[1]);const h=Math.sin(dLa/2)**2+Math.cos(rad(a[0]))*Math.cos(rad(b[0]))*Math.sin(dLo/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
 function bearing(a,b){const y=Math.sin(rad(b[1]-a[1]))*Math.cos(rad(b[0]));const x=Math.cos(rad(a[0]))*Math.sin(rad(b[0]))-Math.sin(rad(a[0]))*Math.cos(rad(b[0]))*Math.cos(rad(b[1]-a[1]));return (Math.atan2(y,x)*180/Math.PI+360)%360}
-const ar = n => Number(n).toLocaleString('ar-SA');
-const kmText = k => k<1 ? ar(Math.round(k*1000))+' متر' : ar(k<10?k.toFixed(1):Math.round(k))+' كم';
+const ar=n=>Number(n).toLocaleString('ar-SA');
+const kmText=k=>k<1?ar(Math.round(k*1000))+' متر':ar(k<10?k.toFixed(1):Math.round(k))+' كم';
+const agoT=ms=>{const m=Math.round(ms/60000);return m<1?'الحين':m<60?'قبل '+ar(m)+' دقيقة':m<1440?'قبل '+ar(Math.round(m/60))+' ساعة':'قبل '+ar(Math.round(m/1440))+' يوم'};
+const myDev=()=>isApp?Android.deviceId():(ls.get('barriDev')||(()=>{const d='W'+Math.random().toString(36).slice(2,12).toUpperCase();ls.set('barriDev',d);return d})());
+async function post(path,b){const r=await fetch(API+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json()}
+async function getJ(url){const r=await fetch(url);if(!r.ok)throw 0;return r.json()}
+function openSheet(id){$(id).classList.add('on')}
+document.querySelectorAll('.back').forEach(b=>b.addEventListener('click',e=>{if(e.target===b||e.target.closest('[data-close]'))b.classList.remove('on')}));
+function ask(t,s){return new Promise(res=>{$('askT').textContent=t;$('askS').textContent=s||'';openSheet('askBack');$('askYes').onclick=()=>{$('askBack').classList.remove('on');res(true)};$('askNo').onclick=()=>{$('askBack').classList.remove('on');res(false)}})}
 
-// ===== الربيع: من المطر الحقيقي (Open-Meteo) =====
-// الربيع يطلع بعد المطر بأسبوعين لين شهرين: نحسب مطر آخر ٥٥ يوم ونفرّق بين القديم (اللي طلّع ربيع) والجديد (ربيع جاي)
-const LV = [{t:'ما فيه',c:'#C9B48C'},{t:'خفيف',c:'#A9CC7E'},{t:'متوسط',c:'#6FA552'},{t:'قوي',c:'#2F6B3A'}];
-const SOON = '#5FA8D3';
-const level = mm => mm>=30?3:mm>=12?2:mm>=4?1:0;
+// ===== تخزين داخل الجوال (الخرائط والمشاوير والملفات) =====
+const DB=new Promise(res=>{try{const o=indexedDB.open('barri',1);o.onupgradeneeded=()=>{o.result.createObjectStore('tiles');o.result.createObjectStore('kv')};o.onsuccess=()=>res(o.result);o.onerror=()=>res(null)}catch(e){res(null)}});
+async function idb(store,mode,fn){const db=await DB;if(!db)throw 0;return new Promise((res,rej)=>{const tx=db.transaction(store,mode);const r=fn(tx.objectStore(store));tx.oncomplete=()=>res(r&&r.result);tx.onerror=()=>rej(tx.error)})}
+const tileGet=k=>idb('tiles','readonly',s=>s.get(k)).catch(()=>null);
+const tilePut=(k,b)=>idb('tiles','readwrite',s=>s.put(b,k)).catch(()=>{});
+const kvGet=k=>idb('kv','readonly',s=>s.get(k)).catch(()=>null);
+const kvPut=(k,v)=>idb('kv','readwrite',s=>s.put(v,k)).catch(()=>{});
+
+// ===== الربيع من المطر الحقيقي =====
+const LV=[{t:'ما فيه',c:'#C9B48C'},{t:'خفيف',c:'#A9CC7E'},{t:'متوسط',c:'#6FA552'},{t:'قوي',c:'#2F6B3A'}];
+const SOON='#5FA8D3';
+const level=mm=>mm>=30?3:mm>=12?2:mm>=4?1:0;
 function rainInfo(daily){
-  const p = daily.precipitation_sum||[], past = p.slice(0,55), fut = p.slice(55);
+  const p=daily.precipitation_sum||[],past=p.slice(0,55),fut=p.slice(55);
   let base=0,fresh=0,total=0,last=-1;
-  past.forEach((v,i)=>{ v=v||0; const age=55-i; if(age>14) base+=v; else fresh+=v; total+=v; if(v>=1) last=i });
-  const next = fut.reduce((a,v)=>a+(v||0),0);
-  return {base:Math.round(base), fresh:Math.round(fresh), total:Math.round(total), next:Math.round(next), ago: last<0?null:55-last};
+  past.forEach((v,i)=>{v=v||0;const age=55-i;if(age>14)base+=v;else fresh+=v;total+=v;if(v>=1)last=i});
+  const next=fut.reduce((a,v)=>a+(v||0),0);
+  return {base:Math.round(base),fresh:Math.round(fresh),total:Math.round(total),next:Math.round(next),ago:last<0?null:55-last};
 }
-const lv = r => r ? level(r.base) : 0;
-const soon = r => !!r && r.fresh>=10 && lv(r)<3;
-const springText = r => !r ? '—' : soon(r) && lv(r)===0 ? 'جاي قريب' : LV[lv(r)].t + (soon(r)?' ويزيد':'');
-const agoText = r => !r ? '—' : r.ago===null ? 'من أكثر من ٥٠ يوم' : r.ago<=1 ? (r.ago===0?'اليوم':'أمس') : 'قبل '+ar(r.ago)+' يوم';
-const placeColor = r => soon(r) && lv(r)===0 ? SOON : LV[lv(r)].c;
+const lv=r=>r?level(r.base):0;
+const soon=r=>!!r&&r.fresh>=10&&lv(r)<3;
+const springText=r=>!r?'—':soon(r)&&lv(r)===0?'جاي قريب':LV[lv(r)].t+(soon(r)?' ويزيد':'');
+const agoText=r=>!r?'—':r.ago===null?'من أكثر من ٥٠ يوم':r.ago<=1?(r.ago===0?'اليوم':'أمس'):'قبل '+ar(r.ago)+' يوم';
+const placeColor=r=>soon(r)&&lv(r)===0?SOON:LV[lv(r)].c;
 async function fetchChunk(pts){
   const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')+'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')+'&daily=precipitation_sum&past_days=55&forecast_days=3&timezone=Asia%2FRiyadh';
-  const r = await fetch(u); if(!r.ok) throw 0; const j = await r.json();
-  return (Array.isArray(j)?j:[j]).map(x=>rainInfo(x.daily||{}));
+  const j=await getJ(u);return (Array.isArray(j)?j:[j]).map(x=>rainInfo(x.daily||{}));
 }
-// موقع المطر المجاني يسمح بكمية محدودة بالدقيقة، فنجيب المربعات على دفعات
-const sleep = ms => new Promise(r=>setTimeout(r,ms));
-async function fetchRain(pts,each){ let out=[]; for(let i=0;i<pts.length;i+=110){ if(i) await sleep(62000); const part=await fetchChunk(pts.slice(i,i+110)); out=out.concat(part); if(each) each(out) } return out }
-// حدود المملكة (تقريبية) عشان المربعات تكون داخلها بس
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function fetchRain(pts,each){let out=[];for(let i=0;i<pts.length;i+=110){if(i)await sleep(62000);out=out.concat(await fetchChunk(pts.slice(i,i+110)));if(each)each(out)}return out}
 const SA=[[34.6,28.1],[36.5,29.4],[37.9,30],[37,31.5],[39.2,32.2],[42,31.1],[44.7,29.2],[46.5,29.1],[47.7,28.5],[48.4,27.9],[49.4,27],[50.2,26.3],[50.8,24.8],[51.6,24.3],[52.5,22.9],[55.6,22],[55.2,20],[52,19],[49.1,18.6],[48.2,17.5],[47.1,17],[46.4,17.3],[44,17.4],[43.2,16.7],[42.8,16.4],[42.7,17.5],[41.2,19.5],[39.7,20.8],[39.1,21.8],[38.6,23.6],[37.2,24.9],[36.6,26],[35.5,27.5]];
-function inSA(la,lo){let c=false;for(let i=0,j=SA.length-1;i<SA.length;j=i++){const [xi,yi]=SA[i],[xj,yj]=SA[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c}
+function inSA(la,lo){let c=false;for(let i=0,j=SA.length-1;i<SA.length;j=i++){const[xi,yi]=SA[i],[xj,yj]=SA[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c}
 const STEP=1;
-async function loadRain(force){
-  let c = ls.get('barriRain2');
-  if(force || !c || Date.now()-c.t > 6*3600e3){
-    const grid=[]; for(let la=16.5;la<=32.5;la+=STEP) for(let lo=34.5;lo<=56;lo+=STEP) if(inSA(la,lo)) grid.push([la,lo]);
-    const pl = await fetchChunk(PLACES.map(p=>[p.lat,p.lon]));
-    PLACES.forEach((p,i)=>p.rain=pl[i]); draw(); renderList();
-    if(grid.length>110) msg('نجهز خريطة الربيع لكل المملكة… تاخذ دقيقتين أول مرة بس');
-    const gr = await fetchRain(grid, part=>{ S.grid=part.map((r,i)=>[grid[i][0],grid[i][1],r]); draw() });
-    c = {t:Date.now(), places:pl, grid:grid.map((g,i)=>[g[0],g[1],gr[i]])};
-    ls.set('barriRain2',c);
+async function loadRain(){
+  let c=ls.get('barriRain2');
+  if(!c||Date.now()-c.t>6*3600e3){
+    const grid=[];for(let la=16.5;la<=32.5;la+=STEP)for(let lo=34.5;lo<=56;lo+=STEP)if(inSA(la,lo))grid.push([la,lo]);
+    const pl=await fetchChunk(PLACES.map(p=>[p.lat,p.lon]));
+    PLACES.forEach((p,i)=>p.rain=pl[i]);draw();renderList();
+    if(!c)msg('نجهز خريطة الربيع لكل المملكة… تاخذ دقيقتين أول مرة بس',5000);
+    const gr=await fetchRain(grid,part=>{S.grid=part.map((r,i)=>[grid[i][0],grid[i][1],r]);draw()});
+    c={t:Date.now(),places:pl,grid:grid.map((g,i)=>[g[0],g[1],gr[i]])};ls.set('barriRain2',c);
   }
-  PLACES.forEach((p,i)=>p.rain=c.places[i]); S.grid=c.grid; S.rainT=c.t;
+  PLACES.forEach((p,i)=>p.rain=c.places[i]);S.grid=c.grid;
 }
 
-// ===== التواجد: من الناس اللي فاتحين «أنا بالبر الحين» =====
-async function loadCrowd(){
-  try{const r=await fetch(API);const j=await r.json();S.crowd=j.spots||[];S.crowdTotal=j.total||0}catch(e){S.crowd=[]}
-}
-const crowdNear = p => S.crowd.filter(s=>dist([p.lat,p.lon],[s.lat,s.lon])<=40).reduce((a,s)=>a+s.n,0);
-const crowdText = n => n===0?'هادي':n<5?ar(n)+' موجودين':n<20?'متوسط ('+ar(n)+')':'زحمة ('+ar(n)+')';
-async function sendHere(leave){
-  const dev = isApp ? Android.deviceId() : (ls.get('barriDev') || (()=>{const d='W'+Math.random().toString(36).slice(2,12).toUpperCase();ls.set('barriDev',d);return d})());
-  const b = leave ? {dev,leave:1} : {dev,lat:S.me[0],lon:S.me[1]};
-  const r = await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});
-  return (await r.json()).ok;
-}
+// ===== التواجد =====
+async function loadCrowd(){try{const j=await getJ(API+'barri');S.crowd=j.spots||[];S.crowdTotal=j.total||0}catch(e){S.crowd=[]}}
+const crowdNear=p=>S.crowd.filter(s=>dist([p.lat,p.lon],[s.lat,s.lon])<=40).reduce((a,s)=>a+s.n,0);
+const crowdText=n=>n===0?'هادي':n<5?ar(n)+' موجودين':n<20?'متوسط ('+ar(n)+')':'زحمة ('+ar(n)+')';
+async function sendHere(leave){const b=leave?{dev:myDev(),leave:1}:{dev:myDev(),lat:S.me[0],lon:S.me[1]};return (await post('barri',b)).ok}
 
-// ===== الخريطة =====
-let map, layers={}, markLayer, overLayer, meMark, carMark, carLine, layerIx=0;
+// ===== الخريطة: طبقات تنحفظ للاستخدام بدون نت =====
+let map,bases=[],baseIx=0,hill,markLayer,overLayer,poiLayer,trackLayer,importLayer,roomLayer,photoLayer,meMark,carMark,recLine;
+let tileCount=0;
+function cachedLayer(id,url,opt){
+  const Lyr=L.TileLayer.extend({createTile(c,done){
+    const img=document.createElement('img');img.alt='';img.setAttribute('role','presentation');
+    const key=id+'/'+c.z+'/'+c.x+'/'+c.y, src=this.getTileUrl(c);
+    img.onload=()=>done(null,img);img.onerror=e=>done(e,img);
+    tileGet(key).then(b=>{
+      if(b){img.src=URL.createObjectURL(b);return}
+      fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(bl=>{img.src=URL.createObjectURL(bl);tilePut(key,bl);tileCount++}).catch(()=>{img.src=src});
+    });
+    return img;
+  }});
+  const l=new Lyr(url,opt);l.barriId=id;return l;
+}
 function initMap(){
-  if(typeof L==='undefined'){ $('map').innerHTML='<div dir="rtl" style="padding:30px;text-align:center;font-size:16px">الخريطة تحتاج إنترنت. شغّل النت وارجع افتح التطبيق.</div>'; return; }
-  map = L.map('map',{zoomControl:false,attributionControl:true}).setView([24.5,45.5],5);
-  layers = [
-    ['تضاريس', L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:16,attribution:'© OpenStreetMap, OpenTopoMap'})],
-    ['قمر صناعي', L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'})],
-    ['خريطة', L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})]
+  if(typeof L==='undefined'){$('map').innerHTML='<div dir="rtl" style="padding:30px;text-align:center;font-size:16px">الخريطة تحتاج إنترنت أول مرة. شغّل النت وافتح التطبيق، وبعدها تشتغل بدون نت.</div>';return false}
+  map=L.map('map',{zoomControl:false}).setView([24.5,45.5],5);
+  bases=[
+    ['تضاريس',cachedLayer('topo','https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:16,maxNativeZoom:15,attribution:'© OpenStreetMap, OpenTopoMap'})],
+    ['قمر صناعي',cachedLayer('sat','https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'© Esri'})],
+    ['خريطة',cachedLayer('osm','https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'})]
   ];
-  layers[0][1].addTo(map); $('bLayer').textContent=layers[1][0];
-  overLayer = L.layerGroup().addTo(map); markLayer = L.layerGroup().addTo(map);
+  hill=cachedLayer('hill','https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,opacity:.45,attribution:'© Esri'});
+  baseIx=ls.get('barriBase')||0;bases[baseIx][1].addTo(map);$('bLayer').textContent=bases[(baseIx+1)%3][0];
+  if(ls.get('barri3d')){hill.addTo(map);$('b3d').classList.add('on')}
+  overLayer=L.layerGroup().addTo(map);photoLayer=L.layerGroup().addTo(map);poiLayer=L.layerGroup().addTo(map);importLayer=L.featureGroup().addTo(map);
+  trackLayer=L.featureGroup().addTo(map);roomLayer=L.layerGroup().addTo(map);markLayer=L.layerGroup().addTo(map);
   map.on('click',e=>pointInfo(e.latlng.lat,e.latlng.lng));
+  map.on('moveend',()=>{if(S.pois)loadPois()});
+  return true;
 }
-// خضرة الأرض الحقيقية من الأقمار الصناعية (ناسا، تتحدث كل ٨ أيام)
-let ndvi=null, ndviTry=0, ndviErr=0;
+$('bLayer').onclick=()=>{if(!map)return;map.removeLayer(bases[baseIx][1]);baseIx=(baseIx+1)%3;bases[baseIx][1].addTo(map);bases[baseIx][1].bringToBack();ls.set('barriBase',baseIx);$('bLayer').textContent=bases[(baseIx+1)%3][0]};
+$('b3d').onclick=()=>{if(!map)return;const on=!map.hasLayer(hill);if(on)hill.addTo(map);else map.removeLayer(hill);$('b3d').classList.toggle('on',on);ls.set('barri3d',on);if(on)msg('الجبال والأودية صارت مجسّمة بالظل')};
+
+// خضرة الأرض الحقيقية من أقمار ناسا
+let ndvi=null,ndviTry=0,ndviErr=0;
 const NDVI_TRY=[['VIIRS_NOAA20_NDVI_8Day',10],['VIIRS_NOAA20_NDVI_8Day',18],['VIIRS_SNPP_NDVI_8Day',12],['MODIS_Terra_NDVI_8Day',12],['MODIS_Terra_NDVI_8Day',24]];
-const dayStr = back => { const d=new Date(Date.now()-back*864e5); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0') };
+const dayStr=back=>{const d=new Date(Date.now()-back*864e5);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 function ndviLayer(){
-  if(ndvi) return ndvi;
-  const [lay,back]=NDVI_TRY[0];
-  ndvi = L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi',{layers:lay,format:'image/png',transparent:true,time:dayStr(back),opacity:.85,attribution:'NASA GIBS',maxZoom:13});
-  ndvi.on('tileerror',()=>{ if(++ndviErr>3 && ndviTry<NDVI_TRY.length-1){ ndviErr=0; const [l,b]=NDVI_TRY[++ndviTry]; ndvi.setParams({layers:l,time:dayStr(b)}) } });
+  if(ndvi)return ndvi;const[lay,back]=NDVI_TRY[0];
+  ndvi=L.tileLayer.wms('https://gibs.earthdata.nasa.gov/wms/epsg3857/best/wms.cgi',{layers:lay,format:'image/png',transparent:true,time:dayStr(back),opacity:.85,attribution:'NASA GIBS',maxZoom:13});
+  ndvi.on('tileerror',()=>{if(++ndviErr>3&&ndviTry<NDVI_TRY.length-1){ndviErr=0;const[l,b]=NDVI_TRY[++ndviTry];ndvi.setParams({layers:l,time:dayStr(b)})}});
   return ndvi;
 }
 function draw(){
-  if(!map) return;
-  overLayer.clearLayers(); markLayer.clearLayers();
+  if(!map)return;
+  overLayer.clearLayers();markLayer.clearLayers();photoLayer.clearLayers();
   const m=S.mode;
-  if(m==='sat'){ if(!map.hasLayer(ndviLayer())) ndvi.addTo(map) } else if(ndvi && map.hasLayer(ndvi)) map.removeLayer(ndvi);
+  if(m==='sat'){if(!map.hasLayer(ndviLayer()))ndvi.addTo(map)}else if(ndvi&&map.hasLayer(ndvi))map.removeLayer(ndvi);
   if(m==='spring'){
     const h=STEP/2;
-    S.grid.forEach(([la,lo,r])=>{ const l=lv(r), s=soon(r); if(l>0||s) L.rectangle([[la-h,lo-h],[la+h,lo+h]],{stroke:false,fillColor:l>0?LV[l].c:SOON,fillOpacity:l>0?.2+l*.1:.25,interactive:false}).addTo(overLayer) });
-  } else if(m==='crowd'){
+    S.grid.forEach(([la,lo,r])=>{const l=lv(r),s=soon(r);if(l>0||s)L.rectangle([[la-h,lo-h],[la+h,lo+h]],{stroke:false,fillColor:l>0?LV[l].c:SOON,fillOpacity:l>0?.2+l*.1:.25,interactive:false}).addTo(overLayer)});
+  }else if(m==='crowd'){
     S.crowd.forEach(s=>L.circleMarker([s.lat,s.lon],{radius:Math.min(8+s.n*2,30),color:'#fff',weight:2,fillColor:'#B4531A',fillOpacity:.85}).bindTooltip(ar(s.n)+' بالبر هنا',{direction:'top'}).addTo(overLayer));
   }
+  if(m!=='crowd')S.photos.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:7,color:'#fff',weight:2,fillColor:p.kind==='spring'?'#2F6B3A':p.kind==='flood'?'#B3261E':'#245A7A',fillOpacity:1})
+    .on('click',ev=>{L.DomEvent.stopPropagation(ev);viewPhoto(p)}).addTo(photoLayer));
   PLACES.forEach(p=>{
-    const n=crowdNear(p), col = m!=='crowd' ? placeColor(p.rain) : (n===0?'#F2C9A0':n<20?'#E08A3C':'#B4531A');
+    const n=crowdNear(p),col=m!=='crowd'?placeColor(p.rain):(n===0?'#F2C9A0':n<20?'#E08A3C':'#B4531A');
     L.circleMarker([p.lat,p.lon],{radius:p.i===S.sel?13:9,color:p.i===S.sel?'#2A1E14':'#fff',weight:3,fillColor:col,fillOpacity:1})
       .on('click',ev=>{L.DomEvent.stopPropagation(ev);pick(p.i)}).bindTooltip(p.n,{direction:'top',offset:[0,-8]}).addTo(markLayer);
   });
-  if(S.pt) L.circleMarker(S.pt,{radius:10,color:'#2A1E14',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(markLayer);
-  $('key').innerHTML = m==='spring'
-    ? LV.slice(1).reverse().map(l=>'<span><i style="background:'+l.c+'"></i>ربيع '+l.t+'</span>').join('')+'<span><i style="background:'+SOON+'"></i>مطر جديد: ربيع جاي</span><span>اضغط أي مكان تعرف ربيعه</span>'
-    : m==='sat' ? '<span><i style="background:#1E7B1E"></i>خضرة كثيرة</span><span><i style="background:#A8C66C"></i>خضرة خفيفة</span><span><i style="background:#D8C49A"></i>أرض جرداء</span><span>صورة أقمار ناسا</span>'
-    : '<span><i style="background:#B4531A"></i>زحمة</span><span><i style="background:#E08A3C"></i>متوسط</span><span><i style="background:#F2C9A0"></i>هادي</span><span>بالبر الحين: '+ar(S.crowdTotal||0)+'</span>';
+  if(S.pt)L.circleMarker(S.pt,{radius:10,color:'#2A1E14',weight:3,fillColor:'#fff',fillOpacity:1,interactive:false}).addTo(markLayer);
+  $('key').innerHTML=m==='spring'
+    ?LV.slice(1).reverse().map(l=>'<span><i style="background:'+l.c+'"></i>ربيع '+l.t+'</span>').join('')+'<span><i style="background:'+SOON+'"></i>مطر جديد: ربيع جاي</span>'+(S.photos.length?'<span><i style="background:#245A7A"></i>صور الناس</span>':'')
+    :m==='sat'?'<span><i style="background:#1E7B1E"></i>خضرة كثيرة</span><span><i style="background:#A8C66C"></i>خضرة خفيفة</span><span><i style="background:#D8C49A"></i>أرض جرداء</span><span>صورة أقمار ناسا</span>'
+    :'<span><i style="background:#B4531A"></i>زحمة</span><span><i style="background:#E08A3C"></i>متوسط</span><span><i style="background:#F2C9A0"></i>هادي</span><span>بالبر الحين: '+ar(S.crowdTotal||0)+'</span>';
 }
 function fillCard(name,area,r,n,lat,lon){
   $('pName').textContent=name;
   $('pArea').textContent=area+(r?' · مطر آخر ٥٥ يوم: '+ar(r.total)+' ملم'+(r.next>=2?' · متوقع مطر خلال ٣ أيام ('+ar(r.next)+' ملم)':''):'');
-  $('pSpring').textContent=springText(r); $('pRain').textContent=agoText(r);
-  $('pCrowd').textContent=crowdText(n); $('pDist').textContent=S.me?kmText(dist(S.me,[lat,lon])):'';
+  $('pSpring').textContent=springText(r);$('pRain').textContent=agoText(r);
+  $('pCrowd').textContent=crowdText(n);$('pDist').textContent=S.me?kmText(dist(S.me,[lat,lon])):'';
 }
-function pick(i){
-  S.sel=i; S.pt=null; const p=PLACES[i];
-  fillCard(p.n,p.a,p.rain,crowdNear(p),p.lat,p.lon);
-  draw(); if(map) map.panTo([p.lat,p.lon]);
+function pick(i){S.sel=i;S.pt=null;const p=PLACES[i];fillCard(p.n,p.a,p.rain,crowdNear(p),p.lat,p.lon);draw();if(map)map.panTo([p.lat,p.lon])}
+async function pointInfo(lat,lon,name){
+  S.sel=-2;S.pt=[lat,lon];S.ptName=name||'';draw();
+  const nm=name||'هالمكان اللي اخترته',near={lat,lon};
+  fillCard(nm,'نجيب مطره…',null,crowdNear(near),lat,lon);
+  try{const[r]=await fetchChunk([[lat,lon]]);if(S.pt&&S.pt[0]===lat)fillCard(nm,lat.toFixed(4)+'، '+lon.toFixed(4),r,crowdNear(near),lat,lon)}
+  catch(e){$('pArea').textContent='ما قدرنا نجيب المطر، تأكد من النت'}
 }
-// اضغط أي نقطة بالخريطة: نجيب مطرها بالضبط
-async function pointInfo(lat,lon){
-  S.sel=-2; S.pt=[lat,lon]; draw();
-  const near={lat,lon}; fillCard('هالمكان اللي اخترته','نجيب مطره…',null,crowdNear(near),lat,lon);
-  try{ const [r]=await fetchChunk([[lat,lon]]); if(S.pt&&S.pt[0]===lat) fillCard('هالمكان اللي اخترته',lat.toFixed(3)+'، '+lon.toFixed(3),r,crowdNear(near),lat,lon) }
-  catch(e){ $('pArea').textContent='ما قدرنا نجيب المطر، تأكد من النت' }
-}
-const selPos = () => S.sel===-2&&S.pt ? {lat:S.pt[0],lon:S.pt[1],n:'مكان على الخريطة',a:''} : S.sel>=0 ? PLACES[S.sel] : null;
+const selPos=()=>S.sel===-2&&S.pt?{lat:S.pt[0],lon:S.pt[1],n:S.ptName||'مكان على الخريطة',a:''}:S.sel>=0?PLACES[S.sel]:null;
 function openNav(lat,lon,walk){
   const g='google.navigation:q='+lat+','+lon+(walk?'&mode=w':'');
-  if(isApp && Android.openIntent(g)) return;
+  if(isApp&&Android.openIntent(g))return;
   const w='https://www.google.com/maps/dir/?api=1&destination='+lat+','+lon;
-  if(!(isApp && Android.openIntent(w))) location.href=w;
+  if(!(isApp&&Android.openIntent(w)))location.href=w;
 }
+function goMap(lat,lon,z,name){show('vMap');if(map)map.setView([lat,lon],z||11);pointInfo(lat,lon,name)}
 
-// ===== قائمة الأماكن =====
-function renderList(){
-  const q=$('q').value.trim();
-  const rows=PLACES.filter(p=>!q||p.n.includes(q)||p.a.includes(q)).map(p=>({p,l:lv(p.rain)+(soon(p.rain)?.5:0),d:S.me?dist(S.me,[p.lat,p.lon]):0}))
-    .sort((a,b)=>b.l-a.l||a.d-b.d);
-  $('list').innerHTML = rows.length ? rows.map(({p,d})=>'<button class="row" data-i="'+p.i+'"><span class="dot" style="background:'+placeColor(p.rain)+'"></span><span class="m"><b>'+p.n+'</b><span>الربيع '+springText(p.rain)+' · آخر مطر '+agoText(p.rain)+' · '+crowdText(crowdNear(p))+'</span></span><span class="k">'+(S.me?kmText(d):'')+'</span></button>').join('')
-    : '<div class="note">ما لقينا مكان بهالاسم</div>';
+// ===== أماكن البر من خريطة OpenStreetMap (جبال، أودية، نفود، آبار، قرى…) =====
+const TYPE={peak:'جبل',hill:'تل',valley:'وادي',wadi:'وادي',sand:'نفود',dune:'طعس',spring:'عين',water_well:'بئر',village:'قرية',hamlet:'هجرة',locality:'مكان',isolated_dwelling:'مكان',camp_site:'مخيم',viewpoint:'مطل',attraction:'معلم',picnic_site:'متنزه',cave_entrance:'كهف',rock:'صخرة',cliff:'جرف',stream:'شعيب',river:'وادي'};
+const TCOL={جبل:'#7A4E2D',تل:'#9C6B43',وادي:'#2F6FA8',شعيب:'#2F6FA8',نفود:'#D19A3A',طعس:'#D19A3A',عين:'#1F8FB0',بئر:'#1F8FB0',قرية:'#555',هجرة:'#555',مخيم:'#2F6B3A',مطل:'#8A3F10'};
+function ovQ(area){return '[out:json][timeout:25];('+
+  'node[name]["natural"~"^(peak|hill|valley|sand|dune|spring|cave_entrance|rock|cliff)$"]'+area+';'+
+  'node[name]["man_made"="water_well"]'+area+';node[name]["place"~"^(village|hamlet|locality|isolated_dwelling)$"]'+area+';'+
+  'node[name]["tourism"~"^(camp_site|viewpoint|attraction|picnic_site)$"]'+area+';'+
+  'way[name]["natural"~"^(valley|sand|dune)$"]'+area+';way[name]["waterway"~"^(wadi|stream|river)$"]'+area+';);out center 400;'}
+async function overpass(q){
+  const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),headers:{'Content-Type':'application/x-www-form-urlencoded'}});
+  if(!r.ok)throw 0;const j=await r.json();const seen=new Set();
+  return (j.elements||[]).map(e=>{const t=e.tags||{},la=e.lat??e.center?.lat,lo=e.lon??e.center?.lon;
+    const k=t.natural||t.man_made||t.place||t.tourism||t.waterway;return {n:t['name:ar']||t.name,ty:TYPE[k]||'مكان',lat:la,lon:lo}})
+    .filter(p=>p.lat&&p.n&&!seen.has(p.n+p.ty)&&seen.add(p.n+p.ty));
 }
-$('list').onclick=e=>{const b=e.target.closest('.row');if(!b)return;show('vMap');pick(+b.dataset.i);if(map)map.setView([PLACES[+b.dataset.i].lat,PLACES[+b.dataset.i].lon],9)};
-$('q').oninput=renderList;
+let poiT=0,poiBusy=false;
+async function loadPois(){
+  clearTimeout(poiT);poiT=setTimeout(async()=>{
+    if(!map||poiBusy)return;if(map.getZoom()<9){poiLayer.clearLayers();msg('قرّب الخريطة أكثر عشان تطلع أسماء الأماكن');return}
+    const b=map.getBounds(),area='('+[b.getSouth(),b.getWest(),b.getNorth(),b.getEast()].map(v=>v.toFixed(3)).join(',')+')';
+    poiBusy=true;
+    try{const ps=await overpass(ovQ(area));poiLayer.clearLayers();
+      ps.forEach(p=>L.circleMarker([p.lat,p.lon],{radius:6,color:'#fff',weight:2,fillColor:TCOL[p.ty]||'#444',fillOpacity:1})
+        .bindTooltip(p.ty+': '+esc(p.n),{direction:'top'}).on('click',ev=>{L.DomEvent.stopPropagation(ev);pointInfo(p.lat,p.lon,p.ty+' '+p.n)}).addTo(poiLayer));
+      if(!ps.length)msg('ما فيه أماكن مسمّاة هنا')}
+    catch(e){msg('ما قدرنا نجيب الأماكن، جرّب بعد شوي')}
+    poiBusy=false;
+  },900);
+}
+$('bPois').onclick=()=>{S.pois=!S.pois;$('bPois').classList.toggle('on',S.pois);if(S.pois)loadPois();else poiLayer.clearLayers()};
+
+// ===== قائمة الأماكن والبحث =====
+let searchRes=[],nearRes=null;
+function rowHtml(i,col,title,sub,k){return '<button class="row" data-r="'+i+'"><span class="dot" style="background:'+col+'"></span><span class="m"><b>'+esc(title)+'</b><span>'+esc(sub)+'</span></span><span class="k">'+esc(k||'')+'</span></button>'}
+let rowsData=[];
+function renderList(){
+  const q=$('q').value.trim();rowsData=[];let h='';
+  if(nearRes&&!q){
+    h+='<div class="label">القريب منك ('+ar(nearRes.length)+')</div>';
+    nearRes.forEach(p=>{rowsData.push(p);h+=rowHtml(rowsData.length-1,TCOL[p.ty]||'#444',p.n,p.ty,S.me?kmText(dist(S.me,[p.lat,p.lon])):'')});
+  }
+  const loc=PLACES.filter(p=>!q||p.n.includes(q)||p.a.includes(q)).map(p=>({p,l:lv(p.rain)+(soon(p.rain)?.5:0),d:S.me?dist(S.me,[p.lat,p.lon]):0})).sort((a,b)=>b.l-a.l||a.d-b.d);
+  if(loc.length){h+='<div class="label">أماكن البر المشهورة: مرتبة حسب الربيع</div>';
+    loc.forEach(({p,d})=>{rowsData.push({lat:p.lat,lon:p.lon,n:p.n,place:p.i});h+=rowHtml(rowsData.length-1,placeColor(p.rain),p.n,'الربيع '+springText(p.rain)+' · آخر مطر '+agoText(p.rain)+' · '+crowdText(crowdNear(p)),S.me?kmText(d):'')})}
+  if(q&&searchRes.length){h+='<div class="label">من الخريطة</div>';
+    searchRes.forEach(p=>{rowsData.push(p);h+=rowHtml(rowsData.length-1,'#444',p.n,p.ty,S.me?kmText(dist(S.me,[p.lat,p.lon])):'')})}
+  if(!h)h='<div class="note">'+(q?'ندوّر…':'')+'</div>';
+  $('list').innerHTML=h;
+}
+$('list').onclick=e=>{const b=e.target.closest('.row');if(!b)return;const p=rowsData[+b.dataset.r];if(p.place!=null){show('vMap');pick(p.place);map&&map.setView([p.lat,p.lon],9)}else goMap(p.lat,p.lon,13,p.ty?p.ty+' '+p.n:p.n)};
+let qT=0;
+$('q').oninput=()=>{renderList();clearTimeout(qT);const q=$('q').value.trim();if(q.length<2){searchRes=[];return}
+  qT=setTimeout(async()=>{try{const j=await getJ('https://nominatim.openstreetmap.org/search?format=json&countrycodes=sa&accept-language=ar&limit=20&q='+encodeURIComponent(q));
+    searchRes=j.map(x=>({n:x.name||x.display_name.split(/[,،]/)[0],ty:(x.display_name||'').split(/[,،]/).slice(1,3).join('،'),lat:+x.lat,lon:+x.lon}));renderList()}catch(e){}},650)};
+$('bNear').onclick=async()=>{if(!S.me)return msg('ننتظر موقعك… تأكد إن الموقع شغال');$('bNear').textContent='ندوّر…';
+  try{const ps=await overpass(ovQ('(around:30000,'+S.me[0].toFixed(4)+','+S.me[1].toFixed(4)+')'));nearRes=ps.sort((a,b)=>dist(S.me,[a.lat,a.lon])-dist(S.me,[b.lat,b.lon])).slice(0,150);$('q').value='';renderList();if(!ps.length)msg('ما لقينا أماكن مسمّاة قريبة منك')}
+  catch(e){msg('ما قدرنا نجيب الأماكن، تأكد من النت')}$('bNear').textContent='القريب مني'};
+
+// ===== الطقس الكامل =====
+const WC=c=>c===0?'صحو':c<=2?'غائم جزئياً':c===3?'غائم':c<=48?'ضباب':c<=57?'رذاذ':c<=67?'مطر':c<=77?'ثلج':c<=82?'زخات مطر':'عاصفة رعدية';
+const DIR=['شمالية','شمالية شرقية','شرقية','جنوبية شرقية','جنوبية','جنوبية غربية','غربية','شمالية غربية'];
+const dustT=v=>v<60?null:v<150?['غبار خفيف','d']:v<400?['غبار','d']:['غبار كثيف','bad'];
+async function loadWx(lat,lon,title){
+  S.wxAt=[lat,lon];$('wxTitle').textContent=title;$('days').innerHTML='<div class="note">نجيب الطقس…</div>';
+  try{
+    const ll='latitude='+lat.toFixed(3)+'&longitude='+lon.toFixed(3);
+    const[f,a]=await Promise.all([
+      getJ('https://api.open-meteo.com/v1/forecast?'+ll+'&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant&hourly=visibility&forecast_days=7&timezone=Asia%2FRiyadh'),
+      getJ('https://air-quality-api.open-meteo.com/v1/air-quality?'+ll+'&hourly=dust&forecast_days=5&timezone=Asia%2FRiyadh').catch(()=>null)]);
+    const d=f.daily,vis={},dust={};
+    (f.hourly?.time||[]).forEach((t,i)=>{const k=t.slice(0,10),v=f.hourly.visibility[i];if(v!=null)vis[k]=Math.min(vis[k]??1e9,v)});
+    (a?.hourly?.time||[]).forEach((t,i)=>{const k=t.slice(0,10),v=a.hourly.dust[i];if(v!=null)dust[k]=Math.max(dust[k]??0,v)});
+    $('days').innerHTML=d.time.map((t,i)=>{
+      const dn=i===0?'اليوم':i===1?'بكرة':new Date(t+'T12:00').toLocaleDateString('ar-SA',{weekday:'long'});
+      const mm=d.precipitation_sum[i]||0,pp=d.precipitation_probability_max[i]||0,ds=dustT(dust[t]??0),vk=vis[t]!=null?vis[t]/1000:null;
+      const tags=[];
+      if(mm>=0.5||pp>=30)tags.push('<span class="tag r">مطر '+ar(Math.round(mm*10)/10)+' ملم · '+ar(pp)+'٪</span>');
+      if(mm>=20)tags.push('<span class="tag bad">احتمال سيول</span>');
+      tags.push('<span class="tag">رياح '+DIR[Math.round((d.wind_direction_10m_dominant[i]||0)/45)%8]+' '+ar(Math.round(d.wind_speed_10m_max[i]))+' كم/س · هبّات '+ar(Math.round(d.wind_gusts_10m_max[i]))+'</span>');
+      if(ds)tags.push('<span class="tag '+ds[1]+'">'+ds[0]+'</span>');
+      if(vk!=null)tags.push('<span class="tag'+(vk<3?' bad':'')+'">الرؤية '+(vk>=10?'ممتازة':ar(Math.round(vk*10)/10)+' كم')+'</span>');
+      return '<div class="day"><span class="n">'+dn+'</span><span class="w">'+WC(d.weather_code[i])+'</span><span class="tt">'+ar(Math.round(d.temperature_2m_max[i]))+'° / '+ar(Math.round(d.temperature_2m_min[i]))+'°</span><div class="tg">'+tags.join('')+'</div></div>'}).join('');
+  }catch(e){$('days').innerHTML='<div class="note">ما قدرنا نجيب الطقس، تأكد من النت</div>'}
+  renderPhotos();
+}
+$('wxMine').onclick=()=>{if(S.me)loadWx(S.me[0],S.me[1],'طقس موقعك');else msg('ننتظر موقعك…')};
+$('bWx').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');show('vWx');loadWx(p.lat,p.lon,'طقس '+p.n)};
+// التنبيهات
+$('alertSw').checked=hasBR&&BR.alertOn();
+$('alertSw').onchange=()=>{if(!hasBR){$('alertSw').checked=false;return msg('التنبيهات تشتغل داخل التطبيق بس')}
+  const at=S.wxAt||S.me;if(!at){$('alertSw').checked=false;return msg('ننتظر موقعك…')}
+  BR.setAlert($('alertSw').checked,at[0],at[1]);msg($('alertSw').checked?'بننبهك إذا فيه مطر أو سيول متوقعة هنا':'وقفنا التنبيهات')};
+
+// ===== صور الناس =====
+const KIND={rain:'مطر',flood:'سيل',spring:'ربيع'};
+async function loadPhotos(){try{const j=await getJ(API+'barri-photos?dev='+myDev());S.photos=j.photos||[]}catch(e){S.photos=[]}draw();renderPhotos()}
+function renderPhotos(){
+  const at=S.wxAt||S.me;
+  const ps=S.photos.map(p=>({p,d:at?dist(at,[p.lat,p.lon]):0})).filter(x=>!at||x.d<600).sort((a,b)=>a.d-b.d).slice(0,40);
+  $('photos').innerHTML=ps.length?ps.map(({p,d})=>'<button class="row" data-ph="'+p.id+'"><span class="dot" style="background:'+(p.kind==='spring'?'#2F6B3A':p.kind==='flood'?'#B3261E':'#245A7A')+'"></span><span class="m"><b>'+KIND[p.kind]+(p.note?': '+esc(p.note):'')+'</b><span>'+agoT(Date.now()-p.t)+'</span></span><span class="k">'+(at?kmText(d):'')+'</span></button>').join('')
+    :'<div class="note">ما فيه صور قريبة للحين. كن أول واحد يرسل!</div>';
+}
+$('photos').onclick=e=>{const b=e.target.closest('[data-ph]');if(b)viewPhoto(S.photos.find(p=>p.id==b.dataset.ph))};
+let viewing=null;
+async function viewPhoto(p){if(!p)return;viewing=p;$('vwTitle').textContent=KIND[p.kind];$('vwImg').src='';$('vwInfo').textContent=(p.note||'')+' · '+agoT(Date.now()-p.t)+(S.me?' · يبعد '+kmText(dist(S.me,[p.lat,p.lon])):'');
+  $('vwDel').style.display=p.mine?'':'none';$('vwRep').style.display=p.mine?'none':'';openSheet('viewBack');
+  try{const j=await getJ(API+'barri-photos?id='+p.id);if(viewing===p)$('vwImg').src=j.img}catch(e){msg('ما قدرنا نجيب الصورة')}}
+$('vwGo').onclick=()=>{if(viewing){$('viewBack').classList.remove('on');goMap(viewing.lat,viewing.lon,12,'صورة '+KIND[viewing.kind])}};
+$('vwRep').onclick=async()=>{if(!viewing)return;await post('barri-photos',{act:'report',id:viewing.id,dev:myDev()}).catch(()=>{});$('viewBack').classList.remove('on');msg('وصل البلاغ، شكراً')};
+$('vwDel').onclick=async()=>{if(!viewing)return;await post('barri-photos',{act:'delete',id:viewing.id,dev:myDev()}).catch(()=>{});$('viewBack').classList.remove('on');loadPhotos();msg('انحذفت')};
+let upData=null,upKind='rain';
+$('bPhoto').onclick=()=>{if(!S.me)return msg('ننتظر موقعك… لازم الموقع شغال عشان نعرف وين الصورة');$('photoIn').click()};
+$('photoIn').onchange=()=>{const f=$('photoIn').files[0];$('photoIn').value='';if(!f)return;const img=new Image();
+  img.onload=()=>{const k=Math.min(1,1100/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    let q=.7;upData=c.toDataURL('image/jpeg',q);while(upData.length>420000&&q>.3){q-=.1;upData=c.toDataURL('image/jpeg',q)}
+    $('upImg').src=upData;openSheet('upBack');URL.revokeObjectURL(img.src)};
+  img.onerror=()=>msg('ما قدرنا نفتح الصورة');img.src=URL.createObjectURL(f)};
+$('upKind').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;upKind=b.dataset.k;$('upKind').querySelectorAll('button').forEach(x=>x.classList.toggle('alt',x!==b))};
+$('upSend').onclick=async()=>{if(!upData||!S.me)return;$('upSend').textContent='نرسل…';
+  try{const j=await post('barri-photos',{dev:myDev(),kind:upKind,note:$('upNote').value,lat:S.me[0],lon:S.me[1],img:upData});
+    if(!j.ok)throw j.msg;$('upBack').classList.remove('on');$('upNote').value='';msg('وصلت صورتك، شكراً ✅');loadPhotos()}
+  catch(e){msg(typeof e==='string'?e:'ما قدرنا نرسل، تأكد من النت')}$('upSend').textContent='أرسل'};
+
+// ===== الأدوات: بدون نت =====
+async function offInfo(){try{const n=await idb('tiles','readonly',s=>s.count());$('offInfo').textContent='المحفوظ بجوالك: '+ar(n||0)+' قطعة خريطة'}catch(e){$('offInfo').textContent='التخزين مو متاح'}}
+const lon2x=(lo,z)=>Math.floor((lo+180)/360*2**z), lat2y=(la,z)=>Math.floor((1-Math.log(Math.tan(rad(la))+1/Math.cos(rad(la)))/Math.PI)/2*2**z);
+$('bSaveArea').onclick=async()=>{
+  if(!map)return;const lyr=bases[baseIx][1],b=map.getBounds(),z0=Math.max(map.getZoom(),6),zMax=Math.min(z0+3,lyr.options.maxNativeZoom||lyr.options.maxZoom);
+  const list=[];for(let z=z0;z<=zMax;z++){const x0=lon2x(b.getWest(),z),x1=lon2x(b.getEast(),z),y0=lat2y(b.getNorth(),z),y1=lat2y(b.getSouth(),z);
+    for(let x=x0;x<=x1;x++)for(let y=y0;y<=y1;y++)list.push([z,x,y])}
+  if(list.length>1500)return msg('المنطقة كبيرة. قرّب الخريطة على المكان اللي بتروح له وجرّب مرة ثانية',4500);
+  const go=await ask('نحفظ هالمنطقة؟',ar(list.length)+' قطعة من شكل «'+bases[baseIx][0]+'». تاخذ شوي حسب سرعة النت.');if(!go)return;
+  $('offProg').style.display='';let done=0,fail=0;const bar=$('offProg').firstElementChild;
+  const work=async()=>{while(list.length){const[z,x,y]=list.pop(),key=lyr.barriId+'/'+z+'/'+x+'/'+y;
+    if(!(await tileGet(key))){try{const r=await fetch(lyr.getTileUrl({x,y,z}));if(!r.ok)throw 0;await tilePut(key,await r.blob())}catch(e){fail++}}
+    done++;bar.style.width=(100*done/(done+list.length))+'%'}};
+  await Promise.all([work(),work(),work(),work()]);
+  $('offProg').style.display='none';offInfo();msg(fail>done/2?'ما انحفظت أغلب القطع. جرّب شكل خريطة ثاني':'انحفظت المنطقة ✅ تشتغل بدون نت',4000);
+};
+$('bClearTiles').onclick=async()=>{if(!await ask('نمسح كل الخرائط المحفوظة؟','بترجع تنحفظ وأنت تتصفح'))return;await idb('tiles','readwrite',s=>s.clear()).catch(()=>{});offInfo();msg('انمسحت')};
+$('bTools').onclick=()=>{offInfo();renderTracks();renderImports();openSheet('toolsBack')};
+
+// ===== تسجيل المشوار =====
+const trackDist=pts=>pts.reduce((a,p,i)=>i?a+dist(pts[i-1],p):0,0);
+function recUI(){const r=S.rec;$('recBar').style.display=r?'flex':'none';$('bRec').textContent=r?'وقّف التسجيل':'ابدأ التسجيل';
+  if(r)$('recTxt').textContent='نسجّل · '+kmText(trackDist(r.pts))+' · '+ar(Math.round((Date.now()-r.t0)/60000))+' دقيقة'}
+function startRec(){S.rec={t0:Date.now(),pts:S.me?[S.me.slice()]:[]};if(map){recLine&&recLine.remove();recLine=L.polyline(S.rec.pts,{color:'#B3261E',weight:5}).addTo(map)}recUI();$('toolsBack').classList.remove('on');msg('بدأ التسجيل. خل التطبيق مفتوح')}
+async function stopRec(){const r=S.rec;S.rec=null;recUI();if(!r||r.pts.length<2){recLine&&recLine.remove();return msg('المشوار قصير، ما انحفظ')}
+  const list=(await kvGet('tracks'))||[];const d=new Date(r.t0);
+  list.unshift({id:Date.now(),name:'مشوار '+d.toLocaleDateString('ar-SA')+' '+d.toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'}),t0:r.t0,t1:Date.now(),pts:r.pts.map(p=>[+p[0].toFixed(6),+p[1].toFixed(6)])});
+  await kvPut('tracks',list.slice(0,50));recLine&&recLine.remove();msg('انحفظ المشوار: '+kmText(trackDist(r.pts)))}
+$('bRec').onclick=()=>S.rec?stopRec():startRec();$('recStop').onclick=stopRec;
+async function renderTracks(){const list=(await kvGet('tracks'))||[];
+  $('tracks').innerHTML=list.length?list.map(t=>'<div class="member"><span><b>'+esc(t.name)+'</b><br><span class="sub">'+kmText(trackDist(t.pts))+' · '+ar(Math.round((t.t1-t.t0)/60000))+' دقيقة</span></span><span class="acts" style="flex:none"><button class="alt" data-tv="'+t.id+'">عرض</button><button class="alt" data-tb="'+t.id+'">رجعني</button><button class="alt" data-tg="'+t.id+'">ملف</button><button class="alt" data-td="'+t.id+'">×</button></span></div>').join(''):'<div class="note">ما فيه مشاوير محفوظة</div>'}
+$('tracks').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const list=(await kvGet('tracks'))||[];const id=+(b.dataset.tv||b.dataset.tb||b.dataset.tg||b.dataset.td),t=list.find(x=>x.id===id);if(!t)return;
+  if(b.dataset.td){if(await ask('نحذف المشوار؟'))await kvPut('tracks',list.filter(x=>x.id!==id));return renderTracks()}
+  if(b.dataset.tg){const g='<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Barri - Abu Nawaf"><trk><name>'+esc(t.name)+'</name><trkseg>'+t.pts.map(p=>'<trkpt lat="'+p[0]+'" lon="'+p[1]+'"/>').join('')+'</trkseg></trk></gpx>';
+    if(isApp)Android.saveAs('barri-'+t.id+'.gpx',g);else msg('حفظ الملف يشتغل داخل التطبيق');return}
+  $('toolsBack').classList.remove('on');show('vMap');trackLayer.clearLayers();
+  const line=L.polyline(t.pts,{color:'#6A3FA0',weight:5}).addTo(trackLayer);L.circleMarker(t.pts[0],{radius:9,color:'#fff',weight:3,fillColor:'#2F6B3A',fillOpacity:1}).bindTooltip('البداية',{permanent:true,direction:'top'}).addTo(trackLayer);
+  map.fitBounds(line.getBounds(),{padding:[30,30]});
+  if(b.dataset.tb){S.target={n:'بداية المشوار',lat:t.pts[0][0],lon:t.pts[0][1]};msg('السهم البرتقالي بالبوصلة يأشر على بداية مشوارك. امشِ على الخط البنفسجي',4500)}
+};
+
+// ===== فتح ملفات الخرائط =====
+function parseFile(name,text){
+  const g=L.featureGroup();
+  if(/^\s*[\[{]/.test(text)){L.geoJSON(JSON.parse(text),{style:{color:'#6A3FA0',weight:4},pointToLayer:(f,ll)=>L.circleMarker(ll,{radius:7,color:'#fff',weight:2,fillColor:'#6A3FA0',fillOpacity:1}),onEachFeature:(f,l)=>{const n=f.properties&&(f.properties.name||f.properties.title);if(n)l.bindTooltip(esc(n))}}).addTo(g);return g}
+  const x=new DOMParser().parseFromString(text,'application/xml');if(x.querySelector('parsererror'))throw 0;
+  const pts=(els)=>[...els].map(p=>[+p.getAttribute('lat'),+p.getAttribute('lon')]).filter(p=>p[0]);
+  x.querySelectorAll('trkseg').forEach(s=>{const p=pts(s.querySelectorAll('trkpt'));if(p.length>1)L.polyline(p,{color:'#6A3FA0',weight:4}).addTo(g)});
+  x.querySelectorAll('rte').forEach(s=>{const p=pts(s.querySelectorAll('rtept'));if(p.length>1)L.polyline(p,{color:'#6A3FA0',weight:4,dashArray:'8 6'}).addTo(g)});
+  x.querySelectorAll('wpt').forEach(w=>{const n=w.querySelector('name');L.circleMarker([+w.getAttribute('lat'),+w.getAttribute('lon')],{radius:7,color:'#fff',weight:2,fillColor:'#6A3FA0',fillOpacity:1}).bindTooltip(esc(n?n.textContent:'نقطة')).addTo(g)});
+  const kc=s=>s.trim().split(/\s+/).map(c=>c.split(',').map(Number)).filter(c=>c.length>=2&&!isNaN(c[1])).map(c=>[c[1],c[0]]);
+  x.querySelectorAll('Placemark').forEach(pm=>{const n=pm.querySelector('name');const tip=esc(n?n.textContent:'');
+    pm.querySelectorAll('Point coordinates').forEach(c=>{const p=kc(c.textContent)[0];if(p){const m=L.circleMarker(p,{radius:7,color:'#fff',weight:2,fillColor:'#6A3FA0',fillOpacity:1}).addTo(g);if(tip)m.bindTooltip(tip)}});
+    pm.querySelectorAll('LineString coordinates').forEach(c=>{const p=kc(c.textContent);if(p.length>1){const l=L.polyline(p,{color:'#6A3FA0',weight:4}).addTo(g);if(tip)l.bindTooltip(tip)}});
+    pm.querySelectorAll('Polygon outerBoundaryIs coordinates').forEach(c=>{const p=kc(c.textContent);if(p.length>2)L.polygon(p,{color:'#6A3FA0',weight:2}).addTo(g)})});
+  if(!g.getLayers().length)throw 0;return g;
+}
+const shown={};
+async function renderImports(){const list=(await kvGet('files'))||[];
+  $('imports').innerHTML=list.length?list.map(f=>'<div class="member"><span><b>'+esc(f.name)+'</b></span><span class="acts" style="flex:none"><button class="alt" data-fv="'+f.id+'">'+(shown[f.id]?'إخفاء':'عرض')+'</button><button class="alt" data-fd="'+f.id+'">×</button></span></div>').join(''):''}
+function showFile(f){try{const g=parseFile(f.name,f.text);g.addTo(importLayer);shown[f.id]=g;return g}catch(e){msg('ما قدرنا نقرأ الملف «'+f.name+'». يدعم GPX و KML و GeoJSON بس');return null}}
+$('bImport').onclick=()=>$('fileIn').click();
+$('fileIn').onchange=()=>{const f=$('fileIn').files[0];$('fileIn').value='';if(!f)return;if(f.size>8e6)return msg('الملف كبير مرة');
+  if(/\.(mbtiles|obf|sqlitedb|kmz)$/i.test(f.name))return msg('هالنوع ما ندعمه للحين. افتح GPX أو KML أو GeoJSON',4500);
+  const rd=new FileReader();rd.onload=async()=>{const item={id:Date.now(),name:f.name,text:String(rd.result)};const g=showFile(item);if(!g)return;
+    const list=(await kvGet('files'))||[];list.unshift(item);await kvPut('files',list.slice(0,30));$('toolsBack').classList.remove('on');show('vMap');map.fitBounds(g.getBounds(),{padding:[30,30],maxZoom:14});msg('انفتح الملف ✅')};rd.readAsText(f)};
+$('imports').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const list=(await kvGet('files'))||[];const id=+(b.dataset.fv||b.dataset.fd),f=list.find(x=>x.id===id);if(!f)return;
+  if(b.dataset.fd){if(!await ask('نحذف الملف؟'))return;if(shown[id]){importLayer.removeLayer(shown[id]);delete shown[id]}await kvPut('files',list.filter(x=>x.id!==id));return renderImports()}
+  if(shown[id]){importLayer.removeLayer(shown[id]);delete shown[id];renderImports()}else{const g=showFile(f);if(g){$('toolsBack').classList.remove('on');show('vMap');map.fitBounds(g.getBounds(),{padding:[30,30],maxZoom:14})}}};
+
+// ===== غرفة الرحلة =====
+$('myName').value=ls.get('barriName')||'';
+let roomT=0,lastEv=0,locT=0,playQ=[],playing=false;
+function roomUI(){const r=S.room;$('tripOut').style.display=r?'none':'flex';$('tripIn').style.display=r?'flex':'none';if(r)$('roomCode').textContent=r.code}
+async function roomPost(act,extra){const b=Object.assign({act,code:S.room?S.room.code:'',dev:myDev(),name:ls.get('barriName')||'بدون اسم'},S.me?{lat:S.me[0],lon:S.me[1]}:{},extra||{});return post('barri-room',b)}
+async function enterRoom(act,code){
+  const nm=$('myName').value.trim();if(!nm)return msg('اكتب اسمك أول');ls.set('barriName',nm);
+  try{const j=await post('barri-room',Object.assign({act,code,dev:myDev(),name:nm},S.me?{lat:S.me[0],lon:S.me[1]}:{}));if(!j.ok)return msg(j.msg||'ما قدرنا ندخل');
+    S.room={code:j.code};ls.set('barriRoom',S.room);lastEv=0;roomUI();await pollRoom(true);hasBR&&BR.setRoom(j.code,myDev(),lastEv);
+    if(hasBR&&!BR.hasMic())BR.askMic();msg(act==='create'?'سوّينا الغرفة. أرسل الكود لربعك':'دخلت الغرفة ✅')}
+  catch(e){msg('ما قدرنا نوصل، تأكد من النت')}
+}
+$('bCreate').onclick=()=>enterRoom('create','');
+$('bJoin').onclick=()=>{const c=$('joinCode').value.replace(/\D/g,'');if(c.length!==6)return msg('الكود ٦ أرقام');enterRoom('join',c)};
+$('bLeave').onclick=async()=>{if(!await ask('تطلع من الغرفة؟'))return;try{await roomPost('leave')}catch(e){}S.room=null;ls.set('barriRoom',null);hasBR&&BR.setRoom('','',0);roomLayer.clearLayers();roomUI()};
+$('bShareRoom').onclick=()=>{const t='تعال غرفة رحلتنا في تطبيق برّي 🏕️\nالكود: '+S.room.code;if(isApp)Android.share(t);else msg(t)};
+async function pollRoom(first){
+  if(!S.room)return;
+  try{
+    if(Date.now()-locT>20000&&S.me){locT=Date.now();roomPost('loc').catch(()=>{})}
+    const j=await getJ(API+'barri-room?code='+S.room.code+'&since='+lastEv);if(!j.ok)return;
+    const me=myDev().slice(-6);
+    $('memCount').textContent='الموجودين ('+ar(j.members.length)+')';
+    $('members').innerHTML=j.members.map(m=>'<div class="member"><span><b>'+esc(m.name)+(m.id===me?' (أنت)':'')+'</b><br><span class="sub">'+(m.ago<90?'متصل الحين':agoT(m.ago*1000))+'</span></span><span class="k">'+(S.me&&m.lat!=null&&m.id!==me?kmText(dist(S.me,[m.lat,m.lon])):'')+'</span></div>').join('');
+    if(map){roomLayer.clearLayers();j.members.forEach(m=>{if(m.lat==null||m.id===me)return;L.circleMarker([m.lat,m.lon],{radius:9,color:'#fff',weight:3,fillColor:'#B4531A',fillOpacity:1}).bindTooltip(esc(m.name),{permanent:true,direction:'top',className:'lbl'}).addTo(roomLayer)})}
+    j.events.forEach(e=>{lastEv=Math.max(lastEv,e.id);if(first||e.from===me)return;
+      if(e.kind==='sos')sosIn(e);else if(e.kind==='voice'){playQ.push(e);playNext()}});
+    if(first&&hasBR)BR.setRoom(S.room.code,myDev(),lastEv);
+  }catch(e){}
+}
+async function playNext(){if(playing||!playQ.length||!hasBR)return;playing=true;const e=playQ.shift();
+  try{const j=await getJ(API+'barri-room?code='+S.room.code+'&voice='+e.id);if(j.audio){$('pttNote').textContent=e.name+' يتكلم…';BR.play(j.audio);await sleep(Math.min(31000,1200+j.audio.length/4))}}catch(x){}
+  $('pttNote').textContent='ارفع إصبعك وتوصل رسالتك للكل. الرسائل الجاية تشتغل لحالها.';playing=false;playNext()}
+let recOn=false,recT0=0;
+$('ptt').addEventListener('pointerdown',e=>{e.preventDefault();try{$('ptt').setPointerCapture(e.pointerId)}catch(x){}if(!hasBR)return msg('الصوت يشتغل داخل التطبيق بس');if(!BR.hasMic()){BR.askMic();return msg('وافق على المايك وجرّب مرة ثانية')}
+  if(BR.startRec()){recOn=true;recT0=Date.now();$('ptt').classList.add('rec');$('ptt').textContent='يسجّل… ارفع إصبعك وترسل';navigator.vibrate&&navigator.vibrate(40)}});
+async function pttUp(){if(!recOn)return;recOn=false;$('ptt').classList.remove('rec');$('ptt').textContent='اضغط مطوّل وتكلم';const b=BR.stopRec();
+  if(Date.now()-recT0<700||!b)return msg('اضغط مطوّل وأنت تتكلم');
+  try{const j=await roomPost('voice',{audio:b});msg(j.ok?'وصلت رسالتك 🎙️':(j.msg||'ما وصلت'))}catch(e){msg('ما وصلت، تأكد من النت')}}
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('ptt').addEventListener(ev,pttUp));
+$('sosB').onclick=async()=>{if(!await ask('ترسل استغاثة؟','يوصل كل اللي بالغرفة تنبيه ومكانك الحين'))return;
+  try{const j=await roomPost('sos');msg(j.ok?'وصلت الاستغاثة للكل 🆘':'ما وصلت، جرّب مرة ثانية')}catch(e){msg('ما وصلت، تأكد من النت')}};
+let sosAt=null;
+function sosIn(e){sosAt=e;$('sosTxt').textContent='🆘 استغاثة من '+e.name+(S.me&&e.lat!=null?' · يبعد '+kmText(dist(S.me,[e.lat,e.lon])):'');$('sosBanner').style.display='flex';
+  navigator.vibrate&&navigator.vibrate([400,200,400,200,800]);hasBR&&BR.notify('🆘 نداء استغاثة من '+e.name,'شوف مكانه في برّي');
+  try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.5,1,1.5].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.value=.3;o.start(A.currentTime+t);o.stop(A.currentTime+t+.3)})}catch(x){}}
+$('sosOk').onclick=()=>$('sosBanner').style.display='none';
+$('sosSee').onclick=()=>{$('sosBanner').style.display='none';if(sosAt&&sosAt.lat!=null){S.target={n:'مكان الاستغاثة',lat:sosAt.lat,lon:sosAt.lon};goMap(sosAt.lat,sosAt.lon,13,'استغاثة: '+sosAt.name)}};
+setInterval(()=>{if(S.room&&!document.hidden)pollRoom(false)},4000);
 
 // ===== البوصلة والسيارة =====
 function compassDraw(){
-  const h=S.heading||0; $('rose').setAttribute('transform','rotate('+(-h)+' 120 120)');
-  if(S.me){ const qb=bearing(S.me,KAABA); $('qibla').setAttribute('transform','rotate('+qb+' 120 120)'); $('qText').textContent='القبلة: '+ar(Math.round(qb))+'° من الشمال' }
-  const car=ls.get('barriCar');
-  $('bCar').textContent=car?'احفظ مكاني الجديد للسيارة':'احفظ مكان سيارتي'; $('bCarGo').style.display=car?'block':'none';
-  if(car && S.me){ const d=dist(S.me,car), b=bearing(S.me,car); $('carBox').style.display='block'; $('carBox').textContent='سيارتك تبعد '+kmText(d); $('carArrow').style.display=''; $('carArrow').setAttribute('transform','rotate('+b+' 120 120)') }
-  else { $('carBox').style.display=car?'block':'none'; if(car) $('carBox').textContent='مكان سيارتك محفوظ'; $('carArrow').style.display='none' }
-  if(map && car){ if(!carMark) carMark=L.circleMarker(car,{radius:9,color:'#fff',weight:3,fillColor:'#2A1E14',fillOpacity:1}).bindTooltip('سيارتي').addTo(map); carMark.setLatLng(car) }
-  $('headText').textContent = S.heading===null ? 'جوالك ما عطانا اتجاه البوصلة. السهم الأخضر يأشر على القبلة إذا كان أعلى الجوال على الشمال.' : 'لف الجوال لين يصير السهم الأخضر فوق. السهم البرتقالي يأشر على سيارتك.';
+  const h=S.heading||0;$('rose').setAttribute('transform','rotate('+(-h)+' 120 120)');
+  if(S.me){const qb=bearing(S.me,KAABA);$('qibla').setAttribute('transform','rotate('+qb+' 120 120)');$('qText').textContent='القبلة: '+ar(Math.round(qb))+'° من الشمال'}
+  const car=ls.get('barriCar'),tg=S.target?[S.target.lat,S.target.lon]:car,tn=S.target?S.target.n:'سيارتك';
+  $('bCar').textContent=car?'احفظ مكاني الجديد للسيارة':'احفظ مكان سيارتي';$('bCarGo').style.display=tg?'block':'none';$('bCarGo').textContent=S.target?'وديني لـ'+tn:'وديني لسيارتي';
+  if(tg&&S.me){$('carBox').style.display='block';$('carBox').textContent=tn+' تبعد '+kmText(dist(S.me,tg));$('carArrow').style.display='';$('carArrow').setAttribute('transform','rotate('+bearing(S.me,tg)+' 120 120)')}
+  else{$('carBox').style.display=tg?'block':'none';if(tg)$('carBox').textContent=tn+' محفوظ';$('carArrow').style.display='none'}
+  if(map&&car){if(!carMark)carMark=L.circleMarker(car,{radius:9,color:'#fff',weight:3,fillColor:'#2A1E14',fillOpacity:1}).bindTooltip('سيارتي').addTo(map);carMark.setLatLng(car)}
+  $('headText').textContent=S.heading===null?'جوالك ما عطانا اتجاه البوصلة. السهم الأخضر يأشر على القبلة إذا كان أعلى الجوال على الشمال.':'لف الجوال لين يصير السهم الأخضر فوق. السهم البرتقالي يأشر على '+tn+'.';
 }
-function onOri(e){
-  let h=null;
-  if(e.webkitCompassHeading!=null) h=e.webkitCompassHeading;
-  else if(e.absolute && e.alpha!=null) h=360-e.alpha;
-  if(h===null) return;
-  S.heading=h; if($('vCompass').classList.contains('on')) compassDraw();
-}
-if('ondeviceorientationabsolute' in window) addEventListener('deviceorientationabsolute',onOri); else addEventListener('deviceorientation',onOri);
-$('bCar').onclick=()=>{ if(!S.me) return msg('ننتظر موقعك… تأكد إن الموقع شغال'); ls.set('barriCar',S.me); if(carMark){carMark.remove();carMark=null} compassDraw(); msg('حفظنا مكان سيارتك ✅') };
-$('bCarGo').onclick=()=>{const c=ls.get('barriCar');if(c)openNav(c[0],c[1],true)};
+function onOri(e){let h=null;if(e.webkitCompassHeading!=null)h=e.webkitCompassHeading;else if(e.absolute&&e.alpha!=null)h=360-e.alpha;if(h===null)return;S.heading=h;if($('vCompass').classList.contains('on'))compassDraw()}
+if('ondeviceorientationabsolute' in window)addEventListener('deviceorientationabsolute',onOri);else addEventListener('deviceorientation',onOri);
+$('bCar').onclick=()=>{if(!S.me)return msg('ننتظر موقعك… تأكد إن الموقع شغال');ls.set('barriCar',S.me);S.target=null;if(carMark){carMark.remove();carMark=null}compassDraw();msg('حفظنا مكان سيارتك ✅')};
+$('bCarGo').onclick=()=>{const t=S.target?[S.target.lat,S.target.lon]:ls.get('barriCar');if(t)openNav(t[0],t[1],true)};
 
 // ===== موقعي =====
 function onPos(p){
-  const first=!S.me; S.me=[p.coords.latitude,p.coords.longitude];
-  if(map){ if(!meMark) meMark=L.circleMarker(S.me,{radius:8,color:'#fff',weight:3,fillColor:'#1E6FD9',fillOpacity:1}).bindTooltip('أنت هنا').addTo(map); meMark.setLatLng(S.me) }
-  if(first){ myRain(); renderList(); if(S.sel>=0) pick(S.sel) }
+  const first=!S.me;S.me=[p.coords.latitude,p.coords.longitude];
+  if(map){if(!meMark)meMark=L.circleMarker(S.me,{radius:8,color:'#fff',weight:3,fillColor:'#1E6FD9',fillOpacity:1}).bindTooltip('أنت هنا').addTo(map);meMark.setLatLng(S.me)}
+  if(S.rec){const last=S.rec.pts[S.rec.pts.length-1];if(!last||dist(last,S.me)>=0.012){S.rec.pts.push(S.me.slice());recLine&&recLine.setLatLngs(S.rec.pts)}recUI()}
+  if(first){myRain();renderList();if(S.sel>=0)pick(S.sel);if(!S.wxAt)loadWx(S.me[0],S.me[1],'طقس موقعك');renderPhotos();if(S.room)pollRoom(false)}
   compassDraw();
 }
 async function myRain(){
-  try{ const [r]=await fetchChunk([S.me]); const el=$('myRain');
-    el.textContent = r.ago===null ? 'ما نزل مطر عندك من ٥٠ يوم' : 'آخر مطر عندك '+agoText(r)+' · الربيع '+springText(r); el.classList.toggle('dry',lv(r)===0&&!soon(r)) }catch(e){ $('myRain').textContent='ما قدرنا نجيب المطر' }
+  try{const[r]=await fetchChunk([S.me]);const el=$('myRain');
+    el.textContent=r.ago===null?'ما نزل مطر عندك من ٥٠ يوم':'آخر مطر عندك '+agoText(r)+' · الربيع '+springText(r);el.classList.toggle('dry',lv(r)===0&&!soon(r))}catch(e){$('myRain').textContent='بدون نت: الخريطة المحفوظة شغالة'}
 }
-if(navigator.geolocation) navigator.geolocation.watchPosition(onPos,()=>{$('myRain').textContent='شغّل الموقع عشان نعرف المطر عندك'},{enableHighAccuracy:true,maximumAge:15000,timeout:30000});
-$('bMe').onclick=()=>{ if(S.me&&map) map.setView(S.me,11); else msg('ننتظر موقعك…') };
-$('bLayer').onclick=()=>{ if(!map) return; map.removeLayer(layers[layerIx][1]); layerIx=(layerIx+1)%layers.length; layers[layerIx][1].addTo(map); $('bLayer').textContent=layers[(layerIx+1)%layers.length][0] };
+if(navigator.geolocation)navigator.geolocation.watchPosition(onPos,()=>{$('myRain').textContent='شغّل الموقع عشان نعرف المطر عندك'},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});
+$('bMe').onclick=()=>{if(S.me&&map)map.setView(S.me,13);else msg('ننتظر موقعك…')};
 
 // ===== أنا بالبر الحين =====
-function hereUI(){ const b=$('bHere'); b.classList.toggle('on',S.here); b.textContent=S.here?'أنت ظاهر بالبر ✓ (اضغط لما تطلع)':'أنا بالبر الحين' }
+function hereUI(){const b=$('bHere');b.classList.toggle('on',S.here);b.textContent=S.here?'أنت ظاهر بالبر ✓ (اضغط لما تطلع)':'أنا بالبر الحين'}
 $('bHere').onclick=async()=>{
-  try{
-    if(S.here){ await sendHere(true); S.here=false; ls.set('barriHere',0); msg('شلناك من التواجد') }
-    else { if(!S.me) return msg('ننتظر موقعك… تأكد إن الموقع شغال'); if(!await sendHere(false)) throw 0; S.here=true; ls.set('barriHere',Date.now()); msg('صرت تنحسب مع اللي بالبر ✅ (بدون اسمك ومكانك تقريبي)') }
-    hereUI(); await loadCrowd(); draw();
-  }catch(e){ msg('ما قدرنا نوصل، تأكد من النت') }
-};
-setInterval(async()=>{ if(S.here && S.me){ try{await sendHere(false)}catch(e){} } await loadCrowd(); draw() },30*60e3);
+  try{if(S.here){await sendHere(true);S.here=false;ls.set('barriHere',0);msg('شلناك من التواجد')}
+    else{if(!S.me)return msg('ننتظر موقعك… تأكد إن الموقع شغال');if(!await sendHere(false))throw 0;S.here=true;ls.set('barriHere',Date.now());msg('صرت تنحسب مع اللي بالبر ✅ (بدون اسمك ومكانك تقريبي)')}
+    hereUI();await loadCrowd();draw()}catch(e){msg('ما قدرنا نوصل، تأكد من النت')}};
+setInterval(async()=>{if(S.here&&S.me){try{await sendHere(false)}catch(e){}}await loadCrowd();draw()},30*60e3);
 
 // ===== التنقل =====
-function show(v){ document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v)); document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
-  if(v==='vMap'&&map) setTimeout(()=>map.invalidateSize(),50); if(v==='vList') renderList(); if(v==='vCompass') compassDraw() }
+function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='vMap'&&map)setTimeout(()=>map.invalidateSize(),50);if(v==='vList')renderList();if(v==='vCompass')compassDraw();if(v==='vTrip'&&S.room)pollRoom(false)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-function setMode(m){ S.mode=m; [['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m)); draw(); if(m==='sat') msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل') }
-$('cSpring').onclick=()=>setMode('spring'); $('cSat').onclick=()=>setMode('sat'); $('cCrowd').onclick=()=>setMode('crowd');
-$('bGo').onclick=()=>{ const p=selPos(); if(!p) return msg('اختر مكان أول'); openNav(p.lat,p.lon) };
-$('bShare').onclick=()=>{ const p=selPos(); if(!p) return msg('اختر مكان أول');
+function setMode(m){S.mode=m;[['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m));draw();if(m==='sat')msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل',4500)}
+$('cSpring').onclick=()=>setMode('spring');$('cSat').onclick=()=>setMode('sat');$('cCrowd').onclick=()=>setMode('crowd');
+$('bGo').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');openNav(p.lat,p.lon)};
+$('bShare').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');
   const t=p.n+(p.a?' ('+p.a+')':'')+' — الربيع '+$('pSpring').textContent+'، آخر مطر '+$('pRain').textContent+'\nhttps://www.google.com/maps?q='+p.lat+','+p.lon+'\nمن تطبيق برّي';
-  if(isApp) Android.share(t); else if(navigator.share) navigator.share({text:t}).catch(()=>{}) };
+  if(isApp)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{})};
 
 // ===== البداية =====
-const h0=ls.get('barriHere'); S.here = !!h0 && Date.now()-h0 < 12*3600e3; hereUI();
-initMap(); draw();
+const h0=ls.get('barriHere');S.here=!!h0&&Date.now()-h0<12*3600e3;hereUI();
+S.room=ls.get('barriRoom');roomUI();
+if(initMap()){draw();(async()=>{const fl=(await kvGet('files'))||[];fl.slice(0,5).forEach(showFile)})()}
 (async()=>{
-  try{ await loadRain(false) }catch(e){ msg('ما قدرنا نجيب بيانات المطر، تأكد من النت') }
-  await loadCrowd(); draw(); renderList();
-  const best = PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0]; if(best) pick(best.i);
-  if(S.here && S.me) sendHere(false).catch(()=>{});
+  try{await loadRain()}catch(e){msg('ما قدرنا نجيب بيانات المطر، تأكد من النت')}
+  await Promise.all([loadCrowd(),loadPhotos()]);draw();renderList();
+  const best=PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0];if(best&&S.sel===-1)pick(best.i);
+  if(S.here&&S.me)sendHere(false).catch(()=>{});
+  if(S.room)pollRoom(true);
 })();
-}
+});
 </script>
 </body>
 </html>
