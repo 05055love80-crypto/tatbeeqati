@@ -193,6 +193,7 @@ function loadInbox(){
   });
 }
 const TH={mercedes:'فخم أزرق',bmw:'ملاحة',qiyadati:'قيادتي',darbi:'دربي',lanshari:'لانشري',noir:'الأسود الاحترافي',suhail:'سُهيل',madar:'مدار',pearl:'لؤلؤة',race:'سباق',ghurub:'غروب',mosaic:'فسيفساء',orbit:'مدار الأرض',qamar:'القمر',sura:'سرعة',harir:'حرير',jaw:'واجهة الجو',anbar:'عنبر',hadi:'ثيم هادي',mushaghli:'مشغّلي',fakhama:'فخامة',sayarati:'سيارتي'};
+const APPS=[['lanshrati','لانشراتي'],['tv-launcher','شاشتي'],['taqweemi','تقويمي'],['widgety','ويدجتي'],['sawti','صوتي'],['hammil','حمّل'],['monadhif','منظّف'],['fahs','فحص سيارتي'],['tatbeeqati','تطبيقاتي'],['shariti','شريطي']];
 function loadSum(){
   return api('/api/summary',auth()).then(d=>{
     if(!d.ok){if(d.error==='pass')return logout();$('sum').textContent='الملخص يتجهز';return}
@@ -210,6 +211,16 @@ function loadSum(){
     const mx=Math.max(1,...d.themes.map(x=>x.n));
     h+=d.themes.length?'<div class="card">'+d.themes.map(x=>'<div style="margin:8px 0"><div class="row"><span>'+e(TH[x.th]||x.th)+'</span><b>'+x.n+'</b></div><div class="bar"><i style="width:'+Math.round(x.n*100/mx)+'%;background:#7cb7ff"></i></div></div>').join('')+'</div>'
       :'<div class="card muted" style="text-align:center">تبدأ تطلع هنا أول ما تتحدث الشاشات للنسخة الجديدة من لانشراتي</div>';
+    // 📱 تطبيقاتي كلها وكم واحد مثبتها
+    const got={};(d.apps||[]).forEach(x=>got[x.app]=x);
+    const row=(k,name)=>{const g=got[k]||{};return{k,name,n:+g.n||0,week:+g.week||0,today:+g.today||0}};
+    const list=APPS.map(([k,n])=>row(k,n));
+    (d.apps||[]).forEach(x=>{if(!APPS.some(a=>a[0]===x.app))list.push(row(x.app,x.app))});
+    list.sort((a,b)=>b.n-a.n);
+    const all=list.reduce((s,x)=>s+x.n,0),amx=Math.max(1,...list.map(x=>x.n));
+    h+='<div class="h3">📱 تطبيقاتي وكم واحد مثبتها</div><div class="tiles">'+tile(all,'كل التثبيتات','#eef2fa')+tile(d.devs||0,'جهاز مختلف','#5bc0be')+tile(list.reduce((s,x)=>s+x.today,0),'جديد اليوم','#ffd166')+'</div>';
+    h+='<div class="card">'+list.map(x=>'<div style="margin:10px 0"><div class="row"><span>'+e(x.name)+'</span><b>'+x.n+'</b></div><div class="bar"><i style="width:'+Math.round(x.n*100/amx)+'%;background:#b08cff"></i></div><div class="muted" style="margin-top:3px">'+(x.n?'فتحوه هالأسبوع '+x.week+(x.today?' · جديد اليوم '+x.today:''):'ما فيه أحد للحين')+'</div></div>').join('')
+      +'<div class="muted" style="margin-top:8px">الجهاز ينحسب مرة وحدة لكل تطبيق، وأجهزتك ما تنحسب. الأرقام تزيد أول ما تتحدث التطبيقات عند الناس للنسخة الجديدة</div></div>';
     $('sum').innerHTML=h;
     $('sum').querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>location.href='mailto:'+b.dataset.rm+'?subject='+encodeURIComponent('تجديد اشتراك لانشراتي')+'&body='+encodeURIComponent('هلا 👋 اشتراكك في لانشراتي ينتهي '+b.dataset.exp+'.\nتقدر تجدده من داخل التطبيق: اشترك ← ادفع، والكود يتفعّل بروحه.\nشكرًا لك 🌹 أبو نواف'));
   });

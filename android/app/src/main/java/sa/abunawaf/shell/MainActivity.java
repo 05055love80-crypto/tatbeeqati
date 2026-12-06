@@ -219,9 +219,48 @@ public class MainActivity extends Activity {
         readShare(getIntent());
         web.loadUrl(HOME);
         new android.os.Handler(getMainLooper()).postDelayed(() -> checkUpdate(false), 8000);
+        pingInstall();
     }
 
     /* ================= التحديث التلقائي ================= */
+    String myDevId() {
+        try {
+            String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+            if (id == null) id = "x";
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] h = md.digest(("tatbeeqati:" + id).getBytes("UTF-8"));
+            String ab = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < 10; i++) sb.append(ab.charAt((h[i] & 0xff) % 32));
+            return sb.toString();
+        } catch (Exception e) {
+            return "UNKNOWN000";
+        }
+    }
+
+    /** عدّاد التثبيت: التطبيق يقول للموقع «أنا مثبّت على هذا الجهاز» مرة باليوم (لانشراتي عنده عدّاده الخاص) */
+    private void pingInstall() {
+        final String apk = BuildConfig.APK_NAME;
+        if (apk.equals("lanshrati") || apk.equals("lawhati")) return;
+        final android.content.SharedPreferences sp = getSharedPreferences("shell", MODE_PRIVATE);
+        final String d = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).format(new java.util.Date());
+        if (d.equals(sp.getString("pingDay", ""))) return;
+        new Thread(() -> {
+            java.net.HttpURLConnection c = null;
+            try {
+                JSONObject j = new JSONObject();
+                j.put("dev", myDevId()); j.put("app", apk); j.put("ver", BuildConfig.VERSION_NAME);
+                c = (java.net.HttpURLConnection) new java.net.URL("https://tatbeeqati-app.pages.dev/api/ping").openConnection();
+                c.setConnectTimeout(15000); c.setReadTimeout(15000);
+                c.setRequestMethod("POST"); c.setDoOutput(true);
+                c.setRequestProperty("Content-Type", "application/json");
+                c.getOutputStream().write(j.toString().getBytes("UTF-8"));
+                if (c.getResponseCode() == 200) sp.edit().putString("pingDay", d).apply();
+            } catch (Exception ignored) {
+            } finally { if (c != null) c.disconnect(); }
+        }).start();
+    }
+
     private static final String UPD_BASE = "https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/";
     private boolean updBusy = false;
 
@@ -331,7 +370,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) checkUpdate(false);
+        if (web != null) { checkUpdate(false); pingInstall(); }
     }
 
     @Override
@@ -581,20 +620,7 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String deviceId() {
-            try {
-                String id = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
-                if (id == null) id = "x";
-                java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
-                byte[] h = md.digest(("tatbeeqati:" + id).getBytes("UTF-8"));
-                String ab = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-                StringBuilder sb = new StringBuilder();
-                for (int i = 0; i < 10; i++) sb.append(ab.charAt((h[i] & 0xff) % 32));
-                return sb.toString();
-            } catch (Exception e) {
-                return "UNKNOWN000";
-            }
-        }
+        public String deviceId() { return myDevId(); }
 
         @JavascriptInterface
         public long trialStart() {

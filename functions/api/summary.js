@@ -42,5 +42,13 @@ export async function onRequestGet({ request, env }) {
   const themes = await all("SELECT th, count(*) n FROM installs WHERE th IS NOT NULL AND th<>'' GROUP BY th ORDER BY n DESC LIMIT 15");
   const noTh = (await one("SELECT count(*) n FROM installs WHERE th IS NULL OR th=''")).n || 0;
 
-  return out({ ok: true, money, subsNow, expiring, trial, themes, noTh });
+  // 📱 كل التطبيقات وكم جهاز مثبتها (لانشراتي من عدّاد الشاشات، والباقي من عدّاد التثبيت)
+  const w = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), td = day();
+  try { await db.prepare('CREATE TABLE IF NOT EXISTS app_installs(dev TEXT, app TEXT, first TEXT, last TEXT, ver TEXT, cc TEXT, PRIMARY KEY(dev, app))').run() } catch (e) {}
+  const apps = await all("SELECT app, count(*) n, sum(CASE WHEN last>=? THEN 1 ELSE 0 END) week, sum(CASE WHEN first=? THEN 1 ELSE 0 END) today FROM app_installs GROUP BY app", w, td);
+  const ls = await one("SELECT count(*) n, sum(CASE WHEN last>=? THEN 1 ELSE 0 END) week, sum(CASE WHEN first=? THEN 1 ELSE 0 END) today FROM installs", w, td);
+  apps.push({ app: 'lanshrati', n: ls.n || 0, week: ls.week || 0, today: ls.today || 0 });
+  const devs = (await one("SELECT count(DISTINCT dev) n FROM (SELECT dev FROM app_installs UNION SELECT dev FROM installs)")).n || 0;
+
+  return out({ ok: true, money, subsNow, expiring, trial, themes, noTh, apps, devs });
 }
