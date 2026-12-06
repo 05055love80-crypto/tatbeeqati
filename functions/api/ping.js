@@ -2,7 +2,7 @@
 import { out, opts, day, cc, clip, body } from '../../lib/db.js';
 export const onRequestOptions = opts;
 const OWNER = ['VETW5XPWJZ']; // أجهزة أبو نواف ما تنحسب
-const APPS = ['tv-launcher', 'taqweemi', 'widgety', 'sawti', 'hammil', 'monadhif', 'fahs', 'tatbeeqati', 'shariti', 'shatranj', 'mushaghli', 'car-theme', 'seasons', 'rawatib', 'salati'];
+const APPS = ['tv-launcher', 'taqweemi', 'widgety', 'sawti', 'hammil', 'monadhif', 'fahs', 'tatbeeqati', 'shariti', 'shatranj', 'mushaghli', 'car-theme', 'seasons', 'rawatib', 'salati', 'barri'];
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
   const b = await body(request);
