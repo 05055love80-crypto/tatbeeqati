@@ -1410,6 +1410,9 @@ $('homeBtn').onclick=()=>{APP?(Android.openIntent('intent:#Intent;action=android
 $('fsBtn').onclick=()=>{APP?Android.toggleFullscreen():toast('يشتغل في السيارة')};
 $('tripBtn').onclick=()=>{T={km:0,sec:0,start:Date.now()};st.set('trip',T);showDrive();toast('تم تصفير الرحلة')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
+/* لو واجهتك صفحة لحالها (مثل لانشر الجبل) وسكّرت قائمة الواجهات بدون ما تختار، نرجّعك لها بدل الشاشة الزرقا */
+function backToPage(){const t=THEMES[S.theme];if(t&&t.page&&location.hash==='#pick'&&!document.querySelector('.ov.show'))location.replace(t.page)}
+setTimeout(()=>setInterval(backToPage,400),1500);
 window.appBack=()=>{const o=document.querySelectorAll('.ov.show');if(o.length){o[o.length-1].classList.remove('show');return true}return false};
 
 /* تنبيه السرعة */
