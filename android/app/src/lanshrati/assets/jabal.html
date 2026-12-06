@@ -24,12 +24,27 @@ svg.ic{fill:none;stroke:var(--t2);stroke-width:2;stroke-linecap:round;stroke-lin
 .tap{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .tap:active{transform:scale(.94)}
 /* البطاقات */
-.cards{position:absolute;left:470px;top:66px;width:470px;height:330px;perspective:1000px}
-.card{position:absolute;left:50%;top:50%;width:200px;height:250px;margin:-125px 0 0 -100px;border-radius:var(--cr);overflow:hidden;box-shadow:0 18px 34px rgba(30,50,80,.22);transition:transform .45s ease,box-shadow .45s,filter .45s}
-.card.on{box-shadow:0 18px 34px rgba(30,50,80,.38)}
-.card svg.art{position:absolute;inset:0;width:100%;height:100%}
-.card .bd{position:absolute;top:10px;left:10px;width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25)}
-.card .lb{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 10px;background:linear-gradient(transparent,rgba(10,20,35,.55));color:#fff;font-weight:700;font-size:15px;text-align:center}
+.stk{position:absolute;left:452px;top:58px;width:520px;height:340px;perspective:1200px;touch-action:none}
+.pn{position:absolute;left:30px;top:45px;width:460px;height:250px;border-radius:calc(var(--cr) + 8px);overflow:hidden;background:#0f1724;box-shadow:0 22px 40px rgba(20,40,70,.28);transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .45s;will-change:transform}
+.pn.drag{transition:none}
+.pn .hd{position:absolute;left:12px;top:12px;display:flex;align-items:center;gap:8px;z-index:3;background:rgba(10,18,30,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:4px 12px 4px 4px;border-radius:14px;color:#fff;font-weight:700;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.pn .hd i{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.pn .cv{position:absolute;inset:0;z-index:2}
+.pn .ctl{position:absolute;right:12px;bottom:12px;display:flex;gap:6px;z-index:4}
+.pn .ctl button{width:46px;height:46px;border-radius:23px;background:rgba(255,255,255,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
+.pn .ctl button.big{background:#ff0033;box-shadow:0 6px 14px rgba(255,0,51,.35)}
+.pn .meta{position:absolute;left:16px;right:170px;bottom:16px;color:#fff;z-index:4}
+.pn .meta b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .meta span{display:block;font-size:12px;opacity:.8;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.2);z-index:4}.pn .bar i{display:block;height:4px;width:0;transition:width 1.4s linear}
+.dots{position:absolute;right:2px;top:120px;display:flex;flex-direction:column;gap:7px;z-index:20}
+.dots i{width:7px;height:7px;border-radius:4px;background:var(--t2);opacity:.35;transition:.3s}.dots i.on{height:22px;opacity:.9;background:var(--ta)}
+.eq{position:absolute;left:16px;top:70px;display:flex;gap:4px;align-items:flex-end;height:60px;z-index:3}
+.eq i{width:6px;border-radius:3px;background:linear-gradient(#7cc4ff,#4b6bff);height:12px}
+.eq.on i{animation:eq 1s ease-in-out infinite alternate}
+.eq i:nth-child(2n){animation-delay:.2s}.eq i:nth-child(3n){animation-delay:.45s}.eq i:nth-child(5n){animation-delay:.7s}
+@keyframes eq{to{height:56px}}
+.swp{position:absolute;left:50%;bottom:-2px;transform:translateX(-50%);font-size:11px;color:var(--t2);display:flex;align-items:center;gap:4px;opacity:.85}
 /* الشعار */
 .emb{width:150px;height:150px;border-radius:50%;background:var(--emb);box-shadow:var(--embs);display:flex;align-items:center;justify-content:center;position:relative}
 .emb .hl{position:absolute;left:22px;top:14px;width:70px;height:34px;border-radius:50%;background:var(--embh);filter:blur(4px)}
@@ -96,7 +111,34 @@ svg.ic{fill:none;stroke:var(--t2);stroke-width:2;stroke-linecap:round;stroke-lin
     <span style="width:170px;height:12px;margin-top:12px;border-radius:50%;background:rgba(40,60,90,.18);filter:blur(3px)"></span>
     <button class="gl" id="logoBtn" style="margin-top:6px;min-height:34px;padding:0 16px;border-radius:17px;font-size:12px;font-weight:700">تغيير الشعار</button>
   </div>
-  <div class="cards" id="cards"></div>
+  <div class="stk" id="stk">
+    <div class="pn" data-i="0" aria-label="خرائط">
+      <svg class="art" viewBox="0 0 460 250" preserveAspectRatio="xMidYMid slice" style="position:absolute;inset:0;width:100%;height:100%"><defs><linearGradient id="mpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8eef3"/><stop offset="1" stop-color="#d7e2ea"/></linearGradient></defs><rect width="460" height="250" fill="url(#mpg)"/><path d="M0 70L460 40M0 160L460 190M120 0L150 250M300 0L280 250M0 230L200 120L460 110" stroke="#fff" stroke-width="10" fill="none"/><path d="M0 70L460 40M0 160L460 190M120 0L150 250M300 0L280 250" stroke="#f6d27a" stroke-width="3" fill="none"/><rect x="170" y="70" width="90" height="60" rx="6" fill="#c9e4c5"/><rect x="330" y="140" width="80" height="40" rx="6" fill="#bfdcf0"/><path d="M60 230C140 200 180 150 230 120S330 70 400 60" stroke="#4b8bff" stroke-width="6" fill="none" stroke-linecap="round"/><circle cx="230" cy="120" r="12" fill="#4b8bff" stroke="#fff" stroke-width="4"/></svg>
+      <iframe id="mapF" title="الخريطة" style="position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .6s" loading="lazy"></iframe>
+      <div class="cv" data-open="nav"></div>
+      <div class="hd"><i style="background:#22b07d"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M12 3l7 18-7-4-7 4z"/></svg></i>خرائط</div>
+      <div class="ctl"><button data-open="nav" aria-label="افتح الملاحة" class="big" style="width:auto;padding:0 18px;background:#22b07d;box-shadow:0 6px 14px rgba(34,176,125,.35);color:#fff;font-weight:700;font-size:14px;gap:6px"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l18-8-8 18-2-8z"/></svg>ابدأ الملاحة</button></div>
+    </div>
+    <div class="pn" data-i="1" aria-label="يوتيوب">
+      <div id="ytBg" style="position:absolute;inset:-20px;background:linear-gradient(135deg,#1d2b44,#3b5b8c 55%,#e08a4a);background-size:cover;background-position:center;filter:blur(0)"></div>
+      <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 30%,rgba(0,0,0,.65))"></div>
+      <div class="cv" data-open="yt"></div>
+      <div class="hd"><i style="background:#ff0033"><svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><path d="M7 4v16l13-8z"/></svg></i><span id="ytApp">يوتيوب</span></div>
+      <div class="meta"><b id="pYtT">يوتيوب</b><span id="pYtA">اضغط وشغّل أي مقطع</span></div>
+      <div class="ctl"><button data-c="prev" aria-label="السابق"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button data-c="pp" class="big" aria-label="تشغيل أو إيقاف"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path class="ppI" d="M7 4v16l13-8z"/></svg></button><button data-c="next" aria-label="التالي"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+      <div class="bar"><i id="pYtPr" style="background:#ff0033"></i></div>
+    </div>
+    <div class="pn" data-i="2" aria-label="بلوتوث">
+      <div style="position:absolute;inset:0;background:radial-gradient(420px 260px at 80% 10%,#3b4fd8,transparent 60%),radial-gradient(360px 240px at 10% 100%,#1aa3c9,transparent 60%),#121a2e"></div>
+      <div class="cv" data-open="music"></div>
+      <div class="hd"><i style="background:#2f7bf6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg></i>بلوتوث</div>
+      <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="meta"><b id="pBtT">موسيقى البلوتوث</b><span id="pBtA">شبّك جوالك بلوتوث وشغّل أغنية</span></div>
+      <div class="ctl"><button data-b="prev" aria-label="السابق"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button><button data-b="pp" class="big" aria-label="تشغيل أو إيقاف" style="background:#2f7bf6;box-shadow:0 6px 14px rgba(47,123,246,.4)"><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path id="btPP" d="M7 4v16l13-8z"/></svg></button><button data-b="next" aria-label="التالي"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button></div>
+    </div>
+    <div class="dots" id="dots"><i></i><i></i><i></i></div>
+    <div class="swp"><svg class="ic" width="12" height="12" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>اسحب لفوق</div>
+  </div>
   <button class="ab gl tap" id="toDrive" aria-label="شاشة القيادة" style="right:10px;top:208px;border-radius:22px;z-index:40"><svg class="ic" width="18" height="18" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
 
   <div class="ab" style="left:22px;right:22px;top:410px;height:72px;display:flex;gap:14px">
@@ -196,7 +238,7 @@ svg.ic{fill:none;stroke:var(--t2);stroke-width:2;stroke-linecap:round;stroke-lin
   <div class="box" style="width:600px">
     <div style="display:flex;justify-content:space-between;align-items:center"><h3>شكل الواجهة</h3><button class="x" id="setX" aria-label="إغلاق">✕</button></div>
     <div class="sec">الخلفية</div><div class="row" id="oWp" style="grid-template-columns:repeat(4,1fr)"></div>
-    <div class="sec">الألوان</div><div class="row" id="oPal" style="grid-template-columns:repeat(5,1fr)"></div>
+    <div class="sec">الألوان</div><div class="row" id="oAuto" style="grid-template-columns:1fr 1fr"></div><div class="row" id="oPal" style="grid-template-columns:repeat(5,1fr)"></div>
     <div class="sec">شكل الأيقونات والبطاقات</div><div class="row" id="oSh" style="grid-template-columns:repeat(3,1fr)"></div>
     <div class="sec">يوتيوب</div><div class="row" style="grid-template-columns:1fr 1fr"><button class="chip" id="ytPickB">اختر نسخة اليوتيوب</button><button class="chip" id="edB">✏️ عدّل أماكن الأشياء</button></div>
     <div class="t2" id="about" style="font-size:11px;text-align:center"></div>
@@ -254,9 +296,17 @@ const PAL=[
  ['ليلي','#1a2230',{bg:'linear-gradient(180deg,#121821,#1a2230 50%,#141a24)',fade:'#171e2a',dark:1}]
 ];
 const SH=[['مدوّرة','13px','10px'],['دائرية','50%','24px'],['حادّة','4px','2px']];
-let S={wp:sto.get('wp',0),pal:sto.get('pal',0),sh:sto.get('sh',0),logo:sto.get('logo',''),fx:sto.get('fx','orig'),tab:0,active:1,yt:sto.get('ytv','')};
+let S={auto:sto.get('auto',true),wp:sto.get('wp',0),pal:sto.get('pal',0),sh:sto.get('sh',0),logo:sto.get('logo',''),fx:sto.get('fx','orig'),tab:0,active:sto.get('pn',0),yt:sto.get('ytv','')};
+/* النهاري والليلي تلقائي: يغمق بعد المغرب ويفتح بعد الشروق حسب مكانك */
+function sunT(d,lat,lon){const rad=Math.PI/180,day=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5),g=2*Math.PI/365*(day-1);
+  const eq=229.18*(.000075+.001868*Math.cos(g)-.032077*Math.sin(g)-.014615*Math.cos(2*g)-.040849*Math.sin(2*g));
+  const dec=.006918-.399912*Math.cos(g)+.070257*Math.sin(g)-.006758*Math.cos(2*g)+.000907*Math.sin(2*g)-.002697*Math.cos(3*g)+.00148*Math.sin(3*g);
+  const ha=Math.acos(Math.cos(90.833*rad)/(Math.cos(lat*rad)*Math.cos(dec))-Math.tan(lat*rad)*Math.tan(dec))/rad,tz=-d.getTimezoneOffset();
+  return{rise:720-4*(lon+ha)-eq+tz,set:720-4*(lon-ha)-eq+tz}}
+function isNight(){const d=new Date(),s=sunT(d,LAT,LNG),m=d.getHours()*60+d.getMinutes();return m>=s.set||m<s.rise}
+function effPal(){if(!S.auto)return S.pal;const day=S.pal===4?sto.get('lastLight',0):S.pal;return isNight()?4:day}
 function vars(){
-  const p=PAL[S.pal][2],dk=!!p.dark,r=document.documentElement.style,ui=$('ui');
+  const EP=effPal(),p=PAL[EP][2],dk=!!p.dark,r=document.documentElement.style,ui=$('ui');
   ui.classList.toggle('dk',dk);
   const V=dk?{t1:'#e3e9f0',t2:'#9fb0c4',gl:'rgba(34,44,60,.78)',gls:'inset 0 0 0 1px rgba(255,255,255,.06)',pnl:'rgba(26,34,48,.98)',cb:'#3a475a',cbg:'#222c3b',tb:'#2c3849',tbt:'#cdd6e0',ta:'#4b6bff',
     emb:'radial-gradient(circle at 35% 30%,#5a6678,#3a4556 40%,#232c3a 80%,#1a212c)',embs:'0 0 0 5px rgba(120,140,170,.35),0 0 0 7px #3a475a,0 22px 36px rgba(0,0,0,.5)',embh:'rgba(255,255,255,.12)',embr:'#5d6c80',
@@ -275,13 +325,17 @@ function vars(){
 function chip(on,label,sw){return `<button class="chip" aria-pressed="${on}"><span class="sw" style="background:${sw[0]};border-radius:${sw[1]||'7px'}"></span>${label}</button>`}
 function opts(){
   $('oWp').innerHTML=WP.map((w,i)=>chip(S.wp===i,w[0],[w[1]])).join('');
-  $('oPal').innerHTML=PAL.map((w,i)=>chip(S.pal===i,w[0],[w[1],'11px'])).join('');
+  $('oPal').innerHTML=PAL.map((w,i)=>chip(!S.auto&&S.pal===i||S.auto&&S.pal===i&&i!==4,w[0],[w[1],'11px'])).join('');
+  $('oAuto').innerHTML=chip(S.auto,'تلقائي: النهار فاتح والليل غامق',['linear-gradient(90deg,#eef2f6 50%,#1a2230 50%)','11px'])+chip(!S.auto,'ثابت على اللون اللي أختاره',[PAL[S.pal][1],'11px']);
   $('oSh').innerHTML=SH.map((w,i)=>chip(S.sh===i,w[0],['linear-gradient(160deg,#6f7bff,#3d4ee8)',w[1]])).join('');
 }
-[['oWp','wp'],['oPal','pal'],['oSh','sh']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[k]=[...b.parentNode.children].indexOf(b);sto.set(k,S[k]);vars();cards()}));
+[['oWp','wp'],['oPal','pal'],['oSh','sh']].forEach(([id,k])=>$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S[k]=[...b.parentNode.children].indexOf(b);sto.set(k,S[k]);
+  if(k==='pal'){if(S.pal!==4)sto.set('lastLight',S.pal);else{S.auto=false;sto.set('auto',false)}}vars()}));
+$('oAuto').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.auto=[...b.parentNode.children].indexOf(b)===0;sto.set('auto',S.auto);if(S.auto&&S.pal===4){S.pal=sto.get('lastLight',0);sto.set('pal',S.pal)}vars();say(S.auto?'صار تلقائي: يغمق بعد المغرب ويفتح بعد الشروق':'صار ثابت على اللون اللي تختاره')});
+setInterval(()=>{if(S.auto)vars()},60000);
 $('setX').onclick=()=>$('setS').hidden=true;
 $('setS').addEventListener('click',e=>{if(e.target.id==='setS')$('setS').hidden=true});
-$('dNight').onclick=()=>{S.pal=PAL[S.pal][2].dark?(sto.get('lastLight',0)):4;if(S.pal!==4)sto.set('lastLight',S.pal);sto.set('pal',S.pal);vars()};
+$('dNight').onclick=()=>{const dk=effPal()===4;S.auto=false;sto.set('auto',false);S.pal=dk?sto.get('lastLight',0):4;sto.set('pal',S.pal);vars();say(dk?'نهاري (تقدر ترجّعه تلقائي من شكل الواجهة)':'ليلي (تقدر ترجّعه تلقائي من شكل الواجهة)')};
 $('edB').onclick=()=>{$('setS').hidden=true;if(window.LSED&&LSED.start)LSED.start();else location.hash='lsedit'};
 
 /* ─── الشعار ─── */
@@ -300,20 +354,30 @@ $('lgrid').addEventListener('click',e=>{const b=e.target.closest('.lg');if(!b)re
 $('lNone').onclick=()=>{S.logo='';sto.set('logo','');emb();$('logoS').hidden=true};
 $('lFx').onclick=()=>{S.fx=S.fx==='white'?'orig':'white';sto.set('fx',S.fx);emb();say(S.fx==='white'?'الشعار صار أبيض':'الشعار رجع بألوانه')};
 
-/* ─── البطاقات ─── */
-const CARD=[
- {n:'خرائط',dot:'#2fc6a0',g:'M12 3l7 18-7-4-7 4z',go:'nav',art:'<rect width="180" height="230" fill="#8fb4d6"/><path d="M0 90L40 50L70 80L110 30L150 75L180 55L180 120L0 120Z" fill="#4a6688"/><path d="M0 110L50 80L90 110L130 70L180 100L180 230L0 230Z" fill="#c9922f"/><path d="M0 140L180 120L180 230L0 230Z" fill="#7b5a2c" opacity=".6"/><path d="M75 120L105 120L170 230L10 230Z" fill="#3d4f66"/><path d="M89 125L91 125L94 230L86 230Z" fill="#e8eef4" opacity=".7"/><path d="M90 150L118 196L90 184L62 196Z" fill="#3d8bff" stroke="#bfe0ff" stroke-width="2"/>'},
- {n:'الموسيقى',dot:'#ff4d4d',g:'M9 18V6l11-2v12a3 3 0 1 1-2-2.8V7.5l-7 1.3V18a3 3 0 1 1-2-2.8z',go:'music',art:'<defs><linearGradient id="ds" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a6463"/><stop offset=".5" stop-color="#c79c86"/><stop offset="1" stop-color="#8f6a52"/></linearGradient></defs><rect width="180" height="230" fill="url(#ds)"/><path d="M0 150Q60 130 120 148T180 140L180 230L0 230Z" fill="#a47a5e"/><path d="M0 180Q70 160 180 182L180 230L0 230Z" fill="#7d5a43"/><path d="M78 150Q80 128 92 126Q104 128 104 150Z" fill="#2a2421"/><rect x="84" y="140" width="20" height="10" rx="2" fill="#1a1614"/><path d="M104 150L124 150L124 156L104 156Z" fill="#1a1614"/>'},
- {n:'يوتيوب',dot:'#2f9bff',g:'M8 5v14l11-7z',go:'yt',art:'<rect width="180" height="230" fill="#2f6fc9"/><path d="M0 70L50 30L90 60L140 20L180 50L180 100L0 100Z" fill="#5d9be6"/><path d="M-10 190Q60 120 190 140" stroke="#e8b04a" stroke-width="22" fill="none"/><path d="M-10 190Q60 120 190 140" stroke="#7b4f12" stroke-width="22" fill="none" stroke-dasharray="6 10"/><circle cx="132" cy="168" r="30" fill="#e6c27a" stroke="#8a6420" stroke-width="3"/><circle cx="132" cy="168" r="7" fill="#8a6420"/><circle cx="132" cy="150" r="6" fill="#8a6420"/><circle cx="132" cy="186" r="6" fill="#8a6420"/><circle cx="114" cy="168" r="6" fill="#8a6420"/><circle cx="150" cy="168" r="6" fill="#8a6420"/>'}
-];
-function cards(){const host=$('cards');
-  if(!host.children.length)host.innerHTML=CARD.map((c,i)=>`<button class="card" data-i="${i}" aria-label="${c.n}"><svg class="art" viewBox="0 0 180 230" preserveAspectRatio="xMidYMid slice">${c.art}</svg><span class="bd" style="background:${c.dot}"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="${c.g}"/></svg></span><span class="lb">${c.n}</span></button>`).join('');
-  [...host.children].forEach((el,i)=>{const d=i-S.active,a=Math.abs(d);
-    el.classList.toggle('on',!d);el.style.zIndex=30-a*10;el.style.filter=d?'brightness(.96)':'';
-    el.style.transform=`translateX(${d*150}px) scale(${d?(a===1?.9:.82):1}) rotateY(${d<0?-28:d>0?28:0}deg)`})}
-$('cards').addEventListener('click',e=>{const b=e.target.closest('.card');if(!b)return;const i=+b.dataset.i;if(i!==S.active){S.active=i;cards();return}act(CARD[i].go)});
-let sx=null;$('cards').addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
-$('cards').addEventListener('touchend',e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;sx=null;if(Math.abs(dx)<40)return;S.active=Math.max(0,Math.min(2,S.active+(dx<0?1:-1)));cards()});
+/* ─── المربعات اللي في الوسط: اسحب لفوق ← خرائط ← يوتيوب ← بلوتوث ─── */
+const PN=[...document.querySelectorAll('#stk .pn')];
+function stack(dy){const off=(dy||0)/250;PN.forEach((el,i)=>{let d=(i-S.active+3)%3;if(d===2)d=-1;
+  const pos=d+off,a=Math.abs(pos);
+  el.style.transform=`translateY(${pos*64}px) translateZ(${-a*90}px) rotateX(${-pos*12}deg) scale(${1-Math.min(a,1.5)*.08})`;
+  el.style.zIndex=10-Math.round(a*3);el.style.opacity=a>1.4?0:1-Math.min(a,1)*.2;el.style.filter=a>.5?'brightness(.8)':'';el.style.pointerEvents=d===0&&!dy?'auto':'none'});
+  document.querySelectorAll('#dots i').forEach((x,i)=>x.classList.toggle('on',i===S.active))}
+function go2(i){S.active=(i+3)%3;sto.set('pn',S.active);S.tab=[2,0,1][S.active];stack();paintNow();if(S.active===0)mapLoad()}
+let sy=null,mv=0;const stk=$('stk');
+stk.addEventListener('touchstart',e=>{sy=e.touches[0].clientY;mv=0;PN.forEach(p=>p.classList.add('drag'))},{passive:true});
+stk.addEventListener('touchmove',e=>{if(sy===null)return;mv=(e.touches[0].clientY-sy)/(innerHeight/600);stack(Math.max(-250,Math.min(250,mv)))},{passive:true});
+stk.addEventListener('touchend',()=>{if(sy===null)return;sy=null;PN.forEach(p=>p.classList.remove('drag'));if(mv<-40)go2(S.active+1);else if(mv>40)go2(S.active-1);else stack()});
+let wl=0;stk.addEventListener('wheel',e=>{const n=Date.now();if(n-wl<500)return;wl=n;go2(S.active+(e.deltaY>0?1:-1))},{passive:true});
+document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',e=>{if(Math.abs(mv)>10){mv=0;return}e.stopPropagation();act(b.dataset.open)}));
+/* الخريطة الحية (تحتاج نت)، ولو ما فيه نت تبقى الرسمة */
+let mapAt=0;function mapLoad(){if(!navigator.onLine||Date.now()-mapAt<5*60e3)return;mapAt=Date.now();const f=$('mapF');
+  f.onload=()=>{f.style.opacity=1};f.src='https://maps.google.com/maps?q='+LAT+','+LNG+'&z=15&output=embed'}
+/* بلوتوث */
+function btInfo(){let i={};try{if(window.BTM&&BTM.info)i=JSON.parse(BTM.info())}catch(e){}return i}
+function btPaint(){const i=btInfo();$('pBtT').textContent=i.t||(i.con?'الجوال شابك ✓':'موسيقى البلوتوث');
+  $('pBtA').textContent=i.t?(i.a||'')+(i.p===false?' · موقّف':''):(i.con?'شغّل أغنية من جوالك':'شبّك جوالك بلوتوث وشغّل أغنية');
+  const on=!!i.t&&i.p!==false;$('eq').classList.toggle('on',on);$('btPP').setAttribute('d',on?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z')}
+document.querySelectorAll('[data-b]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();if(window.BTM&&BTM.ctl){try{BTM.ctl(b.dataset.b);setTimeout(btPaint,600);return}catch(x){}}act('music')}));
+setInterval(()=>{if(S.active===2)btPaint()},1500);
 
 /* ─── يوتيوب ─── */
 const VERS=[['يوتيوب الأصلي','com.google.android.youtube'],['ريفانسد','app.revanced.android.youtube'],['فانسد','com.vanced.android.youtube'],['نيو بايب','org.schabi.newpipe'],['سمارت تيوب','com.teamsmart.videomanager.tv'],['يوتيوب ميوزك','com.google.android.apps.youtube.music']];
@@ -327,10 +391,10 @@ $('ytX').onclick=()=>$('ytS').hidden=true;
 $('ytL').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.yt=b.dataset.p;sto.set('ytv',S.yt);try{if(window.YMOD&&YMOD.set)YMOD.set(S.yt)}catch(x){}$('ytS').hidden=true;say('زر يوتيوب صار يفتح «'+b.textContent+'»')});
 function ctl(c){if(S.tab===1){if(window.BTM&&BTM.ctl){try{BTM.ctl(c);return}catch(e){}}act('music');return}
   if(ymOn()){if(!YMOD.ctl(c))say('شغّل مقطع في «'+YMOD.name()+'» أول');setTimeout(paintNow,500);return}openYt()}
-document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>ctl(b.dataset.c)));
+document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();ctl(b.dataset.c)}));
 $('ytThumb').onclick=openYt;
 const TABI=['','<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2f7bf6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10-5 5V2l5 5L7 17"/></svg>','<svg width="22" height="22" viewBox="0 0 24 24" fill="#22b07d"><path d="M12 3l7 18-7-4-7 4z"/></svg>'];
-$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=+b.dataset.t;paintNow()});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=+b.dataset.t;go2([1,2,0][S.tab])});
 $('tabIco').onclick=()=>act(S.tab===1?'music':'nav');
 function paintNow(){
   document.querySelectorAll('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tab));
@@ -342,7 +406,13 @@ function paintNow(){
   else{t='الخرائط';s='اضغط وافتح الملاحة'}
   $('nowT').textContent=t;$('nowS').textContent=s;$('dYt').textContent=yt?t:'يوتيوب';
   const th=$('ytThumb');th.style.backgroundImage=art?'url("'+art+'")':'';th.classList.toggle('art',!!art);
-  $('ytPr').style.width=(pr<0?0:pr)+'%';$('ppI').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z')}
+  $('ytPr').style.width=(pr<0?0:pr)+'%';$('ppI').setAttribute('d',playing?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z');
+  {const i=window.YMOD&&YMOD.info||{},has=ymOn()&&i.has&&i.t,a2=has?(YMOD.art||''):'';
+   $('pYtT').textContent=has?i.t:(ymOn()?YMOD.name():'يوتيوب');$('pYtA').textContent=has?(i.a||'')+(i.p===false?' · موقّف':''):'اضغط هنا وشغّل أي مقطع';
+   $('ytApp').textContent=ymOn()?YMOD.name():'يوتيوب';
+   const bg=$('ytBg');if(bg.dataset.a!==a2){bg.dataset.a=a2;bg.style.backgroundImage=a2?'url("'+a2+'")':'';}
+   const p2=has&&i.dur>0&&i.pos>=0?Math.min(100,i.pos/i.dur*100):0;$('pYtPr').style.width=p2+'%';
+   document.querySelectorAll('.ppI').forEach(x=>x.setAttribute('d',has&&i.p!==false?'M6 5h4v14H6zM14 5h4v14h-4z':'M7 4v16l13-8z'))}}
 setInterval(paintNow,1500);
 
 /* ─── الأزرار ─── */
@@ -361,7 +431,7 @@ document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=
 /* ─── الصفحات ─── */
 function show(id){['pHome','pDrive','pApps'].forEach(p=>$(p).classList.toggle('off',p!==id));if(id==='pApps')agrid()}
 $('toDrive').onclick=()=>show('pDrive');$('dHome').onclick=()=>show('pHome');$('aBack').onclick=()=>show('pHome');
-let px=null;$('ui').addEventListener('touchstart',e=>{px=e.target.closest('.cards,.sheet,.agrid')?null:e.touches[0].clientX},{passive:true});
+let px=null;$('ui').addEventListener('touchstart',e=>{px=e.target.closest('.stk,.sheet,.agrid')?null:e.touches[0].clientX},{passive:true});
 $('ui').addEventListener('touchend',e=>{if(px===null)return;const dx=e.changedTouches[0].clientX-px;px=null;if(Math.abs(dx)<90)return;
   const home=!$('pHome').classList.contains('off'),drv=!$('pDrive').classList.contains('off');if(home&&dx<0)show('pDrive');else if(drv&&dx>0)show('pHome')});
 function agrid(){const L=apps();
@@ -394,7 +464,7 @@ try{navigator.geolocation.watchPosition(p=>{const c=p.coords;
   if(Math.abs(c.latitude-LAT)+Math.abs(c.longitude-LNG)>.3){LAT=c.latitude;LNG=c.longitude;wx()}
 },()=>{},{enableHighAccuracy:true,maximumAge:1000,timeout:20000})}catch(e){}
 
-vars();emb();cards();paintNow();
+vars();emb();stack();S.tab=[2,0,1][S.active];paintNow();btPaint();if(S.active===0)setTimeout(mapLoad,1500);
 </script>
 <script src="ln-dock.js"></script>
 <script src="ls.js"></script>
