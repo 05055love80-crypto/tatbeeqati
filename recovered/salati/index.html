@@ -136,7 +136,7 @@ select option{background:#0f2236}
 </head>
 <body>
 
-<div class="splash" id="splash" onclick="hideSplash()"><div class="m">🤲</div><h1>صدقة عن والديّ</h1><p>اللهم اغفر لهما وارحمهما<br>واجعل هذا العمل في ميزان حسناتهما</p><small>صلاتي • برمجة أبو نواف • نسخة 1.3</small></div>
+<div class="splash" id="splash" onclick="hideSplash()"><div class="m">🤲</div><h1>صدقة عن والديّ</h1><p>اللهم اغفر لهما وارحمهما<br>واجعل هذا العمل في ميزان حسناتهما</p><small>صلاتي • برمجة أبو نواف • نسخة 1.4</small></div>
 <!-- ===== الرئيسية ===== -->
 <section class="scr on" id="home">
   <div class="top"><div class="city" onclick="openCities()"><b id="cityN">—</b><span id="dateL">—</span></div><button class="ib" onclick="tab('settings')">⚙️</button></div>
@@ -156,7 +156,7 @@ select option{background:#0f2236}
     <button onclick="tab('adhkar');dkTab(curDk())"><i>📿</i><span id="qkDk">أذكار الصباح</span></button>
     <button onclick="tab('adhkar');dkTab('tasbih')"><i>🧮</i>المسبحة</button>
   </div>
-  <p class="credit">صلاتي • برمجة أبو نواف • نسخة 1.3</p>
+  <p class="credit">صلاتي • برمجة أبو نواف • نسخة 1.4</p>
 <button class="ab-link" onclick="abOpen()">ℹ️ حول التطبيق</button>
 </section>
 
@@ -250,7 +250,7 @@ select option{background:#0f2236}
     <div class="set"><div class="t"><b>المنبّهات الدقيقة</b><span id="exL"></span></div><button class="go gray" onclick="Sl.askExact()">افتح</button></div>
     <div class="set"><div class="t"><b>بدون قيود البطارية</b><span id="btL"></span></div><button class="go gray" onclick="Sl.askBattery()">افتح</button></div>
   </div>
-  <p class="credit">صلاتي • برمجة أبو نواف • نسخة 1.3</p>
+  <p class="credit">صلاتي • برمجة أبو نواف • نسخة 1.4</p>
 <button class="ab-link" onclick="abOpen()">ℹ️ حول التطبيق</button>
 </section>
 
@@ -517,5 +517,16 @@ function abOpen(){var v='';try{v=window.AppUpd?AppUpd.version():''}catch(e){}doc
 function abClose(){document.getElementById('abP').classList.remove('show');}
 </script>
 <!--AB-END-->
+<script>
+// عدّاد التثبيت: صلاتي يقول للموقع «أنا مثبّت» مرة باليوم • برمجة أبو نواف
+(function(){try{
+  var d=new Date().toISOString().slice(0,10);if(localStorage.getItem('pingDay')===d)return;
+  var id=localStorage.getItem('devId');
+  if(!id){var ab='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';id='';for(var i=0;i<10;i++)id+=ab[Math.floor(Math.random()*32)];localStorage.setItem('devId',id)}
+  var v='';try{v=window.AppUpd?AppUpd.version():''}catch(e){}
+  fetch('https://tatbeeqati-app.pages.dev/api/ping',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({dev:id,app:'salati',ver:v||'1.4'})})
+    .then(function(r){if(r.ok)localStorage.setItem('pingDay',d)}).catch(function(){});
+}catch(e){}})();
+</script>
 </body>
 </html>

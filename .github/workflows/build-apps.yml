@@ -3,7 +3,7 @@ name: بناء التطبيقات
 on:
   push:
     branches: [main]
-    paths: ['android/**', '.github/workflows/build-apps.yml']
+    paths: ['android/**', '.github/workflows/build-apps.yml', 'recovered/salati/**']
   workflow_dispatch:
 
 permissions:
@@ -77,6 +77,14 @@ jobs:
           done
           # النسخ الأصلية من التطبيقات القديمة (مثل ما كانت بالضبط)
           cp original-apks/*.apk out/
+          # صلاتي: نفس التطبيق الأصلي بكل مميزاته، بس بصفحة فيها عدّاد التثبيت، وموقّع بمفتاح أبو نواف
+          BT="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          mkdir -p /tmp/sal/assets && cp original-apks/salati.apk /tmp/sal/in.apk
+          cp recovered/salati/index.html /tmp/sal/assets/index.html
+          (cd /tmp/sal && zip -d in.apk 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.MF' >/dev/null 2>&1 || true; zip -q in.apk assets/index.html)
+          "$BT/zipalign" -p -f 4 /tmp/sal/in.apk /tmp/sal/al.apk
+          "$BT/apksigner" sign --ks "$KEYSTORE_FILE" --ks-pass env:KEYSTORE_PASS --ks-key-alias abunawaf --key-pass env:KEYSTORE_PASS --out out/salati.apk /tmp/sal/al.apk
+          "$BT/apksigner" verify out/salati.apk
           # بصمات التطبيقات: التطبيق يقارن فيها عشان يعرف إذا فيه تحديث
           cp android/app/build/versions.json out/
           ls -la out
