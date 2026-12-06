@@ -141,7 +141,7 @@ h3{font-size:15px;margin:18px 4px 10px;color:var(--soft);font-weight:800}
 
 <!-- ===== الرئيسية ===== -->
 <section class="scr on" id="home">
-  <div class="top"><div class="lg">🧹</div><div><b>منظّف</b><small>برمجة أبو نواف • نسخة 1.4</small></div><div class="sp"></div><button class="ib" onclick="show('settings')">⚙️</button></div>
+  <div class="top"><div class="lg">🧹</div><div><b>منظّف</b><small>برمجة أبو نواف • نسخة 1.5</small></div><div class="sp"></div><button class="ib" onclick="show('settings')">⚙️</button></div>
   <div class="card ring">
     <svg width="112" height="112" viewBox="0 0 112 112"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0ea5e9"/><stop offset="1" stop-color="#10b981"/></linearGradient></defs>
       <circle cx="56" cy="56" r="46" fill="none" stroke="#e8edf4" stroke-width="12"/>
@@ -169,7 +169,7 @@ h3{font-size:15px;margin:18px 4px 10px;color:var(--soft);font-weight:800}
     <button class="tool" onclick="show('boostS')"><i class="c5">🚀</i><b>تسريع</b><small></small></button>
   </div>
   <div class="card" style="margin-top:12px;display:flex;align-items:center;gap:12px"><div style="font-size:30px">🏆</div><div style="flex:1"><b style="font-size:14px">نظّفت لين الحين</b><div style="font-size:12px;color:var(--soft)" id="lastClean">ما نظّفت للحين</div></div><b style="font-size:20px;color:var(--b)" id="freedTotal">0</b></div>
-  <p class="credit">منظّف • برمجة أبو نواف • نسخة 1.4</p>
+  <p class="credit">منظّف • برمجة أبو نواف • نسخة 1.5</p>
 </section>
 
 <!-- ===== الملفات الزايدة ===== -->
@@ -564,7 +564,7 @@ paintAuto();
   var d=new Date().toISOString().slice(0,10);if(localStorage.getItem('pingDay')===d)return;
   var id=localStorage.getItem('devId');
   if(!id){var ab='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';id='';for(var i=0;i<10;i++)id+=ab[Math.floor(Math.random()*32)];localStorage.setItem('devId',id)}
-  fetch('https://tatbeeqati-app.pages.dev/api/ping',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({dev:id,app:'monadhif',ver:'1.4'})})
+  fetch('https://tatbeeqati-app.pages.dev/api/ping',{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({dev:id,app:'monadhif',ver:"1.5"})})
     .then(function(r){if(r.ok)localStorage.setItem('pingDay',d)}).catch(function(){});
 }catch(e){}})();
 </script>
