@@ -25,6 +25,14 @@
       "c": "phone"
     },
     {
+      "id": "mawaqe",
+      "pkg": "sa.abunawaf.barri",
+      "apk": "barri",
+      "n": "مواقع الربيع",
+      "d": "وين الربيع اليوم؟ خريطة الربيع والطقس وغرفة الرحلة والبوصلة، ويشتغل بدون نت",
+      "c": "phone"
+    },
+    {
       "id": "salati",
       "pkg": "com.salati.app",
       "apk": "salati",
