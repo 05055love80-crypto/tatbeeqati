@@ -231,8 +231,8 @@ public class Bubble {
         DisplayMetrics m = ctx.getResources().getDisplayMetrics();
         if (c) {
             fullX = pp.x; fullY = pp.y;
-            pp.width = m.widthPixels - dp(16); pp.height = dp(124); pp.x = dp(8);
-            pp.y = Link.compactY(this, dp(124), dp(30));
+            pp.width = m.widthPixels - dp(16); pp.height = dp(96); pp.x = dp(8);
+            pp.y = Link.compactY(this, dp(96), dp(30));
         } else {
             pp.width = fullW; pp.height = fullH; pp.x = fullX; pp.y = fullY;
         }

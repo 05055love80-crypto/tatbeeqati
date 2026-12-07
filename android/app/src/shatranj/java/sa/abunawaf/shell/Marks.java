@@ -16,14 +16,12 @@ public class Marks extends View {
     static Marks cur;
     static Rect board; // مكان اللوحة على الشاشة
     int a = -1, b = -1;
-    final Paint pFrom = new Paint(Paint.ANTI_ALIAS_FLAG), pTo = new Paint(Paint.ANTI_ALIAS_FLAG), pArrow = new Paint(Paint.ANTI_ALIAS_FLAG), pHead = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final Paint pFrom = new Paint(Paint.ANTI_ALIAS_FLAG), pTo = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     Marks(Context c) {
         super(c);
         pFrom.setStyle(Paint.Style.STROKE); pFrom.setColor(Color.argb(200, 34, 197, 94));
         pTo.setStyle(Paint.Style.STROKE); pTo.setColor(Color.argb(255, 34, 197, 94));
-        pArrow.setStyle(Paint.Style.STROKE); pArrow.setColor(Color.argb(210, 34, 197, 94)); pArrow.setStrokeCap(Paint.Cap.ROUND);
-        pHead.setStyle(Paint.Style.FILL); pHead.setColor(Color.argb(230, 34, 197, 94));
     }
 
     static void setBoard(Rect r) { board = r; if (cur != null) cur.invalidate(); }
@@ -59,18 +57,6 @@ public class Marks extends View {
         pFrom.setStrokeWidth(sw * 0.7f); pTo.setStrokeWidth(sw);
         draw(c, a, pFrom, cell, loc, sw * 0.7f);
         draw(c, b, pTo, cell, loc, sw);
-        // سهم من المربع الأول للثاني
-        float x1 = board.left + (a % 8 + .5f) * cell - loc[0], y1 = board.top + (a / 8 + .5f) * cell - loc[1];
-        float x2 = board.left + (b % 8 + .5f) * cell - loc[0], y2 = board.top + (b / 8 + .5f) * cell - loc[1];
-        float dx = x2 - x1, dy = y2 - y1, L = (float) Math.hypot(dx, dy);
-        if (L < 1) return;
-        float ux = dx / L, uy = dy / L, hl = cell * 0.38f, hw = cell * 0.26f;
-        float bx = x2 - ux * cell * 0.18f, by = y2 - uy * cell * 0.18f, sx = bx - ux * hl, sy = by - uy * hl;
-        pArrow.setStrokeWidth(cell * 0.15f);
-        c.drawLine(x1, y1, sx, sy, pArrow);
-        android.graphics.Path h = new android.graphics.Path();
-        h.moveTo(bx, by); h.lineTo(sx - uy * hw, sy + ux * hw); h.lineTo(sx + uy * hw, sy - ux * hw); h.close();
-        c.drawPath(h, pHead);
     }
 
     private void draw(Canvas c, int i, Paint p, float cell, int[] loc, float sw) {

@@ -12,13 +12,7 @@ public class CaptureActivity extends Activity {
         super.onCreate(b);
         try {
             MediaProjectionManager m = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-            Intent ask = m.createScreenCaptureIntent();
-            // أندرويد 14 وفوق: يطلب «تطبيق واحد» افتراضيًا ونطلع بشاشة سودا. نطلب الشاشة كاملة على طول
-            if (Build.VERSION.SDK_INT >= 34) {
-                try { ask = m.createScreenCaptureIntent(android.media.projection.MediaProjectionConfig.createConfigForDefaultDisplay()); }
-                catch (Throwable ignored) {}
-            }
-            startActivityForResult(ask, 5);
+            startActivityForResult(m.createScreenCaptureIntent(), 5);
         } catch (Exception e) {
             Bubble.js("onLinkState(false,'جوالك ما يدعم مشاركة الشاشة')");
             finish();

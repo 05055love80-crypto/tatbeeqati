@@ -260,59 +260,26 @@
     return false;
   };
 
-  // تقييم احترافي (جداول PeSTO): قيمة للافتتاح/الوسط وقيمة للنهاية، ونمزج بينهم حسب القطع الباقية
-  var MGV = [0, 82, 337, 365, 477, 1025, 0], EGV = [0, 94, 281, 297, 512, 936, 0], PH = [0, 0, 1, 1, 2, 4, 0];
-  var MG = [], EG = [];
-  MG[P] = [0,0,0,0,0,0,0,0, 98,134,61,95,68,126,34,-11, -6,7,26,31,65,56,25,-20, -14,13,6,21,23,12,17,-23, -27,-2,-5,12,17,6,10,-25, -26,-4,-4,-10,3,3,33,-12, -35,-1,-20,-23,-15,24,38,-22, 0,0,0,0,0,0,0,0];
-  EG[P] = [0,0,0,0,0,0,0,0, 178,173,158,134,147,132,165,187, 94,100,85,67,56,53,82,84, 32,24,13,5,-2,4,17,17, 13,9,-3,-7,-7,-8,3,-1, 4,7,-6,1,0,-5,-1,-8, 13,8,8,10,13,0,2,-7, 0,0,0,0,0,0,0,0];
-  MG[N] = [-167,-89,-34,-49,61,-97,-15,-107, -73,-41,72,36,23,62,7,-17, -47,60,37,65,84,129,73,44, -9,17,19,53,37,69,18,22, -13,4,16,13,28,19,21,-8, -23,-9,12,10,19,17,25,-16, -29,-53,-12,-3,-1,18,-14,-19, -105,-21,-58,-33,-17,-28,-19,-23];
-  EG[N] = [-58,-38,-13,-28,-31,-27,-63,-99, -25,-8,-25,-2,-9,-25,-24,-52, -24,-20,10,9,-1,-9,-19,-41, -17,3,22,22,22,11,8,-18, -18,-6,16,25,16,17,4,-18, -23,-3,-1,15,10,-3,-20,-22, -42,-20,-10,-5,-2,-20,-23,-44, -29,-51,-23,-15,-22,-18,-50,-64];
-  MG[B] = [-29,4,-82,-37,-25,-42,7,-8, -26,16,-18,-13,30,59,18,-47, -16,37,43,40,35,50,37,-2, -4,5,19,50,37,37,7,-2, -6,13,13,26,34,12,10,4, 0,15,15,15,14,27,18,10, 4,15,16,0,7,21,33,1, -33,-3,-14,-21,-13,-12,-39,-21];
-  EG[B] = [-14,-21,-11,-8,-7,-9,-17,-24, -8,-4,7,-12,-3,-13,-4,-14, 2,-8,0,-1,-2,6,0,4, -3,9,12,9,14,10,3,2, -6,3,13,19,7,10,-3,-9, -12,-3,8,10,13,3,-7,-15, -14,-18,-7,-1,4,-9,-15,-27, -23,-9,-23,-5,-9,-16,-5,-17];
-  MG[R] = [32,42,32,51,63,9,31,43, 27,32,58,62,80,67,26,44, -5,19,26,36,17,45,61,16, -24,-11,7,26,24,35,-8,-20, -36,-26,-12,-1,9,-7,6,-23, -45,-25,-16,-17,3,0,-5,-33, -44,-16,-20,-9,-1,11,-6,-71, -19,-13,1,17,16,7,-37,-26];
-  EG[R] = [13,10,18,15,12,12,8,5, 11,13,13,11,-3,3,8,3, 7,7,7,5,4,-3,-5,-3, 4,3,13,1,2,1,-1,2, 3,5,8,4,-5,-6,-8,-11, -4,0,-5,-1,-7,-12,-8,-16, -6,-6,0,2,-9,-9,-11,-3, -9,2,3,-1,-5,-13,4,-20];
-  MG[Q] = [-28,0,29,12,59,44,43,45, -24,-39,-5,1,-16,57,28,54, -13,-17,7,8,29,56,47,57, -27,-27,-16,-16,-1,17,-2,1, -9,-26,-9,-10,-2,-4,3,-3, -14,2,-11,-2,-5,2,14,5, -35,-8,11,2,8,15,-3,1, -1,-18,-9,10,-15,-25,-31,-50];
-  EG[Q] = [-9,22,22,27,27,19,10,20, -17,20,32,41,58,25,30,0, -20,6,9,49,47,35,19,9, 3,22,24,45,57,40,57,36, -18,28,19,47,31,34,39,23, -16,-27,15,6,9,17,10,5, -22,-23,-30,-16,-16,-23,-36,-32, -33,-28,-22,-43,-5,-32,-20,-41];
-  MG[K] = [-65,23,16,-15,-56,-34,2,13, 29,-1,-20,-7,-8,-4,-38,-29, -9,24,2,-16,-20,6,22,-22, -17,-20,-12,-27,-30,-25,-14,-36, -49,-1,-27,-39,-46,-44,-33,-51, -14,-14,-22,-46,-44,-30,-15,-27, 1,7,-8,-64,-43,-16,9,8, -15,36,12,-54,8,-28,24,14];
-  EG[K] = [-74,-35,-18,-18,-11,15,4,-17, -12,17,14,17,17,38,23,11, 10,17,23,15,20,45,44,13, -8,22,24,27,26,33,26,3, -18,-4,21,24,27,23,9,-11, -19,-3,11,21,23,16,7,-9, -27,-11,4,13,14,4,-5,-17, -53,-34,-21,-11,-28,-14,-24,-43];
-  for (var pp = P; pp <= K; pp++) for (var q = 0; q < 64; q++) { MG[pp][q] += MGV[pp]; EG[pp][q] += EGV[pp]; }
-  var PASS = [0, 5, 10, 20, 35, 60, 100, 0]; // بيدق حر حسب تقدّمه
-  var pfW = new Int8Array(8), pfB = new Int8Array(8), prW = new Int8Array(8), prB = new Int8Array(8);
-
   Pos.prototype.evaluate = function () {
-    var b = this.b, mg = 0, eg = 0, ph = 0, s, v, pc, i, r, f, bw = 0, bb = 0;
-    for (i = 0; i < 8; i++) { pfW[i] = 0; pfB[i] = 0; prW[i] = 8; prB[i] = -1; }
+    var b = this.b, sc = 0, mat = 0, s, v, pc, side, bw = 0, bb = 0;
     for (s = 0; s < 128; s++) {
       if (s & 0x88) { s += 7; continue; }
       v = b[s]; if (!v) continue;
-      if (v > 0) { i = (7 - (s >> 4)) * 8 + (s & 7); mg += MG[v][i]; eg += EG[v][i]; ph += PH[v];
-        if (v === P) { f = s & 7; pfW[f]++; if ((s >> 4) < prW[f]) prW[f] = s >> 4; } else if (v === B) bw++; }
-      else { pc = -v; i = (s >> 4) * 8 + (s & 7); mg -= MG[pc][i]; eg -= EG[pc][i]; ph += PH[pc];
-        if (pc === P) { f = s & 7; pfB[f]++; if ((s >> 4) > prB[f]) prB[f] = s >> 4; } else if (pc === B) bb++; }
+      pc = v > 0 ? v : -v;
+      if (pc !== K && pc !== P) mat += VAL[pc];
+      if (pc === B) { if (v > 0) bw++; else bb++; }
     }
-    // بنية البيادق: مكرّرة، معزولة، حرّة
+    var endgame = mat <= 2600;
     for (s = 0; s < 128; s++) {
       if (s & 0x88) { s += 7; continue; }
-      v = b[s]; if (v !== P && v !== -P) continue;
-      f = s & 7; r = s >> 4;
-      var l = f > 0 ? f - 1 : f, h = f < 7 ? f + 1 : f, free = true, iso;
-      if (v === P) {
-        iso = (f === 0 || !pfW[f - 1]) && (f === 7 || !pfW[f + 1]);
-        for (i = l; i <= h; i++) if (pfB[i] && prB[i] > r) free = false;
-        if (iso) { mg -= 10; eg -= 15; }
-        if (free && !(pfW[f] > 1 && prW[f] !== r)) { mg += PASS[r] >> 1; eg += PASS[r]; }
-      } else {
-        iso = (f === 0 || !pfB[f - 1]) && (f === 7 || !pfB[f + 1]);
-        for (i = l; i <= h; i++) if (pfW[i] && prW[i] < r) free = false;
-        if (iso) { mg += 10; eg += 15; }
-        if (free && !(pfB[f] > 1 && prB[f] !== r)) { mg -= PASS[7 - r] >> 1; eg -= PASS[7 - r]; }
-      }
+      v = b[s]; if (!v) continue;
+      side = v > 0 ? WHITE : BLACK; pc = v * side;
+      var x = VAL[pc] + (pc === K && endgame ? KEND : PST[pc])[idx64(s, side)];
+      if (pc === P && endgame) x += ((side === WHITE ? (s >> 4) : 7 - (s >> 4)) - 1) * 8; // البيادق المتقدمة في النهاية
+      sc += x * side;
     }
-    for (i = 0; i < 8; i++) { if (pfW[i] > 1) { mg -= 8; eg -= 20; } if (pfB[i] > 1) { mg += 8; eg += 20; } }
-    if (bw >= 2) { mg += 25; eg += 45; } if (bb >= 2) { mg -= 25; eg -= 45; }
-    if (ph > 24) ph = 24;
-    var sc = ((mg * ph + eg * (24 - ph)) / 24) | 0;
-    return (sc + 10 * this.side) * this.side; // +10 لِلّي عليه الدور
+    if (bw >= 2) sc += 30; if (bb >= 2) sc -= 30;
+    return sc * this.side;
   };
 
   /* ================ البحث ================ */
@@ -321,8 +288,6 @@
   var killers = [], hh = new Int32Array(128 * 128);
   var nodes, stopAt, stopped, bestRoot;
 
-  var LMR = [];
-  for (var ld = 0; ld < 64; ld++) { LMR[ld] = []; for (var lm = 0; lm < 64; lm++) LMR[ld][lm] = ld && lm ? Math.floor(0.75 + Math.log(ld) * Math.log(lm) / 2.25) : 0; }
   function ttProbe(pos) {
     var i = pos.h1 & TTM;
     return (tK1[i] === pos.h1 && tK2[i] === pos.h2) ? i : -1;
@@ -367,8 +332,6 @@
     var ms = pos.gen(true), us = pos.side;
     order(pos, ms, 0, ply);
     for (var i = 0; i < ms.length; i++) {
-      var cv = pos.b[mT(ms[i])];
-      if (!mP(ms[i]) && stand + (cv ? VAL[cv < 0 ? -cv : cv] : 100) + 200 < a) continue; // أخذ ما يفيد
       pos.make(ms[i]);
       if (pos.attacked(us === WHITE ? pos.kw : pos.kb, -us)) { pos.unmake(); continue; }
       var s = -quiesce(pos, -bt, -a, ply + 1);
@@ -396,18 +359,15 @@
         if (tF[ti] === 2 && ts <= a) return ts;
       }
     }
-    var pvNode = bt - a > 1, se = inChk ? 0 : pos.evaluate();
-    // تقليم: الوضع ممتاز لدرجة ما يحتاج نفكّر أكثر
-    if (!pvNode && !inChk && ply && d <= 3 && Math.abs(bt) < MATE - 1000 && se - 110 * d >= bt) return se;
     // نقلة فارغة
-    if (nullOk && !inChk && d >= 3 && ply && !pvNode) {
+    if (nullOk && !inChk && d >= 3 && ply) {
       var big = 0, b = pos.b;
       for (var s = 0; s < 128; s++) { if (s & 0x88) { s += 7; continue; } var v = b[s] * pos.side; if (v > 1 && v < 6) { big = 1; break; } }
-      if (big && se >= bt) {
+      if (big && pos.evaluate() >= bt) {
         var oep = pos.ep;
         pos.h1 ^= ZS1; pos.h2 ^= ZS2; if (oep >= 0) { pos.h1 ^= ZE1[oep]; pos.h2 ^= ZE2[oep]; }
         pos.ep = -1; pos.side = -pos.side; pos.hist.push(0);
-        var ns = -search(pos, d - 1 - (d >= 7 ? 3 : 2), -bt, -bt + 1, ply + 1, false);
+        var ns = -search(pos, d - 3, -bt, -bt + 1, ply + 1, false);
         pos.hist.pop(); pos.side = -pos.side; pos.ep = oep;
         pos.h1 ^= ZS1; pos.h2 ^= ZS2; if (oep >= 0) { pos.h1 ^= ZE1[oep]; pos.h2 ^= ZE2[oep]; }
         if (stopped) return 0;
@@ -421,16 +381,10 @@
       pos.make(m);
       if (pos.attacked(us === WHITE ? pos.kw : pos.kb, -us)) { pos.unmake(); continue; }
       legal++;
-      var quiet = !pos.stack[pos.stack.length - 6] && !mP(m), sc, gives = quiet && pos.inCheck();
-      // تقليم النقلات الهادية اللي ما تنقذ الوضع قرب نهاية البحث
-      if (legal > 1 && quiet && !gives && !inChk && !pvNode && d <= 2 && se + 120 * d <= a && Math.abs(a) < MATE - 1000) { pos.unmake(); continue; }
+      var quiet = !pos.stack[pos.stack.length - 6] && !mP(m), sc;
       if (legal === 1) sc = -search(pos, d - 1, -bt, -a, ply + 1, true);
       else {
-        var red = 0;
-        if (legal > 3 && d >= 3 && quiet && !inChk && !gives && m !== (killers[ply] || [0])[0]) {
-          red = LMR[Math.min(d, 63)][Math.min(legal, 63)] - (pvNode ? 1 : 0);
-          if (red < 0) red = 0; if (red > d - 2) red = d - 2;
-        }
+        var red = (legal > 4 && d >= 3 && quiet && !inChk && !pos.inCheck()) ? 1 : 0;
         sc = -search(pos, d - 1 - red, -a - 1, -a, ply + 1, true);
         if (sc > a && sc < bt) sc = -search(pos, d - 1, -bt, -a, ply + 1, true);
       }
@@ -475,20 +429,8 @@
     var res = null; maxDepth = maxDepth || 64;
     for (var d = 1; d <= maxDepth; d++) {
       bestRoot = 0;
-      var sc, w = 35;
-      if (d >= 4 && res && Math.abs(res.score) < MATE - 1000) {
-        var lo = res.score - w, hi = res.score + w;
-        while (true) { // نافذة ضيقة حول النتيجة السابقة، نوسّعها لو طلعنا برّا
-          sc = search(pos, d, lo, hi, 0, false);
-          if (stopped) break;
-          if (sc <= lo) { w *= 3; lo = sc - w; bestRoot = 0; }
-          else if (sc >= hi) { w *= 3; hi = sc + w; }
-          else break;
-          if (w > 1500) { lo = -MATE * 2; hi = MATE * 2; }
-        }
-      } else sc = search(pos, d, -MATE * 2, MATE * 2, 0, false);
+      var sc = search(pos, d, -MATE * 2, MATE * 2, 0, false);
       if (stopped && !bestRoot) break;
-      if (stopped && res && sc <= -MATE) break;
       if (bestRoot) {
         res = { move: bestRoot, score: sc, depth: d, pv: stopped ? [bestRoot] : pv(pos, bestRoot, 8) };
         if (Math.abs(sc) > MATE - 200) res.mate = Math.ceil((MATE - Math.abs(sc)) / 2) * (sc > 0 ? 1 : -1);
@@ -500,32 +442,6 @@
     }
     if (!res) res = { move: lg[0], score: 0, depth: 0, pv: [lg[0]] };
     return res;
-  }
-
-  // أفضل n نقلات مع تقييم كل وحدة (من منظور اللي عليه الدور)
-  function multi(pos, n, ms) {
-    nodes = 0; stopped = false; stopAt = Date.now() + ms;
-    var lg = pos.legal(), done = null;
-    if (lg.length < 2) return [];
-    for (var d = 1; d <= 64; d++) {
-      var sc = [];
-      for (var i = 0; i < lg.length; i++) {
-        pos.make(lg[i]);
-        var s = -search(pos, d - 1, -MATE * 2, MATE * 2, 1, true);
-        pos.unmake();
-        if (stopped) break;
-        sc.push([lg[i], s]);
-      }
-      if (sc.length === lg.length) { done = sc; lg = sc.slice().sort(function (x, y) { return y[1] - x[1]; }).map(function (x) { return x[0]; }); }
-      if (stopped || Date.now() > stopAt - ms * 0.5) break;
-    }
-    if (!done) return [];
-    done.sort(function (x, y) { return y[1] - x[1]; });
-    return done.slice(0, n).map(function (x) {
-      var o = { move: uci(x[0]), score: x[1] };
-      if (Math.abs(x[1]) > MATE - 200) o.mate = Math.ceil((MATE - Math.abs(x[1])) / 2) * (x[1] > 0 ? 1 : -1);
-      return o;
-    });
   }
 
   function sqOf(n) { return (n.charCodeAt(1) - 49) * 16 + (n.charCodeAt(0) - 97); }
@@ -568,7 +484,7 @@
     return 0;
   }
 
-  var api = { multi: multi, san: san, parseSan: parseSan, Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
+  var api = { san: san, parseSan: parseSan, Pos: Pos, think: think, uci: uci, sqOf: sqOf, sqName: sqName, mF: mF, mT: mT, mP: mP, mFl: mFl,
     START: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', P: P, N: N, B: B, R: R, Q: Q, K: K };
   G.Engine = api;
 
@@ -583,19 +499,8 @@
       var r = think(pos, d.ms || 1500, d.depth, function (info) {
         G.postMessage({ id: d.id, info: true, move: uci(info.move), score: info.score, depth: info.depth, mate: info.mate });
       });
-      var top = [];
-      if (r && !r.only) {
-        try {
-          top = multi(pos, 3, Math.max(300, (d.ms || 1500) * 0.6));
-          var bu = uci(r.move), k = -1;
-          for (var j = 0; j < top.length; j++) if (top[j].move === bu) k = j;
-          var first = { move: bu, score: r.score, mate: r.mate };
-          if (k >= 0) top.splice(k, 1);
-          top = [first].concat(top).slice(0, 3);
-        } catch (er) { top = []; }
-      }
       G.postMessage({ id: d.id, done: true, move: r ? uci(r.move) : null, score: r ? r.score : 0, depth: r ? r.depth : 0,
-        mate: r && r.mate, pv: r ? r.pv.map(uci) : [], top: top });
+        mate: r && r.mate, pv: r ? r.pv.map(uci) : [] });
     };
   }
 })(typeof self !== 'undefined' ? self : this);
