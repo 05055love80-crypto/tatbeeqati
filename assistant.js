@@ -47,7 +47,15 @@
     .replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
     .replace(/[^ء-يa-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
 
-  const go = h => () => { box.classList.remove('show'); location.hash = ''; location.hash = h };
+  /* داخل تطبيق «تطبيقاتي» الصفحة مختلفة: الروابط تروح للموقع، والأقسام تنزل للمكان المناسب */
+  const CFG = window.TQ_ASK || {};
+  const SITE = CFG.site || '';
+  const go = h => () => {
+    box.classList.remove('show');
+    const t = CFG.map && CFG.map[h] && document.getElementById(CFG.map[h]);
+    if (t) { t.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
+    location.hash = ''; location.hash = h;
+  };
   const L = (t, url) => ({ t, url });
   const J = (t, h) => ({ t, fn: go(h) });
 
@@ -80,7 +88,7 @@
       a: 'عشان يصير لانشراتي هو الشاشة الرئيسية: افتح لانشراتي ← ⚙️ الإعدادات ← اضغط «خلّه الشاشة الرئيسية للسيارة» واختره.' },
     { id: 'sub', c: '🔓 كيف أشترك؟', k: ['اشترك', 'اشتراك', 'ادفع', 'الدفع', 'باي بال', 'بايبال', 'paypal', 'بطاقه', 'مدى', 'فيزا', 'شراء', 'اشتري'],
       a: 'الاشتراك 30 ريال في السنة ويفتح كل واجهات لانشراتي:\n1️⃣ في لانشراتي اضغط «الاشتراك» وصوّر الرمز بجوالك، أو افتح صفحة الدفع\n2️⃣ ادفع بباي بال أو ببطاقتك\n3️⃣ يطلع لك كود التفعيل على طول وينفتح لحاله 🎉',
-      b: [L('💳 صفحة الاشتراك', '/buy')] },
+      b: [L('💳 صفحة الاشتراك', SITE + '/buy')] },
     { id: 'code', c: '🔑 الكود ما اشتغل', k: ['الكود', 'كود', 'تفعيل', 'فعل', 'ما انفتح', 'ما فتح', 'دفعت', 'رقم شاشتي'],
       a: 'لو دفعت والواجهات ما انفتحت:\n• تأكد إنك كتبت الكود صح في لانشراتي ← «الاشتراك» ← «فعّل»\n• لازم الشاشة متصلة بالنت لحظة التفعيل\n• لو للحين ما انفتح، أرسل لي رقم الشاشة (موجود في صفحة الاشتراك) وصورة الدفع وأحلها لك بأسرع وقت.',
       b: [J('📨 راسل أبو نواف', '#contact')] },
@@ -141,7 +149,7 @@
       for (const b of btns) {
         const el = document.createElement(b.url ? 'a' : 'button');
         el.textContent = b.t;
-        if (b.url) { el.href = b.url; if (/^http/.test(b.url)) el.target = '_blank' } else el.onclick = b.fn;
+        if (b.url) { el.href = b.url; if (/^http/.test(b.url) && !/\.apk$/.test(b.url)) el.target = '_blank' } else el.onclick = b.fn;
         a.appendChild(el);
       }
       m.appendChild(a);
@@ -152,7 +160,7 @@
   let pending = '';
   const sendToMe = q => {
     add('bot', 'لحظة أوصلها…');
-    fetch('/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    fetch(SITE + '/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ kind: 'other', app: 'من المساعد', name: '', reach: '', body: q }) })
       .then(r => r.json()).then(d => {
         log.lastChild.remove();
