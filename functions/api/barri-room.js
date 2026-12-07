@@ -47,7 +47,7 @@ export async function onRequestPost({ request, env }) {
       audio = String(b.audio || '');
       if (!/^[A-Za-z0-9+/=]+$/.test(audio) || audio.length < 200 || audio.length > 400000) return out({ ok: false, msg: 'الصوت ما وصل' });
       const r = await db.prepare('SELECT count(*) n FROM room_events WHERE dev=? AND t>?').bind(dev, now - 60e3).first();
-      if (r.n > 12) return out({ ok: false, msg: 'شوي شوي' });
+      if (r.n > 70) return out({ ok: false, msg: "شوي شوي" });
     }
     await db.prepare('INSERT INTO room_events(code,dev,name,kind,lat,lon,audio,t) VALUES(?,?,?,?,?,?,?,?)').bind(code, dev, name, b.act, lat, lon, audio, now).run();
   }
