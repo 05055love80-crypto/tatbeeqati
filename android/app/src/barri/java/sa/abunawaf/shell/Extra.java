@@ -36,12 +36,17 @@ public class Extra {
         final Handler h = new Handler(Looper.getMainLooper());
         final ConcurrentLinkedQueue<String> chunks = new ConcurrentLinkedQueue<>();
         volatile boolean live = false; int segN = 0;
-        final Runnable rotate;
+        final Runnable rotate = new Runnable() {
+            @Override public void run() {
+                if (!live) return;
+                synchronized (Js.this) { finishSeg(); beginSeg(); }
+                h.postDelayed(this, 1300);
+            }
+        };
         // تشغيل القطع الجاية ورا بعض بدون تقطيع
         final ArrayDeque<String> playQ = new ArrayDeque<>(); volatile boolean busy = false; int playN = 0;
         Js(Activity a) {
             this.a = a;
-            rotate = () -> { if (!live) return; synchronized (Js.this) { finishSeg(); beginSeg(); } h.postDelayed(this.rotate, 1300); };
         }
 
         boolean beginSeg() {
