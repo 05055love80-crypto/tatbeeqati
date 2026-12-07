@@ -1650,5 +1650,6 @@ const seen=+localStorage.getItem('tq_seen')||0;
 fetch('/api/messages',{headers:{'X-Pass':encodeURIComponent(pw)}}).then(r=>r.json()).then(d=>{if(!d.ok){if(d.error==='pass')localStorage.removeItem('tq_admin');return}
 const c=d.items.filter(m=>m.t>seen).length;if(c){n.textContent=c>99?'99+':c;n.style.display='inline-block'}}).catch(()=>{})}catch(e){}})();
 </script>
+<script src="/assistant.js" defer></script>
 </body>
 </html>
