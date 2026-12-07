@@ -94,9 +94,40 @@
 
   // ====== المحرك (في الخلفية) ======
   var busy = false;
+  // المحرك الأساسي: Stockfish (أقوى محرك شطرنج). لو ما اشتغل نرجع للمحرك القديم تلقائيًا
+  var SF = true, sfAlive = false;
+  function makeSF(){
+    var w = new Worker('sf/stockfish.js'), cur = null, last = null;
+    var o = { onmessage:null, onerror:null,
+      postMessage: function(d){
+        cur = d; last = null;
+        w.postMessage('position fen ' + d.fen + (d.moves && d.moves.length ? ' moves ' + d.moves.join(' ') : ''));
+        w.postMessage('go movetime ' + d.ms);
+      },
+      terminate: function(){ try { w.postMessage('stop'); } catch(e){} w.terminate(); } };
+    w.onmessage = function(e){
+      var line = typeof e.data === 'string' ? e.data : ''; sfAlive = true;
+      if (!cur) return;
+      if (line.indexOf('info ') === 0 && line.indexOf(' pv ') > 0 && !/bound/.test(line) && !/multipv [2-9]/.test(line)) {
+        var dm = / depth (\d+)/.exec(line), cp = / score cp (-?\d+)/.exec(line), mt = / score mate (-?\d+)/.exec(line);
+        var pv = line.split(' pv ')[1].trim().split(/\s+/);
+        last = { depth: dm ? +dm[1] : 0, score: cp ? +cp[1] : (mt ? (+mt[1] > 0 ? 30000 : -30000) : 0), mate: mt ? +mt[1] : 0, pv: pv };
+        if (o.onmessage) o.onmessage({ data: { id:cur.id, info:true, move:pv[0], score:last.score, depth:last.depth, mate:last.mate } });
+      } else if (line.indexOf('bestmove') === 0) {
+        var mv = line.split(/\s+/)[1]; if (!mv || mv === '(none)') mv = null;
+        var d = cur; cur = null;
+        if (o.onmessage) o.onmessage({ data: { id:d.id, done:true, move:mv, score:last ? last.score : 0, depth:last ? last.depth : 0, mate:last ? last.mate : 0, pv:last ? last.pv : [] } });
+      }
+    };
+    w.onerror = function(e){ SF = false; if (e && e.preventDefault) e.preventDefault(); if (o.onerror) o.onerror(e); };
+    w.postMessage('uci'); w.postMessage('setoption name Hash value 32'); w.postMessage('isready');
+    return o;
+  }
   function newWorker(){
     try {
-      worker = new Worker('engine.js');
+      worker = null;
+      if (SF) { try { worker = makeSF(); } catch(e){ SF = false; worker = null; } }
+      if (!worker) worker = new Worker('engine.js');
       worker.onmessage = function(e){ var d=e.data; if (d.done) { busy = false; if (d.id===thinkId) clearTimeout(watch); } if (d.id!==thinkId) return; onResult(d); };
       worker.onerror = function(){ worker = null; busy = false; clearTimeout(watch); if (myTurn()) syncThink(thinkId); }; // لو المحرك طاح نكمل بدونه
     } catch(e){ worker = null; }
@@ -127,8 +158,9 @@
       watch = setTimeout(function(){
         if (id !== thinkId || (hint && hint.done)) return;
         try { worker.terminate(); } catch(e){}
+        if (!sfAlive) SF = false;
         busy = false; newWorker(); syncThink(id);
-      }, ms + 3000);
+      }, ms + (SF ? 7000 : 3000));
     } else syncThink(id);
   }
 

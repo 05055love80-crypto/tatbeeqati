@@ -58,6 +58,21 @@ jobs:
           echo "PREV_VERSIONS=$HOME/prev-versions.json" >> $GITHUB_ENV
           cat "$HOME/prev-versions.json"
 
+      - name: محرك Stockfish لمساعد الشطرنج
+        run: |
+          set +e
+          D="$GITHUB_WORKSPACE/android/app/src/shatranj/assets/sf"; mkdir -p "$D"
+          cd "$RUNNER_TEMP"
+          for v in 17.1.0 17.0.0 latest; do npm pack "stockfish@$v" >/dev/null 2>&1 && break; done
+          tar xzf stockfish-*.tgz
+          find package \( -name '*.js' -o -name '*.wasm' \) | head -40
+          JS=$(find package -name '*lite-single*.js' | grep -vi asm | head -1)
+          echo "اخترنا: $JS"
+          if [ -n "$JS" ] && [ -f "${JS%.js}.wasm" ]; then
+            cp "$JS" "$D/stockfish.js"; cp "${JS%.js}.wasm" "$D/stockfish.wasm"
+          fi
+          ls -la "$D"
+
       - name: بناء كل التطبيقات
         working-directory: android
         run: |
