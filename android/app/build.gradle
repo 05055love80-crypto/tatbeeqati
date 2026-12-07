@@ -20,7 +20,7 @@ def APPS = [
     shariti   : ['sa.abunawaf.shariti',   'شريطي',        'shariti'],
     fahs      : ['sa.abunawaf.fahs',      'فحص سيارتي',   'fahs'],
     lawhati   : ['sa.abunawaf.lawhati',   'لوحتي',        'lawhati'],
-    barri     : ['sa.abunawaf.barri',     'برّي',          'barri'],
+    barri     : ['sa.abunawaf.barri',     'مواقع الربيع',  'barri'],
 ]
 
 // بصمة لكل تطبيق: تتغير بس إذا تغيّرت ملفاته، عشان التحديث يطلع للتطبيق اللي تغيّر فعلًا

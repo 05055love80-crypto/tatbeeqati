@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>برّي</title>
-<!-- برّي: دليلك في البر — الربيع، التواجد، الطقس، غرفة الرحلة • برمجة أبو نواف -->
+<title>مواقع الربيع</title>
+<!-- مواقع الربيع: دليلك في البر — الربيع، التواجد، الطقس، غرفة الرحلة • برمجة أبو نواف -->
 <script>try{document.documentElement.dataset.th=JSON.parse(localStorage.getItem("barriTheme"))||"sunset"}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -26,7 +26,7 @@ header{position:relative;padding:16px 18px 38px;display:flex;align-items:center;
   background:var(--hd);overflow:hidden;transition:background .3s}
 header .dune{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:34px}
 header .sun{position:absolute;top:-30px;left:40px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--sunc) 0%,transparent 68%);opacity:.9}
-h1{margin:0;font-size:30px;line-height:1;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 10px rgba(80,30,10,.25);position:relative}
+h1{margin:0;font-size:25px;white-space:nowrap;line-height:1;font-weight:800;letter-spacing:.3px;text-shadow:0 2px 10px rgba(80,30,10,.25);position:relative}
 h2{margin:4px 0 0;font-size:20px;font-weight:800}
 header .sub{color:rgba(255,255,255,.9);position:relative}
 .sub{font-size:14px;color:var(--soft)}
@@ -133,7 +133,7 @@ header .dune path:first-child{fill:var(--dune1)}header .dune path:last-child{fil
 <body>
 <header>
   <div class="sun"></div>
-  <div style="display:flex;align-items:center;gap:10px"><button class="thbtn" id="bTheme" aria-label="الشكل"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.5-1-2.6 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button><div><h1>برّي</h1><div class="sub">دليلك في البر</div></div></div>
+  <div style="display:flex;align-items:center;gap:10px"><button class="thbtn" id="bTheme" aria-label="الشكل"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.6-.8 1.6-1.6 0-1.2-1-1.5-1-2.6 0-.9.7-1.6 1.6-1.6H16a5 5 0 0 0 5-5C21 6.4 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7" r="1"/></svg></button><div><h1>مواقع الربيع</h1><div class="sub">دليلك في البر</div></div></div>
   <div class="pill dry" id="myRain">نشوف المطر عندك…</div>
   <svg class="dune" viewBox="0 0 390 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 22 C60 6 110 6 170 18 S290 34 390 12 V34 H0Z" fill="#E9B98A" opacity=".55"/><path d="M0 28 C80 14 150 20 220 26 S330 30 390 22 V34 H0Z" fill="#F7F1E6"/></svg>
 </header>
@@ -877,7 +877,7 @@ async function enterRoom(act,code){
 $('bCreate').onclick=()=>enterRoom('create','');
 $('bJoin').onclick=()=>{const c=$('joinCode').value.replace(/\D/g,'');if(c.length!==6)return msg('الكود ٦ أرقام');enterRoom('join',c)};
 $('bLeave').onclick=async()=>{if(!await ask('تطلع من الغرفة؟'))return;try{await roomPost('leave')}catch(e){}S.room=null;ls.set('barriRoom',null);hasBR&&BR.setRoom('','',0);roomLayer.clearLayers();roomUI()};
-$('bShareRoom').onclick=()=>{const t='تعال غرفة رحلتنا في تطبيق برّي 🏕️\nالكود: '+S.room.code;if(isApp)Android.share(t);else msg(t)};
+$('bShareRoom').onclick=()=>{const t='تعال غرفة رحلتنا في تطبيق مواقع الربيع 🏕️\nالكود: '+S.room.code;if(isApp)Android.share(t);else msg(t)};
 async function pollRoom(first){
   if(!S.room)return;
   try{
@@ -911,7 +911,7 @@ $('sosB').onclick=async()=>{if(!await ask('ترسل استغاثة؟','يوصل 
   try{const j=await roomPost('sos');msg(j.ok?'وصلت الاستغاثة للكل 🆘':'ما وصلت، جرّب مرة ثانية')}catch(e){msg('ما وصلت، تأكد من النت')}};
 let sosAt=null;
 function sosIn(e){sosAt=e;$('sosTxt').textContent='🆘 استغاثة من '+e.name+(S.me&&e.lat!=null?' · يبعد '+kmText(dist(S.me,[e.lat,e.lon])):'');$('sosBanner').style.display='flex';
-  navigator.vibrate&&navigator.vibrate([400,200,400,200,800]);hasBR&&BR.notify('🆘 نداء استغاثة من '+e.name,'شوف مكانه في برّي');
+  navigator.vibrate&&navigator.vibrate([400,200,400,200,800]);hasBR&&BR.notify('🆘 نداء استغاثة من '+e.name,'شوف مكانه في مواقع الربيع');
   try{const A=new (window.AudioContext||window.webkitAudioContext)();[0,.5,1,1.5].forEach(t=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=880;o.connect(g);g.connect(A.destination);g.gain.value=.3;o.start(A.currentTime+t);o.stop(A.currentTime+t+.3)})}catch(x){}}
 $('sosOk').onclick=()=>$('sosBanner').style.display='none';
 $('sosSee').onclick=()=>{$('sosBanner').style.display='none';if(sosAt&&sosAt.lat!=null){S.target={n:'مكان الاستغاثة',lat:sosAt.lat,lon:sosAt.lon};goMap(sosAt.lat,sosAt.lon,13,'استغاثة: '+sosAt.name)}};
@@ -965,7 +965,7 @@ function setMode(m){S.mode=m;[['cSpring','spring'],['cSat','sat'],['cCrowd','cro
 $('cSpring').onclick=()=>setMode('spring');$('cSat').onclick=()=>setMode('sat');$('cCrowd').onclick=()=>setMode('crowd');
 $('bGo').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');routeTo(p.lat,p.lon,p.n)};
 $('bShare').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');
-  const t=p.n+(p.a?' ('+p.a+')':'')+' — الربيع '+$('pSpring').textContent+'، آخر مطر '+$('pRain').textContent+'\nhttps://www.google.com/maps?q='+p.lat+','+p.lon+'\nمن تطبيق برّي';
+  const t=p.n+(p.a?' ('+p.a+')':'')+' — الربيع '+$('pSpring').textContent+'، آخر مطر '+$('pRain').textContent+'\nhttps://www.google.com/maps?q='+p.lat+','+p.lon+'\nمن تطبيق مواقع الربيع';
   if(isApp)Android.share(t);else if(navigator.share)navigator.share({text:t}).catch(()=>{})};
 
 // ===== الأشكال =====

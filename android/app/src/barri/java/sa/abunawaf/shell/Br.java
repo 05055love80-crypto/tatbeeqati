@@ -67,7 +67,7 @@ public class Br extends BroadcastReceiver {
                         JSONObject e = ev.getJSONObject(k);
                         max = Math.max(max, e.optLong("id"));
                         if ("sos".equals(e.optString("kind")) && !me.equals(e.optString("from")))
-                            notify(c, 600 + (int) (e.optLong("id") % 50), "🆘 نداء استغاثة من " + e.optString("name"), "افتح برّي وشوف مكانه على الخريطة");
+                            notify(c, 600 + (int) (e.optLong("id") % 50), "🆘 نداء استغاثة من " + e.optString("name"), "افتح مواقع الربيع وشوف مكانه على الخريطة");
                     }
                     s.edit().putLong("sosId", max).apply();
                 }
