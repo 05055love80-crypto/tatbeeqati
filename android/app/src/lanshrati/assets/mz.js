@@ -48,7 +48,7 @@
     parkEl = el('button', 'mzPark', '', 'P'); parkEl.setAttribute('aria-label', t('وين وقفت', 'Where I parked'));
     alEl = el('div', 'mzAl', '', '');
     [spdEl, obdEl, parkEl, alEl].forEach(function (x) { document.body.appendChild(x); });
-    obdEl.onclick = openFahs; parkEl.onclick = openPark;
+    obdEl.onclick = openCar; parkEl.onclick = openPark;
   }
   function alertPill(html, bg, ms, onTap) {
     build(); if (!alEl) return;
@@ -105,7 +105,7 @@
     for (var i = 0; i < a.length; i++) { var r = a[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight) return true; }
     return false;
   }
-  function overlayOpen() { return !!document.querySelector('.ov.show,.mzOv,#lsedUI'); }
+  function overlayOpen() { return !!document.querySelector('.ov.show,.mzOv,#lsedUI,#mzCar'); }
 
   var overOn = false;
   function tick() {
@@ -173,12 +173,17 @@
   }
 
   /* ===== فحص سيارتي: القراءات توصل من تطبيق فحص سيارتي ===== */
-  var obd = { t: 0, state: 'off', codes: 0 };
+  var obd = { t: 0, state: 'off', codes: 0, list: [] };
+  window.MZ_obd = { t: 0, codes: [] };
   window.onObd = function (e) {
     if (!e) return;
-    if (e.type === 'live') { ['rpm', 'temp', 'volt', 'speed'].forEach(function (k) { if (e[k] != null) obd[k] = e[k]; }); obd.t = Date.now(); }
-    else if (e.type === 'codes') obd.codes = (e.codes || []).length;
-    else if (e.type === 'state') obd.state = e.state;
+    if (e.type === 'live') {
+      ['rpm', 'temp', 'volt', 'speed'].forEach(function (k) { if (e[k] != null) obd[k] = e[k]; }); obd.t = Date.now();
+      for (var k in e) if (k !== 'type') window.MZ_obd[k] = e[k];
+      window.MZ_obd.t = obd.t;
+    }
+    else if (e.type === 'codes') { obd.list = e.codes || []; obd.codes = obd.list.length; window.MZ_obd.codes = obd.list.slice(); }
+    else if (e.type === 'state') { obd.state = e.state; window.MZ_obd.state = e.state; }
     drawObd();
   };
   function drawObd() {
@@ -190,7 +195,7 @@
     var live = Date.now() - obd.t < 15000;
     if (!live) {
       obdEl.classList.remove('bad');
-      obdEl.innerHTML = '<span style="font-size:22px">🔧</span><div><div style="font-size:15px;font-weight:700">' + t('فحص سيارتي', 'Car check') + '</div><div class="k" style="font-size:12px">' + t('اضغط واربط القطعة', 'Tap to connect the adapter') + '</div></div>';
+      obdEl.innerHTML = '<span style="font-size:22px">🔧</span><div><div style="font-size:15px;font-weight:700">' + t('فحص سيارتي', 'Car check') + '</div><div class="k" style="font-size:12px">' + t('اضغط وشوف صفحة سيارتك', 'Tap to open your car page') + '</div></div>';
       return;
     }
     var hot = (obd.temp || 0) >= 105, bad = hot || obd.codes > 0;
@@ -201,6 +206,14 @@
       '<div><div class="k">' + t('البطارية', 'Battery') + '</div><div class="v">' + (obd.volt ? (+obd.volt).toFixed(1) : '—') + '</div></div>' +
       (obd.codes ? '<div style="color:#ff6b6b;font-weight:700;font-size:14px">⚠️ ' + obd.codes + ' ' + t('أعطال', 'faults') + '</div>' : '');
   }
+  // صفحة «سيارتي» الكاملة (mzcar.js)
+  function openCar() {
+    if (window.MZ_carPage) return window.MZ_carPage();
+    var sc = document.createElement('script'); sc.src = ROOT + 'mzcar.js';
+    sc.onload = function () { window.MZ_carPage && window.MZ_carPage(); }; sc.onerror = openFahs;
+    document.head.appendChild(sc);
+  }
+  window.MZ_openCar = openCar;
   function openFahs() {
     try { if (A && A.isInstalled && A.isInstalled('sa.abunawaf.fahs')) { A.openApp('sa.abunawaf.fahs'); return; } } catch (e) {}
     toast(t('نزّل تطبيق «فحص سيارتي» من موقع أبو نواف واربط فيه القطعة', 'Install the Car check app and connect the adapter'));
@@ -356,9 +369,12 @@
     wl();
     if ($('mzWheelLearn')) $('mzWheelLearn').onclick = function () { if (!cfg().wheel) setCfg('wheel', 1); window.MZ_drawSet(rowOpts); window.MZ_learn(wl); };
     if ($('mzParkShow')) $('mzParkShow').onclick = openPark;
+    if ($('mzCarShow')) $('mzCarShow').onclick = openCar;
     if ($('mzInvBtn')) $('mzInvBtn').onclick = window.MZ_invite;
   };
 
+  window.MZ_tick = function () { tick(); drawObd(); };
+  window.MZ_speed = function () { return speed; };
   function refresh() { wheelSync(); tick(); }
   function start() {
     build(); refresh();
