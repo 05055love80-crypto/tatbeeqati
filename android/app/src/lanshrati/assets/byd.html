@@ -397,8 +397,33 @@ const CARS=[
  ['نيسان GT-R','V6 تيربو · 565 حصان','nissan','#4a4f58',{f:1,h:6,cut:7100}],
  ['بورش 911','6 أسطوانات · 443 حصان','porsche','#5a3d14',{f:1.1,h:6,cut:7500}],
  ['شفروليه كورفيت C8','V8 · 495 حصان','chevrolet','#6b5a14',{f:.82,h:8,cut:6500}],
- ['تويوتا لاند كروزر','V6 تيربو · 409 حصان','toyota','#6e1420',{f:.7,h:6,cut:5500}]];
-const WL=['mercedes-benz','nissan'],lg=k=>(WL.includes(k)?'logos/w/':'logos/')+k+'.webp';
+ ['تويوتا لاند كروزر','V6 تيربو · 409 حصان','toyota','#6e1420',{f:.7,h:6,cut:5500}],
+ ['بي إم دبليو M5','V8 تيربو · 617 حصان','bmw','#12407a',{f:.9,h:8,cut:7200}],
+ ['أودي R8','V10 · 602 حصان','audi','#3a3a40',{f:1.15,h:10,cut:8700}],
+ ['لكزس LC 500','V8 · 471 حصان','lexus','#2e3440',{f:.9,h:8,cut:7300}],
+ ['مكلارين 720S','V8 تيربو · 710 حصان','mclaren','#7a3a0a',{f:1,h:8,cut:8200}],
+ ['أستون مارتن DBS','V12 تيربو · 715 حصان','aston-martin','#1f4a3a',{f:1.05,h:12,cut:7000}],
+ ['بنتلي كونتيننتال','W12 · 650 حصان','bentley','#2a3a2a',{f:.85,h:12,cut:6500}],
+ ['رولز رويس كولينان','V12 · 563 حصان','rolls-royce','#2a2a3a',{f:.7,h:12,cut:5500}],
+ ['مازيراتي MC20','V6 تيربو · 621 حصان','maserati','#14305a',{f:1.05,h:6,cut:8000}],
+ ['بوغاتي شيرون','W16 · 1479 حصان','bugatti','#1a2a6a',{f:.95,h:16,cut:6700}],
+ ['كوينيجسيج جيسكو','V8 تيربو · 1600 حصان','koenigsegg','#3a3a3a',{f:1.1,h:8,cut:8500}],
+ ['باجاني هوايرا','V12 تيربو · 730 حصان','pagani','#4a3a1a',{f:1.05,h:12,cut:6800}],
+ ['ألفا روميو جوليا QV','V6 تيربو · 505 حصان','alfa-romeo','#6a1420',{f:1,h:6,cut:7000}],
+ ['دودج تشالنجر','V8 · 807 حصان','dodge','#5a1414',{f:.75,h:8,cut:6400}],
+ ['جيب رانجلر','V8 · 470 حصان','jeep','#3a4a2a',{f:.72,h:8,cut:6000}],
+ ['جي إم سي يوكن','V8 · 420 حصان','gmc','#5a1a1a',{f:.7,h:8,cut:5800}],
+ ['كاديلاك إسكاليد V','V8 · 682 حصان','cadillac','#2a2a3a',{f:.78,h:8,cut:6200}],
+ ['لاند روفر رينج روفر','V8 · 523 حصان','land-rover','#1f3a2a',{f:.75,h:8,cut:6500}],
+ ['إنفينيتي Q60','V6 تيربو · 400 حصان','infiniti','#2a2e3a',{f:.95,h:6,cut:7000}],
+ ['جينيسيس G90','V6 تيربو · 409 حصان','genesis','#2a2e3a',{f:.85,h:6,cut:6500}],
+ ['هيونداي إلنترا N','4 تيربو · 276 حصان','hyundai','#14306a',{f:1.1,h:4,cut:6800}],
+ ['كيا ستينغر','V6 تيربو · 368 حصان','kia','#5a1418',{f:.95,h:6,cut:6500}],
+ ['هوندا سيفيك تايب R','4 تيربو · 315 حصان','honda','#6a1414',{f:1.2,h:4,cut:7000}],
+ ['فولكس واجن قولف R','4 تيربو · 315 حصان','volkswagen','#14306a',{f:1.1,h:4,cut:6800}],
+ ['بي واي دي سيل','كهربائية · 523 حصان','byd','#3a1418',{f:.6,h:4,cut:5000}],
+ ['تسلا موديل S بلايد','كهربائية · 1020 حصان','tesla','#5a1418',{f:.6,h:4,cut:5000}]];
+const WL=['mercedes-benz','nissan','audi','kia','maserati','mclaren','infiniti','volkswagen','jeep','koenigsegg'],lg=k=>(WL.includes(k)?'logos/w/':'logos/')+k+'.webp';
 const cars=$('cars');CARS.forEach((c,i)=>{const d=document.createElement('button');d.className='car';d.style.setProperty('--c',c[3]);
   d.innerHTML='<span class="disc"><img alt="" src="'+lg(c[2])+'"></span><span class="n">'+c[0]+'<small>'+c[1]+'</small></span>';d.onclick=()=>pickCar(i);cars.appendChild(d)});
 function pickCar(i){S.car=i;sto.set('car',i);[...cars.children].forEach((x,j)=>x.classList.toggle('sel',j===i));$('sLogo').src=lg(CARS[i][2]);$('sName').textContent=CARS[i][0]}
