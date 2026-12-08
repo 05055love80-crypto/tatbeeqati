@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ينزّل الصور الحقيقية لثيم «لانشر BYD» في لانشراتي: صورة الأرض (ناسا) وصور السيارات (ويكيبيديا).
+"""ينزّل الصور الحقيقية لثيم «لانشر BYD» في لانشراتي: صورة الأرض (ناسا).
 يشتغل في GitHub Actions فقط • برمجة أبو نواف"""
 import io, json, os, sys, time, urllib.parse, urllib.request
 from PIL import Image
@@ -48,7 +48,7 @@ def save(data, path, size, q=82):
     print('saved', path, im.size, os.path.getsize(path))
 
 
-os.makedirs(OUT + '/cars', exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
 credits = {}
 
 # الأرض: خريطة ناسا الحقيقية (Blue Marble) — تلف على الكرة وتدور
@@ -62,25 +62,6 @@ for t in ['File:Land ocean ice cloud 2048.jpg', 'File:Land ocean ice 2048.jpg', 
         raise
     except Exception as e:
         print('earth try failed', t, e)
-
-CARS = [
-    ('ferrari', 'Ferrari 812 Superfast'),
-    ('lamborghini', 'Lamborghini Aventador'),
-    ('amg', 'Mercedes-AMG GT'),
-    ('mustang', 'Ford Mustang (sixth generation)'),
-    ('gtr', 'Nissan GT-R'),
-    ('porsche', 'Porsche 911'),
-    ('corvette', 'Chevrolet Corvette (C8)'),
-    ('landcruiser', 'Toyota Land Cruiser (J300)'),
-]
-for key, art in CARS:
-    try:
-        url, c = commons_file(article_image(art), 800)
-        save(get(url), f'{OUT}/cars/{key}.webp', (640, 400), 80)
-        c['article'] = art
-        credits[key] = c
-    except Exception as e:
-        print('car failed', key, e)
 
 with open(OUT + '/credits.json', 'w', encoding='utf-8') as f:
     json.dump(credits, f, ensure_ascii=False, indent=1)
