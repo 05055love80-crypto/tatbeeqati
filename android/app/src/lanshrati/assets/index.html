@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لانشراتي</title>
 <style>
@@ -276,6 +277,7 @@
 <div class="ov" id="radioOv"><h2>محطات الراديو <button data-close="radioOv">✕</button></h2><div class="body"><div class="list" id="radioList"></div></div></div>
 <div class="ov" id="appsOv"><h2><span id="appsTitle">كل التطبيقات</span> <button data-close="appsOv">✕</button></h2><input id="appsS" placeholder="ابحث…"><div class="body"><div class="grid" id="appsGrid"></div></div></div>
 <div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
+  <p class="l">🌐 Language · اللغة</p><div class="row" id="langRow" translate="no"></div>
   <p class="l">▶️ تطبيق اليوتيوب (اضغط مطوّل على أي واحد عشان تشيله)</p><div class="row" id="ytAppRow"></div>
   <p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div>
   <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
@@ -1174,7 +1176,8 @@ $('appsS').oninput=drawApps;
 
 /* الثيمات والإعدادات */
 const ORIG=['mushaghli','fakhama','sayarati','hadi'],NEW=['jabal','anbar','haval','jaw','orbit','qamar','sura','harir','suhail','madar','pearl','race','ghurub','mosaic','noir','mercedes','bmw','qiyadati','darbi','lanshari'];let FOC=null,GF='all';
-function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url(pv/'+k+'.jpg)';
+const PVD=window.LANG==='en'?'pv-en/':'pv/'; /* صور الواجهات بالإنجليزي */
+function focusTheme(k){FOC=k;const t=THEMES[k];if(!t)return;const img='url('+PVD+k+'.jpg)';
   const h=$('hImg');h.style.backgroundImage=img+','+t.pv;h.style.animation='none';void h.offsetWidth;h.style.animation='';
   $('gBg').style.backgroundImage=img;$('hTag').textContent=(FREE.includes(k)?'🆓 مجانية دايمًا · ':'')+(ORIG.includes(k)?'⭐ الأصلية':'✨ الجديدة');
   $('hName').textContent=t.n;$('hDesc').textContent=t.d||'';$('hChips').innerHTML=(t.f||[]).map(x=>'<span>'+esc(x)+'</span>').join('');
@@ -1188,12 +1191,12 @@ const GT={all:'كل الواجهات',orig:'الواجهات الأصلية',new
 function drawGrid(){const list=GF==='orig'?ORIG:GF==='new'?NEW:GF==='mine'?[S.theme].filter(k=>THEMES[k]):FREE.concat(ORIG,NEW.filter(k=>!FREE.includes(k)));
   $('gTitle').textContent=GT[GF];$('gCount').textContent=list.length+(list.length>2?' واجهات':' واجهة');
   const R=$('gGrid');R.innerHTML='';list.forEach((k,i)=>{const t=THEMES[k];const b=document.createElement('button');b.className='card'+(k===S.theme?' cur':'');b.dataset.k=k;b.style.animationDelay=(i*40)+'ms';
-    b.innerHTML='<i style="background-image:url(pv/'+k+'.jpg),'+t.pv+'"><em>'+(FREE.includes(k)?'🆓 مجانية':ORIG.includes(k)?'⭐ أصلية':'✨ جديدة')+'</em>'+(k===S.theme?'<u>✓ قيد الاستخدام</u>':isLocked(k)?'<u class="lk">🔒</u>':'')+'</i><div><b>'+esc(t.n)+'</b><s>'+esc((t.f||[]).slice(0,2).join(' · '))+'</s></div>';
+    b.innerHTML='<i style="background-image:url('+PVD+k+'.jpg),'+t.pv+'"><em>'+(FREE.includes(k)?'🆓 مجانية':ORIG.includes(k)?'⭐ أصلية':'✨ جديدة')+'</em>'+(k===S.theme?'<u>✓ قيد الاستخدام</u>':isLocked(k)?'<u class="lk">🔒</u>':'')+'</i><div><b>'+esc(t.n)+'</b><s>'+esc((t.f||[]).slice(0,2).join(' · '))+'</s></div>';
     b.onclick=()=>focusTheme(k);R.appendChild(b)});
   document.querySelectorAll('#sNav [data-f]').forEach(x=>x.classList.toggle('on',x.dataset.f===GF))}
 document.querySelectorAll('#sNav [data-f]').forEach(x=>x.onclick=()=>{GF=x.dataset.f;$('gDet').classList.remove('show');drawGrid()});
 $('detBack').onclick=()=>$('gDet').classList.remove('show');
-function openThemes(){GF='all';$('gDet').classList.remove('show');drawGrid();const k=THEMES[S.theme]?S.theme:'mercedes';$('gBg').style.backgroundImage='url(pv/'+k+'.jpg)';
+function openThemes(){GF='all';$('gDet').classList.remove('show');drawGrid();const k=THEMES[S.theme]?S.theme:'mercedes';$('gBg').style.backgroundImage='url('+PVD+k+'.jpg)';
   $('sVer').textContent='برمجة أبو نواف · v'+VER;licBadge();$('themeOv').classList.add('show')}
 $('hUse').onclick=()=>{if(FOC===S.theme&&!THEMES[FOC].page&&location.hash!=='#pick'){$('themeOv').classList.remove('show');return}applyTheme(FOC)};
 /* بطاقات صغيرة مشتركة: الطقس والراديو (تطوير قيادتي ودربي وفخم أزرق) */
@@ -1308,6 +1311,7 @@ function openSet(){ytAppRowDraw();const L=window.LS_get?LS_get():{night:'auto',n
   [['fPrayRow','pray'],['fAdhanRow','adhan'],['fDuaRow','dua'],['fResRow','resume']].forEach(([id,k])=>rowOpts(id,[[true,'شغّال'],[false,'مطفي']],FEAT(k),v=>{st.set('f_'+k,v);if(k==='pray')prayPaint()}));
   $('duaNow').onclick=()=>{$('setOv').classList.remove('show');duaOpen()};
   rowOpts('wifiRow',[[true,'تشغيل'],[false,'إيقاف']],wifiIs(),v=>wifiSet(v));
+  rowOpts('langRow',[['ar','العربية'],['en','English']],st.get('lang','ar'),v=>{st.set('lang',v);toast(v==='en'?'Switching to English…':'جاري التحويل للعربي…');setTimeout(()=>location.reload(),500)});
   rowOpts('barRow',[[false,'يطلع'],[true,'مخفي']],APP?Android.getImmersive():false,v=>{APP?Android.setImmersive(v):toast('يشتغل في السيارة')});
 rowOpts('fmtRow',[['12','12 ساعة'],['24','24 ساعة']],S.fmt,v=>{S.fmt=v;st.set('fmt',v);tick()});
   rowOpts('limRow',[[80,'80'],[100,'100'],[120,'120'],[140,'140']],S.lim,v=>{S.lim=v;st.set('lim',v);setAll('[data-lim]','الحد '+v)});

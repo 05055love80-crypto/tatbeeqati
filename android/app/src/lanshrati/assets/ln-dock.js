@@ -24,7 +24,7 @@
   function add() {
     if (document.querySelector('[data-lnbtn]')) { shortcuts(); return true; }
     var d = findDock(); if (!d) return false;
-    var list = items(d), real = list.filter(function (x) { return x.textContent.indexOf('أضف') < 0 && +getComputedStyle(x).opacity > 0.9; });
+    var list = items(d), real = list.filter(function (x) { return x.textContent.indexOf('أضف') < 0 && x.textContent.indexOf('Add') < 0 && +getComputedStyle(x).opacity > 0.9; });
     var src = (real.length ? real : list)[(real.length ? real : list).length - 1], b = src.cloneNode(true);
     b.style.opacity = '1';
     b.removeAttribute('id'); b.removeAttribute('onclick'); b.removeAttribute('href');

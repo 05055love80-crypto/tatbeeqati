@@ -94,6 +94,12 @@
   ];
 
   function answer(q) {
+    /* لو الواجهة بالإنجليزي: نفهم السؤال الإنجليزي بالكلمات المترجمة */
+    if (window.LANG === 'en' && window.I18N_D) {
+      const lq = ' ' + String(q).toLowerCase().replace(/[^a-z0-9]+/g, ' ') + ' ', ex = [];
+      for (const it of QA) for (const k of it.k) { const e = window.I18N_D[k]; if (!e) continue; const el = e.toLowerCase(); if (el.length <= 4 ? lq.includes(' ' + el + ' ') : lq.includes(el)) ex.push(k); }
+      if (ex.length) q = q + ' ' + ex.join(' ');
+    }
     const n = ' ' + norm(q) + ' ';
     let best = null, score = 0;
     for (const it of QA) {
@@ -106,7 +112,7 @@
 
   let lastQ = '';
   function add(text, who, acts) {
-    const m = document.createElement('div'); m.className = 'aM ' + who; m.textContent = text;
+    const m = document.createElement('div'); m.className = 'aM ' + who; m.textContent = text; if (who === 'me') m.setAttribute('translate', 'no');
     if (acts && acts.length) {
       const d = document.createElement('div'); d.className = 'acts';
       acts.forEach(k => { const a = A[k]; if (!a) return; const b = document.createElement('button'); b.textContent = a[0]; b.onclick = a[1]; d.appendChild(b) });
