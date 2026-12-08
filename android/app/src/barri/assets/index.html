@@ -64,6 +64,15 @@ main{flex:1;min-height:0;position:relative;background:var(--sand);z-index:2}
 .key i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:middle}
 .card{color:var(--ink);background:var(--card);border-radius:22px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--sh)}
 #card{margin:12px 14px 4px}
+/* الخريطة بكامل الشاشة */
+body.mapfull header{display:none}
+body.mapfull #vMap{padding-top:0}
+#vMap .chips{position:absolute;top:8px;left:10px;right:10px;z-index:700;margin:0}
+#vMap .mapwrap{margin:0;border-radius:0;box-shadow:none}
+#vMap .cats{top:64px}#vMap .fabs{top:64px}#vMap .key{top:108px}
+#card{position:absolute;left:10px;right:10px;bottom:72px;margin:0;z-index:700;display:none;max-height:60%;overflow-y:auto}
+#card.show{display:flex}
+#cardX{background:var(--sand2);border:0;border-radius:12px;min-width:36px;min-height:36px;font-size:18px;font-weight:800;color:var(--ink);flex:none}
 .card .t{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .card .d:empty{display:none}.card b{font-size:18px}.card .d{font-size:14px;color:var(--soft);white-space:nowrap;background:var(--sand);border-radius:10px;padding:3px 8px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -171,7 +180,7 @@ header .dune path:first-child{fill:var(--dune1)}header .dune path:last-child{fil
       <button id="bHere" dir="rtl">أنا بالبر الحين</button>
     </div>
     <div class="card" id="card">
-      <div class="t"><b id="pName">اختر مكان من الخريطة</b><span class="d" id="pDist"></span></div>
+      <div class="t"><b id="pName">اختر مكان من الخريطة</b><span style="display:flex;gap:8px;align-items:center"><span class="d" id="pDist"></span><button id="cardX" aria-label="إغلاق">×</button></span></div>
       <div class="sub" id="pArea">اضغط أي مكان بالخريطة تعرف ربيعه ومطره</div>
       <div class="stats">
         <div class="s1"><span>الربيع</span><strong id="pSpring">—</strong></div>
@@ -520,6 +529,7 @@ function draw(){
     :'<span><i style="background:#B4531A"></i>زحمة</span><span><i style="background:#E08A3C"></i>متوسط</span><span><i style="background:#F2C9A0"></i>هادي</span><span>بالبر الحين: '+ar(S.crowdTotal||0)+'</span>';
 }
 function fillCard(name,area,r,n,lat,lon){
+  $('card').classList.add('show');
   $('pName').textContent=name;
   $('pArea').textContent=area+(r?' · مطر آخر ٥٥ يوم: '+ar(r.total)+' ملم'+(r.next>=2?' · متوقع مطر خلال ٣ أيام ('+ar(r.next)+' ملم)':''):'');
   $('pSpring').textContent=springText(r);$('pRain').textContent=agoText(r);
@@ -577,6 +587,7 @@ function routeUI(){if(!R.dest)return;$('routeBar').style.display='flex';$('route
 }
 $('routeOpts').onclick=e=>{const b=e.target.closest('[data-ro]');if(!b)return;R.sel=+b.dataset.ro;drawRoute()};
 async function routeTo(lat,lon,name){
+  $('card').classList.remove('show');
   if(!S.me)return msg('ننتظر موقعك… تأكد إن الموقع شغال');if(!map)return;
   R.dest=[lat,lon];R.name=name||'المكان';R.opts=[];R.sel=0;R.busy=true;if(R.layer)R.layer.remove();R.layer=L.featureGroup().addTo(map);
   R.km=dist(S.me,R.dest);R.min=R.km/25*60;routeUI();
@@ -1027,10 +1038,12 @@ $('bHere').onclick=async()=>{
 setInterval(async()=>{if(S.here&&S.me){try{await sendHere(false)}catch(e){}}await loadCrowd();draw()},30*60e3);
 
 // ===== التنقل =====
-function show(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+function show(v){document.body.classList.toggle('mapfull',v==='vMap');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='vMap'&&map)setTimeout(()=>map.invalidateSize(),50);if(v==='vList')renderList();if(v==='vCompass')compassDraw();if(v==='vTrip'&&S.room)pollRoom(false)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
 function setMode(m){S.mode=m;[['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m));draw();if(m==='sat')msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل',4500)}
+$('cardX').onclick=()=>{$('card').classList.remove('show');S.sel=-1;S.pt=null;draw()};
+document.body.classList.add('mapfull');
 $('cSpring').onclick=()=>setMode('spring');$('cSat').onclick=()=>setMode('sat');$('cCrowd').onclick=()=>setMode('crowd');
 $('bGo').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');routeTo(p.lat,p.lon,p.n)};
 $('bShare').onclick=()=>{const p=selPos();if(!p)return msg('اختر مكان أول');
@@ -1056,7 +1069,7 @@ if(initMap()){draw();S.res=ls.get('barriRes')!==false;catsUI();if(S.res)setTimeo
 (async()=>{
   try{await loadRain()}catch(e){msg('ما قدرنا نجيب بيانات المطر، تأكد من النت')}
   await Promise.all([loadCrowd(),loadPhotos()]);draw();renderList();
-  const best=PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0];if(best&&S.sel===-1)pick(best.i);
+  const best=PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0];
   if(S.here&&S.me)sendHere(false).catch(()=>{});
   if(S.room)pollRoom(true);
   PL=(await kvGet('places'))||null;if(PL)PL.forEach(p=>{p[1]=cls(p[0],p[1])});plInfo();if(!(await kvGet('placesDone'))&&navigator.onLine)setTimeout(()=>downloadPlaces(false),45000);
