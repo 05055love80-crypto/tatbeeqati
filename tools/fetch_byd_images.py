@@ -51,17 +51,35 @@ def save(data, path, size, q=82):
 os.makedirs(OUT, exist_ok=True)
 credits = {}
 
-# الأرض: خريطة ناسا الحقيقية (Blue Marble) — تلف على الكرة وتدور
-for t in ['File:Land ocean ice cloud 2048.jpg', 'File:Land ocean ice 2048.jpg', 'File:Whole world - land and oceans 12000.jpg']:
+# الأرض: خريطة حقيقية للنهار + خريطة الغيوم الحقيقية — تلف على الكرة وتدور
+def search(q):
+    r = api('commons.wikimedia.org', action='list' if False else 'query', list='search', srsearch=q, srnamespace='6', srlimit='10')
+    return ['' + x['title'] for x in r['query']['search']]
+
+
+def first(cands, query, out, size, q):
+    tried = list(cands)
     try:
-        url, c = commons_file(t, 2048)
-        save(get(url), OUT + '/earth.webp', (2048, 1024), 88)
-        credits['earth'] = c
-        break
-    except SystemExit:
-        raise
+        tried += [t for t in search(query) if t not in tried]
     except Exception as e:
-        print('earth try failed', t, e)
+        print('search failed', e)
+    for t in tried:
+        try:
+            url, c = commons_file(t, size[0])
+            save(get(url), out, size, q)
+            return c
+        except SystemExit:
+            raise
+        except Exception as e:
+            print('try failed', t, e)
+    return None
+
+c = first(['File:Solarsystemscope texture 2k earth daymap.jpg', 'File:Solarsystemscope texture 8k earth daymap.jpg', 'File:Land ocean ice 2048.jpg'],
+          'solarsystemscope earth daymap', OUT + '/earth.webp', (2048, 1024), 90)
+if c: credits['earth'] = c
+c = first(['File:Solarsystemscope texture 2k earth clouds.jpg', 'File:Solarsystemscope texture 8k earth clouds.jpg', 'File:Earth clouds 2048.jpg'],
+          'solarsystemscope earth clouds', OUT + '/clouds.webp', (2048, 1024), 85)
+if c: credits['clouds'] = c
 
 with open(OUT + '/credits.json', 'w', encoding='utf-8') as f:
     json.dump(credits, f, ensure_ascii=False, indent=1)
