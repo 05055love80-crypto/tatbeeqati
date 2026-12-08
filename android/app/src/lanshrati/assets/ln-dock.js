@@ -133,17 +133,34 @@
       bar.querySelector('[data-run]').onclick = function (e) { e.stopPropagation(); recents(); };
       ['click', 'pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }); });
       bar._set = set;
+      var mini = document.createElement('button'); mini.id = 'lnSzMini';
+      mini.style.cssText = 'position:fixed;left:14px;bottom:14px;z-index:2147483003;display:none;width:48px;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.25);background:rgba(14,20,34,.85);color:#fff;font:800 17px sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+      mini.innerHTML = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
+      document.body.appendChild(mini);
+      ['click', 'pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { mini.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      mini.onclick = function () { bar._open = true; bar._poke(); sizeBar(); };
+      bar._poke = function () { clearTimeout(bar._t); bar._t = setTimeout(function () { bar._open = false; sizeBar(); }, 4000); };
+      ['pointerdown', 'input', 'touchstart'].forEach(function (t) { bar.addEventListener(t, bar._poke, true); });
     }
     var g = openGrid(), run = document.getElementById('lnRun');
     var show = !!g && !(run && run.style.display !== 'none');
-    if (show && bar.style.display === 'none') bar._set(isz());
-    bar.style.display = show ? 'flex' : 'none';
+    var mini = document.getElementById('lnSzMini');
+    if (!show) { bar._was = false; bar._open = false; clearTimeout(bar._t); }
+    else if (!bar._was) { bar._was = true; bar._open = true; bar._set(isz()); bar._poke(); }
+    bar.style.display = show && bar._open ? 'flex' : 'none';
+    mini.style.display = show && !bar._open ? 'block' : 'none';
     applySize();
   }
   setInterval(sizeBar, 500);
 
   /* ═══ التطبيقات المفتوحة بالخلفية ═══ */
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' د'; var h = Math.round(m / 60); return 'قبل ' + h + ' س'; }
+  function shut(p) {
+    try { RUN.close(p); setTimeout(function () { try { RUN.close(p); } catch (e) {} }, 800); } catch (e) {}
+    var h = ls('runHid', {}), now = Date.now(); h[p] = now;
+    for (var k in h) if (now - h[k] > 864e5) delete h[k];
+    lsSet('runHid', h);
+  }
   function recents() {
     if (!A()) { msg('يشتغل في شاشة السيارة'); return; }
     var o = document.getElementById('lnRun');
@@ -157,7 +174,7 @@
       o.addEventListener('click', function (e) { if (e.target === o || e.target === o.querySelector('[data-l]')) o.style.display = 'none'; });
       o.querySelector('[data-all]').onclick = function () {
         var cs = o.querySelectorAll('[data-pkg]'); if (!cs.length) return;
-        cs.forEach(function (c) { try { RUN.close(c.dataset.pkg); } catch (e) {} });
+        cs.forEach(function (c) { shut(c.dataset.pkg); });
         o.querySelector('[data-l]').innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">تم ✅ قفلت كل التطبيقات اللي بالخلفية</p>';
       };
       document.addEventListener('visibilitychange', function () { if (!document.hidden && o.style.display !== 'none') o._fill(); });
@@ -172,7 +189,8 @@
           L.querySelector('[data-sys]').onclick = function () { if (RUN.systemRecents()) o.style.display = 'none'; else msg('شاشتك ما تسمح تفتح قائمة النظام'); };
           return;
         }
-        var list = []; try { list = JSON.parse(RUN.list()); } catch (e) {}
+        var list = [], hid = ls('runHid', {}); try { list = JSON.parse(RUN.list()); } catch (e) {}
+        list = list.filter(function (a) { return !(hid[a.pkg] && a.t <= hid[a.pkg]); });
         all.style.display = list.length ? '' : 'none';
         if (!list.length) { L.innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">ما فيه تطبيقات مفتوحة 👍</p>'; return; }
         list.forEach(function (a) {
@@ -182,7 +200,7 @@
           c.querySelector('span').textContent = a.n;
           c.onclick = function () { o.style.display = 'none'; Android.openApp(a.pkg) || msg(a.n + ' مو موجود'); };
           c.querySelector('button').onclick = function (e) {
-            e.stopPropagation(); try { RUN.close(a.pkg); } catch (x) {}
+            e.stopPropagation(); shut(a.pkg);
             c.style.transform = 'translateY(-40px)'; c.style.opacity = '0';
             setTimeout(function () { c.remove(); if (!L.children.length) { all.style.display = 'none'; L.innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">ما فيه تطبيقات مفتوحة 👍</p>'; } }, 220);
           };
