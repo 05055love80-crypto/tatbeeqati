@@ -388,11 +388,11 @@ body:not([data-gl=day]):not([data-gl=night]) .globe,body:not([data-gl=day]):not(
 /* ===== بطاقة الساعة ===== */
 .ck{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 .ck>div{display:none}.ck[data-s=dig] .ckD,.ck[data-s=neon] .ckD,.ck[data-s=ana] .ckA,.ck[data-s=cls] .ckA{display:flex}
-.ckD{flex-direction:column;align-items:center;gap:6px}
+.ckD{flex-direction:column;align-items:center;gap:6px;max-width:100%}
 .ckD .t{direction:ltr;display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
-.ckD .t b{font-size:clamp(64px,17vh,120px);font-weight:300;line-height:1;letter-spacing:-2px}
+.ckD .t b{font-size:min(clamp(64px,17vh,120px),calc(var(--cw,320px)*.24));font-weight:300;line-height:1;letter-spacing:-2px}
 .ckD .t i{font-style:normal;font-size:clamp(18px,4vh,26px);color:var(--soft);font-weight:700}
-.ckD .t u{text-decoration:none;font-size:clamp(22px,5vh,34px);color:var(--ac);font-weight:600;min-width:1.4em}
+.ckD .t u{text-decoration:none;font-size:min(clamp(22px,5vh,34px),calc(var(--cw,320px)*.08));color:var(--ac);font-weight:600;min-width:1.4em}
 .ckD .c{animation:ckb 1s steps(1) infinite}@keyframes ckb{50%{opacity:.2}}
 .ck[data-s=neon] .ckD .t b{font-weight:600;color:#fff;text-shadow:0 0 6px var(--ac),0 0 18px var(--ac),0 0 40px var(--ac)}
 .ck[data-s=neon] .ckD .t u{text-shadow:0 0 10px var(--ac)}

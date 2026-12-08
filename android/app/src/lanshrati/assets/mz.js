@@ -25,6 +25,7 @@
   var css = el('style', 'mzCss');
   css.textContent =
     '#mzSpd{position:fixed;left:14px;bottom:92px;width:74px;height:74px;border-radius:50%;background:rgba(8,12,16,.82);border:3px solid #3ddc84;color:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:' + Z + ';font-family:inherit;direction:ltr}' +
+    '#mzSpd.in{position:static}' +
     '#mzSpd b{font-size:28px;font-weight:700;line-height:1}#mzSpd small{font-size:11px;opacity:.75}' +
     '#mzSpd.over{border-color:#ff3b3b;background:rgba(120,10,10,.85)}' +
     '#mzAl{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-140%);transition:transform .35s;z-index:' + (Z + 5) + ';color:#fff;border-radius:14px;padding:10px 18px;font-size:19px;font-weight:700;display:flex;align-items:center;gap:10px;max-width:80vw;box-shadow:0 6px 20px rgba(0,0,0,.4)}' +
@@ -101,7 +102,7 @@
 
   /* هل الواجهة نفسها فيها سرعة ظاهرة؟ عشان ما نكررها */
   function pageShowsSpeed() {
-    var a = document.querySelectorAll('[data-speed]');
+    var a = document.querySelectorAll('[data-speed],#spd,#hSpd,#gTx,#spdW,#dSpd,#dSpd2,#spV');
     for (var i = 0; i < a.length; i++) { var r = a[i].getBoundingClientRect(); if (r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight) return true; }
     return false;
   }
@@ -113,6 +114,9 @@
     var c = cfg(), lim = +g('lim', 120) || 120, ov = overlayOpen();
     // عداد السرعة
     var showSpd = c.spd && !ov && !pageShowsSpeed();
+    // لو الواجهة حاجزة مكان للسرعة (data-mzspd) نحطها فيه، عشان ما تغطي شي
+    var anc = document.querySelector('[data-mzspd]');
+    if (anc && spdEl.parentNode !== anc) { anc.appendChild(spdEl); spdEl.classList.add('in'); }
     spdEl.style.display = showSpd ? 'flex' : 'none';
     spdEl.firstChild.textContent = speed;
     spdEl.classList.toggle('over', speed > lim);
@@ -191,7 +195,7 @@
     var c = cfg(), on = c.obd && !overlayOpen();
     obdEl.style.display = on ? 'flex' : 'none';
     if (!on) return;
-    obdEl.style.left = spdEl && spdEl.style.display !== 'none' ? '98px' : '14px';
+    obdEl.style.left = spdEl && spdEl.style.display !== 'none' && !spdEl.classList.contains('in') ? '98px' : '14px';
     var live = Date.now() - obd.t < 15000;
     if (!live) {
       obdEl.classList.remove('bad');

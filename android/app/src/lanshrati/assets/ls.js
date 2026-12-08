@@ -132,13 +132,14 @@
     function s(k, v) { try { localStorage.setItem('L_' + k, JSON.stringify(v)) } catch (e) {} }
     var dev = A.deviceId(); if (dev === 'VETW5XPWJZ') return;
     var d = new Date().toISOString().slice(0, 10), th = g('theme', ''), L = g('lic', null);
-    if (g('pingDay', '') === d && g('pingTh', '') === th) return;
+    var lc = L && L.code || ''; if (g('pingDay', '') === d && g('pingTh', '') === th && g('pingCode', '') === lc) return;
     var sub = L && L.dev === dev && new Date(L.exp + 'T23:59:59').getTime() >= Date.now() ? 1 : 0;
     fetch('https://tatbeeqati-app.pages.dev/api/installs', { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ dev: dev, ver: A.version ? A.version() : '', sub: sub, th: th, code: L && L.code || '' }) })
       .then(function (r) { return r.ok ? r.json() : null }).then(function (j) {
-        if (!j) return; s('pingDay', d); s('pingTh', th); if (j.first) s('srvFirst', j.first);
-        if (j.revoked && L) { s('lic', null); location.replace(location.pathname.indexOf('/o/') >= 0 ? '../../index.html#pick' : 'index.html#pick') }
+        if (!j) return; s('pingDay', d); s('pingTh', th); s('pingCode', lc); if (j.first) s('srvFirst', j.first);
+        if (!j.revoked && L && j.exp && L.exp !== j.exp) { L.exp = j.exp; s('lic', L); var nu = new Date(j.exp + 'T23:59:59').getTime(); s('until', nu); }
+        if (j.revoked && L) { s('lic', null); s('until', 1); location.replace(location.pathname.indexOf('/o/') >= 0 ? '../../index.html#pick' : 'index.html#pick') }
       }).catch(function () {});
   }, 9000);
 })();

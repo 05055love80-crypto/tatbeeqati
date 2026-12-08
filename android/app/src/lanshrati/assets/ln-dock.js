@@ -117,7 +117,18 @@
       if (g.id === 'agrid') g.style.gridAutoRows = 'auto';
     });
   }
-  function openGrid() { var r = null; document.querySelectorAll(GRIDS).forEach(function (g) { if (r) return; var b = g.getBoundingClientRect(); if (b.width > 50 && b.height > 30 && g.offsetParent !== null && getComputedStyle(g).visibility !== 'hidden') r = g; }); return r; }
+  // الصفحة مفتوحة فعلًا؟ لازم تكون داخل الشاشة، ولا هي ولا أي شي فوقها مخفي أو شفاف (بعض الواجهات تخفيها بالشفافية أو تحطها برا الشاشة)
+  function shown(g) {
+    var b = g.getBoundingClientRect();
+    if (b.width <= 50 || b.height <= 30 || g.offsetParent === null) return false;
+    if (b.right < 40 || b.bottom < 40 || b.left > innerWidth - 40 || b.top > innerHeight - 40) return false;
+    for (var e = g; e && e !== document.documentElement; e = e.parentElement) {
+      var c = getComputedStyle(e);
+      if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < 0.1) return false;
+    }
+    return true;
+  }
+  function openGrid() { var r = null; document.querySelectorAll(GRIDS).forEach(function (g) { if (!r && shown(g)) r = g; }); return r; }
   function sizeBar() {
     var bar = document.getElementById('lnSz');
     if (!bar) {
