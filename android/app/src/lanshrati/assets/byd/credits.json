@@ -1,0 +1,64 @@
+{
+ "earth": {
+  "file": "File:Land ocean ice 2048.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Land_ocean_ice_2048.jpg",
+  "author": "NASA Goddard Space Flight Center Image by Reto Stöckli (land surface, shallow water, clouds). Enhancements by Robert Simmon (ocean color, compositing, 3D globes, animation). Data and technical support: MODIS Land Group; MODIS Science Data Support Team; MODIS Atmosphere Group; MODIS Ocean Group Additional data: USGS EROS Data Center (topography); USGS Terrestrial Remote Sensing Flagstaff Field Center (Antarctica); Defense Meteorological Satellite Program (city lights).",
+  "license": "CC BY-SA 3.0"
+ },
+ "ferrari": {
+  "file": "File:2019_Ferrari_812_Superfast_S-A_6.5.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Ferrari_812_Superfast_S-A_6.5.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "article": "Ferrari 812 Superfast"
+ },
+ "lamborghini": {
+  "file": "File:Lamborghini_Aventador_S_(44554).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Lamborghini_Aventador_S_(44554).jpg",
+  "author": "Calreyn88",
+  "license": "CC BY-SA 4.0",
+  "article": "Lamborghini Aventador"
+ },
+ "amg": {
+  "file": "File:Festival_automobile_international_2015_-_Mercedes_AMG_GT_-_003.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Festival_automobile_international_2015_-_Mercedes_AMG_GT_-_003.jpg",
+  "author": "Thesupermat",
+  "license": "CC BY-SA 4.0",
+  "article": "Mercedes-AMG GT"
+ },
+ "mustang": {
+  "file": "File:2019_Ford_Mustang_GT_5.0_facelift.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2019_Ford_Mustang_GT_5.0_facelift.jpg",
+  "author": "Vauxford",
+  "license": "CC BY-SA 4.0",
+  "article": "Ford Mustang (sixth generation)"
+ },
+ "gtr": {
+  "file": "File:2009-2010_Nissan_GT-R_(R35)_coupe_01.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:2009-2010_Nissan_GT-R_(R35)_coupe_01.jpg",
+  "author": "OSX",
+  "license": "Public domain",
+  "article": "Nissan GT-R"
+ },
+ "porsche": {
+  "file": "File:Porsche_911_No_1000000,_70_Years_Porsche_Sports_Car,_Berlin_(1X7A3888).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Porsche_911_No_1000000,_70_Years_Porsche_Sports_Car,_Berlin_(1X7A3888).jpg",
+  "author": "Matti Blume",
+  "license": "CC BY-SA 4.0",
+  "article": "Porsche 911"
+ },
+ "corvette": {
+  "file": "File:Chevrolet_Corvette_C8_IAA_2021_1X7A0156.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Chevrolet_Corvette_C8_IAA_2021_1X7A0156.jpg",
+  "author": "Alexander Migl",
+  "license": "CC BY-SA 4.0",
+  "article": "Chevrolet Corvette (C8)"
+ },
+ "landcruiser": {
+  "file": "File:2021_Toyota_Land_Cruiser_300_3.4_ZX_(Colombia)_front_view_04.png",
+  "page": "https://commons.wikimedia.org/wiki/File:2021_Toyota_Land_Cruiser_300_3.4_ZX_(Colombia)_front_view_04.png",
+  "author": "Autosdeprimera",
+  "license": "CC BY 3.0",
+  "article": "Toyota Land Cruiser (J300)"
+ }
+}
