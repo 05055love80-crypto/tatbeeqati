@@ -1,0 +1,175 @@
+package sa.abunawaf.shell;
+
+import android.app.Activity;
+import android.app.ActivityManager;
+import android.app.AppOpsManager;
+import android.app.usage.UsageEvents;
+import android.app.usage.UsageStatsManager;
+import android.content.ComponentName;
+import android.content.Context;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Process;
+import android.provider.Settings;
+import android.util.Base64;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.io.ByteArrayOutputStream;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/** لانشراتي: التطبيقات المفتوحة بالخلفية (window.RUN) • برمجة أبو نواف */
+public class Extra {
+    public static void attach(Activity a, WebView w) {
+        w.addJavascriptInterface(new Js(a), "RUN");
+    }
+
+    static class Js {
+        final Activity a;
+        Js(Activity a) { this.a = a; }
+
+        @JavascriptInterface
+        public boolean hasAccess() {
+            try {
+                AppOpsManager ao = (AppOpsManager) a.getSystemService(Context.APP_OPS_SERVICE);
+                int m = ao.checkOpNoThrow(AppOpsManager.OPSTR_GET_USAGE_STATS, Process.myUid(), a.getPackageName());
+                if (m == AppOpsManager.MODE_DEFAULT && Build.VERSION.SDK_INT >= 23)
+                    return a.checkCallingOrSelfPermission("android.permission.PACKAGE_USAGE_STATS") == PackageManager.PERMISSION_GRANTED;
+                return m == AppOpsManager.MODE_ALLOWED;
+            } catch (Throwable e) { return false; }
+        }
+
+        /** يفتح صفحة «الوصول لبيانات الاستخدام» عشان يسمح للانشراتي */
+        @JavascriptInterface
+        public boolean openAccess() {
+            String[] acts = {Settings.ACTION_USAGE_ACCESS_SETTINGS};
+            for (String s : acts) {
+                try {
+                    Intent i = new Intent(s);
+                    if (Build.VERSION.SDK_INT >= 29) i.setData(Uri.parse("package:" + a.getPackageName()));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    a.startActivity(i);
+                    return true;
+                } catch (Throwable ignored) {}
+                try {
+                    Intent i = new Intent(s).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    a.startActivity(i);
+                    return true;
+                } catch (Throwable ignored) {}
+            }
+            try {
+                Intent i = new Intent("android.intent.action.MAIN").setComponent(new ComponentName("com.android.settings", "com.android.settings.Settings$UsageAccessSettingsActivity"));
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                a.startActivity(i);
+                return true;
+            } catch (Throwable ignored) {}
+            return false;
+        }
+
+        /** شاشة «التطبيقات الأخيرة» حقت النظام (لو الشاشة تسمح) */
+        @JavascriptInterface
+        public boolean systemRecents() {
+            String[][] c = {
+                {"com.android.systemui", "com.android.systemui.recents.RecentsActivity"},
+                {"com.android.systemui", "com.android.systemui.recent.RecentsActivity"},
+                {"com.android.launcher3", "com.android.quickstep.RecentsActivity"},
+            };
+            for (String[] x : c) {
+                try {
+                    Intent i = new Intent().setComponent(new ComponentName(x[0], x[1]));
+                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    a.startActivity(i);
+                    return true;
+                } catch (Throwable ignored) {}
+            }
+            return false;
+        }
+
+        /** التطبيقات اللي اشتغلت آخر ساعات، الأحدث أول */
+        @JavascriptInterface
+        public String list() {
+            JSONArray out = new JSONArray();
+            try {
+                UsageStatsManager um = (UsageStatsManager) a.getSystemService(Context.USAGE_STATS_SERVICE);
+                long now = System.currentTimeMillis(), from = now - 8L * 3600 * 1000;
+                Map<String, Long> last = new HashMap<>();
+                Map<String, Boolean> fg = new HashMap<>();
+                UsageEvents ev = um.queryEvents(from, now);
+                UsageEvents.Event e = new UsageEvents.Event();
+                while (ev.hasNextEvent()) {
+                    ev.getNextEvent(e);
+                    int t = e.getEventType();
+                    String p = e.getPackageName();
+                    if (t == UsageEvents.Event.MOVE_TO_FOREGROUND) { last.put(p, e.getTimeStamp()); fg.put(p, true); }
+                    else if (t == UsageEvents.Event.MOVE_TO_BACKGROUND) { last.put(p, e.getTimeStamp()); fg.put(p, false); }
+                }
+                if (last.isEmpty()) {
+                    for (android.app.usage.UsageStats s : um.queryUsageStats(UsageStatsManager.INTERVAL_DAILY, from, now))
+                        if (s.getLastTimeUsed() > from) last.put(s.getPackageName(), s.getLastTimeUsed());
+                }
+                PackageManager pm = a.getPackageManager();
+                Set<String> homes = new HashSet<>();
+                try {
+                    for (ResolveInfo r : pm.queryIntentActivities(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0))
+                        homes.add(r.activityInfo.packageName);
+                } catch (Throwable ignored) {}
+                List<Map.Entry<String, Long>> l = new ArrayList<>(last.entrySet());
+                java.util.Collections.sort(l, (x, y) -> Long.compare(y.getValue(), x.getValue()));
+                for (Map.Entry<String, Long> en : l) {
+                    String p = en.getKey();
+                    if (p.equals(a.getPackageName()) || homes.contains(p) || p.equals("com.android.systemui")) continue;
+                    Intent li = pm.getLaunchIntentForPackage(p);
+                    if (li == null) li = pm.getLeanbackLaunchIntentForPackage(p);
+                    if (li == null) continue;
+                    try {
+                        JSONObject o = new JSONObject();
+                        o.put("pkg", p);
+                        o.put("n", pm.getApplicationLabel(pm.getApplicationInfo(p, 0)).toString());
+                        o.put("t", en.getValue());
+                        o.put("img", icon(pm.getApplicationIcon(p)));
+                        out.put(o);
+                    } catch (Throwable ignored) {}
+                    if (out.length() >= 24) break;
+                }
+            } catch (Throwable ignored) {}
+            return out.toString();
+        }
+
+        /** يقفل التطبيق اللي بالخلفية (يوقف عملياته عشان يخف الجهاز) */
+        @JavascriptInterface
+        public boolean close(String pkg) {
+            try {
+                ActivityManager am = (ActivityManager) a.getSystemService(Context.ACTIVITY_SERVICE);
+                am.killBackgroundProcesses(pkg);
+                return true;
+            } catch (Throwable e) { return false; }
+        }
+
+        String icon(Drawable dr) {
+            try {
+                int sz = 96;
+                Bitmap bm = Bitmap.createBitmap(sz, sz, Bitmap.Config.ARGB_8888);
+                Canvas c = new Canvas(bm);
+                dr.setBounds(0, 0, sz, sz);
+                dr.draw(c);
+                ByteArrayOutputStream o = new ByteArrayOutputStream();
+                bm.compress(Bitmap.CompressFormat.PNG, 90, o);
+                return "data:image/png;base64," + Base64.encodeToString(o.toByteArray(), Base64.NO_WRAP);
+            } catch (Throwable e) { return ""; }
+        }
+    }
+}

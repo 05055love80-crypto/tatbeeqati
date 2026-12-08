@@ -56,7 +56,8 @@
     { k: 'apps', n: 'التطبيقات', re: /تطبيقات/, ic: I('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>') },
     { k: 'bt', n: 'بلوتوث', re: /بلوتوث/, ic: I('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>') },
     { k: 'music', n: 'الموسيقى', re: /موسيق|أغاني|اغاني|الوسائط|سبوتيفاي/, ic: I('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>') },
-    { k: 'nav', n: 'خرائط', re: /خرائط|الملاحة|ملاحة|ويز/, ic: I('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') }
+    { k: 'nav', n: 'خرائط', re: /خرائط|الملاحة|ملاحة|ويز/, ic: I('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') },
+    { k: 'recent', n: 'المفتوحة', re: /المفتوحة|الأخيرة/, ic: I('<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 21H5a2 2 0 0 1-2-2V8"/>') }
   ];
   function ls(k, d) { try { var v = localStorage.getItem('L_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem('L_' + k, JSON.stringify(v)); } catch (e) {} }
@@ -68,6 +69,7 @@
   function run(k) {
     if (!A()) { msg('يشتغل في شاشة السيارة'); return; }
     if (k === 'apps') return drawer();
+    if (k === 'recent') return recents();
     if (k === 'bt') {
       var p = ls('btPkg', '');
       if (!p) { var best = apps().filter(function (a) { return /بلوتوث|bluetooth|\bbt\b|蓝牙/i.test(a.n) || /bt.?music|btmusic|bluetooth|\.bt\b|\.bt\./i.test(a.pkg); })[0]; if (best) p = best.pkg; }
@@ -102,6 +104,95 @@
     }
     o.querySelector('input').value = ''; o.style.display = 'flex'; o._fill();
   }
+
+  /* ═══ حجم الأيقونات داخل صفحة «كل التطبيقات» (في كل الواجهات، ويبقى محفوظ) ═══ */
+  var GRIDS = '#lnApps>div:last-child,#appsGrid,#agrid,#alla,#allList,#apG';
+  function isz() { var v = +ls('iconScale', 1); return v >= 0.6 && v <= 2 ? v : 1; }
+  function applySize() {
+    var s = isz();
+    document.querySelectorAll(GRIDS).forEach(function (g) {
+      if (s === 1) { if (g.dataset.lnz) { g.style.zoom = ''; g.style.gridTemplateColumns = ''; g.style.gridAutoRows = ''; delete g.dataset.lnz; } return; }
+      g.dataset.lnz = 1; g.style.zoom = s;
+      g.style.setProperty('grid-template-columns', 'repeat(auto-fill,minmax(' + (g.id === 'apG' ? 96 : 104) + 'px,1fr))', 'important');
+      if (g.id === 'agrid') g.style.gridAutoRows = 'auto';
+    });
+  }
+  function openGrid() { var r = null; document.querySelectorAll(GRIDS).forEach(function (g) { if (r) return; var b = g.getBoundingClientRect(); if (b.width > 50 && b.height > 30 && g.offsetParent !== null && getComputedStyle(g).visibility !== 'hidden') r = g; }); return r; }
+  function sizeBar() {
+    var bar = document.getElementById('lnSz');
+    if (!bar) {
+      bar = document.createElement('div'); bar.id = 'lnSz';
+      bar.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:2147483003;display:none;align-items:center;gap:8px;direction:rtl;font:700 15px sans-serif;color:#fff;background:rgba(14,20,34,.92);border:1px solid rgba(255,255,255,.22);border-radius:26px;padding:6px 10px;box-shadow:0 6px 24px rgba(0,0,0,.45)';
+      var bs = 'width:40px;height:40px;border-radius:20px;border:0;background:#2a3753;color:#fff;font:800 22px sans-serif;line-height:40px;padding:0';
+      bar.innerHTML = '<span style="white-space:nowrap;padding:0 4px">حجم الأيقونات</span><button data-z="-1" style="' + bs + '">−</button><input type="range" min="0.6" max="2" step="0.1" style="width:180px;accent-color:#0a84ff"><button data-z="1" style="' + bs + '">+</button><b style="min-width:46px;text-align:center"></b><button data-run style="height:40px;border-radius:20px;border:0;background:#0a84ff;color:#fff;font:700 15px sans-serif;padding:0 14px;white-space:nowrap">المفتوحة</button>';
+      document.body.appendChild(bar);
+      var rg = bar.querySelector('input');
+      var set = function (v) { v = Math.round(Math.min(2, Math.max(0.6, v)) * 10) / 10; lsSet('iconScale', v); rg.value = v; bar.querySelector('b').textContent = Math.round(v * 100) + '%'; applySize(); };
+      rg.oninput = function () { set(+rg.value); };
+      bar.querySelectorAll('[data-z]').forEach(function (b) { b.onclick = function (e) { e.stopPropagation(); set(isz() + 0.1 * +b.dataset.z); }; });
+      bar.querySelector('[data-run]').onclick = function (e) { e.stopPropagation(); recents(); };
+      ['click', 'pointerdown', 'pointerup', 'touchstart'].forEach(function (t) { bar.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      bar._set = set;
+    }
+    var g = openGrid(), run = document.getElementById('lnRun');
+    var show = !!g && !(run && run.style.display !== 'none');
+    if (show && bar.style.display === 'none') bar._set(isz());
+    bar.style.display = show ? 'flex' : 'none';
+    applySize();
+  }
+  setInterval(sizeBar, 500);
+
+  /* ═══ التطبيقات المفتوحة بالخلفية ═══ */
+  function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' د'; var h = Math.round(m / 60); return 'قبل ' + h + ' س'; }
+  function recents() {
+    if (!A()) { msg('يشتغل في شاشة السيارة'); return; }
+    var o = document.getElementById('lnRun');
+    if (!o) {
+      o = document.createElement('div'); o.id = 'lnRun';
+      o.style.cssText = 'position:fixed;inset:0;z-index:2147483004;background:rgba(6,10,20,.98);color:#fff;font-family:sans-serif;display:flex;flex-direction:column;padding:16px 20px;direction:rtl';
+      var hb = 'height:44px;border-radius:22px;border:0;color:#fff;font:700 16px sans-serif;padding:0 16px';
+      o.innerHTML = '<div style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><b style="font-size:22px;flex:1">التطبيقات المفتوحة</b><button data-all style="' + hb + ';background:#b3261e">قفل الكل</button><button data-x style="width:44px;height:44px;border-radius:22px;border:0;background:#26324a;color:#fff;font-size:20px">✕</button></div><div data-l style="flex:1;overflow-x:auto;overflow-y:hidden;display:flex;gap:16px;align-items:center;padding:6px 4px"></div>';
+      document.body.appendChild(o);
+      o.querySelector('[data-x]').onclick = function () { o.style.display = 'none'; };
+      o.addEventListener('click', function (e) { if (e.target === o || e.target === o.querySelector('[data-l]')) o.style.display = 'none'; });
+      o.querySelector('[data-all]').onclick = function () {
+        var cs = o.querySelectorAll('[data-pkg]'); if (!cs.length) return;
+        cs.forEach(function (c) { try { RUN.close(c.dataset.pkg); } catch (e) {} });
+        o.querySelector('[data-l]').innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">تم ✅ قفلت كل التطبيقات اللي بالخلفية</p>';
+      };
+      document.addEventListener('visibilitychange', function () { if (!document.hidden && o.style.display !== 'none') o._fill(); });
+      o._fill = function () {
+        var L = o.querySelector('[data-l]'), all = o.querySelector('[data-all]'); L.innerHTML = '';
+        var bs = 'height:48px;border-radius:24px;border:0;color:#fff;font:700 17px sans-serif;padding:0 20px;margin:6px';
+        if (typeof RUN === 'undefined') { all.style.display = 'none'; L.innerHTML = '<p style="opacity:.8;font-size:18px;margin:auto">حدّث لانشراتي لآخر إصدار عشان تشتغل هذي الميزة</p>'; return; }
+        if (!RUN.hasAccess()) {
+          all.style.display = 'none';
+          L.innerHTML = '<div style="margin:auto;text-align:center;max-width:620px"><div style="font-size:20px;line-height:1.7;margin-bottom:10px">عشان أعرض لك التطبيقات المفتوحة، اسمح للانشراتي مرة وحدة بس:<br><span style="opacity:.75;font-size:16px">بتفتح لك صفحة، اختر «لانشراتي» وشغّل السماح، وارجع</span></div><button data-ok style="' + bs + ';background:#0a84ff">اسمح الحين</button><button data-sys style="' + bs + ';background:#26324a">قائمة النظام</button></div>';
+          L.querySelector('[data-ok]').onclick = function () { if (!RUN.openAccess()) msg('شاشتك ما فيها صفحة السماح — جرّب «قائمة النظام»'); };
+          L.querySelector('[data-sys]').onclick = function () { if (RUN.systemRecents()) o.style.display = 'none'; else msg('شاشتك ما تسمح تفتح قائمة النظام'); };
+          return;
+        }
+        var list = []; try { list = JSON.parse(RUN.list()); } catch (e) {}
+        all.style.display = list.length ? '' : 'none';
+        if (!list.length) { L.innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">ما فيه تطبيقات مفتوحة 👍</p>'; return; }
+        list.forEach(function (a) {
+          var c = document.createElement('div'); c.dataset.pkg = a.pkg;
+          c.style.cssText = 'position:relative;flex:0 0 170px;height:210px;border-radius:22px;background:linear-gradient(160deg,#1c2740,#111a2c);border:1px solid #33415f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;transition:transform .2s,opacity .2s';
+          c.innerHTML = (a.img ? '<img src="' + a.img + '" style="width:80px;height:80px">' : SC[0].ic) + '<span style="font-size:17px;font-weight:700;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span><small style="opacity:.65;font-size:13px">' + ago(a.t) + '</small><button style="position:absolute;top:8px;left:8px;width:36px;height:36px;border-radius:18px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:17px">✕</button>';
+          c.querySelector('span').textContent = a.n;
+          c.onclick = function () { o.style.display = 'none'; Android.openApp(a.pkg) || msg(a.n + ' مو موجود'); };
+          c.querySelector('button').onclick = function (e) {
+            e.stopPropagation(); try { RUN.close(a.pkg); } catch (x) {}
+            c.style.transform = 'translateY(-40px)'; c.style.opacity = '0';
+            setTimeout(function () { c.remove(); if (!L.children.length) { all.style.display = 'none'; L.innerHTML = '<p style="opacity:.75;font-size:18px;margin:auto">ما فيه تطبيقات مفتوحة 👍</p>'; } }, 220);
+          };
+          L.appendChild(c);
+        });
+      };
+    }
+    o.style.display = 'flex'; o._fill();
+  }
+  window.lnRecents = recents;
   function shortcuts() {
     if (!/\/o\//.test(location.pathname) && /\/index\.html$/.test(location.pathname)) return; /* الواجهات الأساسية لها شريطها الخاص */
     var ln = document.querySelector('[data-lnbtn]'); if (!ln) return;

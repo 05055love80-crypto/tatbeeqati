@@ -335,14 +335,16 @@ function fit(){const st=$('stage');
 addEventListener('resize',fit);fit();
 
 /* الأيقونات */
-const P={nav:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z',yt:'M8 5l11 7-11 7z',radio:'M4 9h16v11H4z M8 9l9-5',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',music:'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z',apps:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',bt:'M7 7l10 10-5 5V2l5 5L7 17',wifi:'M2 9a15 15 0 0 1 20 0 M5 12.5a10 10 0 0 1 14 0 M8.5 16a5 5 0 0 1 7 0 M12 19.5h.01',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6A7 7 0 0 0 19 12z'};
+const P={recent:'M8 3h11a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z M16 21H5a2 2 0 0 1-2-2V8',nav:'M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z',yt:'M8 5l11 7-11 7z',radio:'M4 9h16v11H4z M8 9l9-5',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',music:'M9 18V5l11-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0z M20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z',apps:'M4 4h6v6H4z M14 4h6v6h-6z M4 14h6v6H4z M14 14h6v6h-6z',bt:'M7 7l10 10-5 5V2l5 5L7 17',wifi:'M2 9a15 15 0 0 1 20 0 M5 12.5a10 10 0 0 1 14 0 M8.5 16a5 5 0 0 1 7 0 M12 19.5h.01',gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6A7 7 0 0 0 19 12z'};
 const ico=(d,c,w,fill)=>'<svg width="'+(w||22)+'" height="'+(w||22)+'" viewBox="0 0 24 24" fill="'+(fill?c:'none')+'" stroke="'+(fill?'none':c)+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+d.split(' M').map((p,i)=>'<path d="'+(i?'M':'')+p+'"/>').join('')+'</svg>';
 
 /* الإعدادات المحفوظة */
 let S={bmwClock:st.get('bmwClock','analog'),bmwView:st.get('bmwView','clock'),theme:st.get('theme',''),fmt:st.get('fmt','12'),lim:st.get('lim',120),dock:st.get('dock',null)};
-const DEF_DOCK=[{k:'apps',n:'التطبيقات'},{k:'bt',n:'بلوتوث'},{k:'music',n:'الموسيقى'},{k:'nav',n:'خرائط'}];
+const DEF_DOCK=[{k:'apps',n:'التطبيقات'},{k:'bt',n:'بلوتوث'},{k:'music',n:'الموسيقى'},{k:'nav',n:'خرائط'},{k:'recent',n:'المفتوحة'}];
 /* الشريط اللي تحت صار في كل الواجهات: التطبيقات، بلوتوث، الموسيقى، خرائط */
 if(!S.dock||st.get('dockV',0)<2){S.dock=DEF_DOCK.map(d=>({...d}));st.set('dock',S.dock);st.set('dockV',2)}
+/* زر «المفتوحة» (التطبيقات اللي بالخلفية) ينضاف للشريط مرة وحدة */
+if(st.get('dockV',0)<3){if(!S.dock.some(d=>d.k==='recent'))S.dock.push({k:'recent',n:'المفتوحة'});st.set('dock',S.dock);st.set('dockV',3)}
 
 /* ========== الثيمات ========== */
 const dockTpl=(cls,itemFn)=>'<div class="dock '+cls+'">'+S.dock.map((a,i)=>itemFn(a,i)).join('')+'</div>';
@@ -1138,6 +1140,7 @@ function act(k){
     case 'phone':APP?Android.openIntent('intent:#Intent;action=android.intent.action.DIAL;end'):toast('يشتغل في السيارة');break;
     case 'music':if(!openPkgs(KNOWN.music)&&APP)Android.openIntent('intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_MUSIC;end')||toast('ما لقيت تطبيق موسيقى');break;
     case 'apps':openApps(null);break;
+    case 'recent':window.lnRecents?lnRecents():toast('حدّث لانشراتي');break;
     case 'bt':if(!APP){toast('يشتغل في السيارة');break}btFind(k=>{if(k&&Android.openApp(k)){st.set('btPkg',k);return}Android.openSettings('android.settings.BLUETOOTH_SETTINGS')});break;
     case 'wifi':wifiToggle();break;
   }
