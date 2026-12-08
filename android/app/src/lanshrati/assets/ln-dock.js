@@ -53,11 +53,11 @@
   }
   var I = function (p) { return '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + '</svg>'; };
   var SC = [
-    { k: 'apps', n: 'التطبيقات', re: /تطبيقات/, ic: I('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>') },
-    { k: 'bt', n: 'بلوتوث', re: /بلوتوث/, ic: I('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>') },
-    { k: 'music', n: 'الموسيقى', re: /موسيق|أغاني|اغاني|الوسائط|سبوتيفاي/, ic: I('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>') },
-    { k: 'nav', n: 'خرائط', re: /خرائط|الملاحة|ملاحة|ويز/, ic: I('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') },
-    { k: 'recent', n: 'المفتوحة', re: /المفتوحة|الأخيرة/, ic: I('<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 21H5a2 2 0 0 1-2-2V8"/>') }
+    { k: 'apps', n: 'التطبيقات', re: /تطبيقات|\bapps\b/i, ic: I('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>') },
+    { k: 'bt', n: 'بلوتوث', re: /بلوتوث|bluetooth/i, ic: I('<path d="M7 7l10 10-5 5V2l5 5L7 17"/>') },
+    { k: 'music', n: 'الموسيقى', re: /موسيق|أغاني|اغاني|الوسائط|سبوتيفاي|music|media|spotify/i, ic: I('<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>') },
+    { k: 'nav', n: 'خرائط', re: /خرائط|الملاحة|ملاحة|ويز|maps|navigation|waze/i, ic: I('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>') },
+    { k: 'recent', n: 'المفتوحة', re: /المفتوحة|الأخيرة|running|recent/i, ic: I('<rect x="8" y="3" width="13" height="13" rx="2"/><path d="M16 21H5a2 2 0 0 1-2-2V8"/>') }
   ];
   function ls(k, d) { try { var v = localStorage.getItem('L_' + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
   function lsSet(k, v) { try { localStorage.setItem('L_' + k, JSON.stringify(v)); } catch (e) {} }
