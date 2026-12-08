@@ -80,6 +80,9 @@ if c: credits['earth'] = c
 c = first(['File:Solarsystemscope texture 2k earth clouds.jpg', 'File:Solarsystemscope texture 8k earth clouds.jpg', 'File:Earth clouds 2048.jpg'],
           'solarsystemscope earth clouds', OUT + '/clouds.webp', (2048, 1024), 85)
 if c: credits['clouds'] = c
+c = first(['File:Solarsystemscope texture 2k earth nightmap.jpg', 'File:Solarsystemscope texture 8k earth nightmap.jpg', 'File:The earth at night.jpg'],
+          'solarsystemscope earth nightmap', OUT + '/night.webp', (2048, 1024), 85)
+if c: credits['night'] = c
 
 with open(OUT + '/credits.json', 'w', encoding='utf-8') as f:
     json.dump(credits, f, ensure_ascii=False, indent=1)
