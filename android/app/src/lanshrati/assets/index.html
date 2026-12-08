@@ -264,8 +264,10 @@
     <ol><li>اضغط «ادفع واشترك» وادفع بباي بال أو بطاقتك</li><li>بعد الدفع يرجع لك التطبيق ويتفعّل لحاله ✅</li><li>عندك كود؟ اكتبه تحت واضغط «فعّل»</li></ol></div>
   <div><div style="font-size:13px;color:#9fb0c8">رقم شاشتك</div><div class="dev" id="devId">----</div>
     <div class="btns"><button id="payBtn">💳 ادفع واشترك</button><button id="sendBtn">✉️ أرسل الرقم</button><button id="cpBtn">📋 نسخ</button></div>
+    <input class="code" id="refIn" placeholder="رمز صاحبك اللي دعاك (اختياري)" maxlength="14" style="font-size:15px;margin-bottom:6px">
     <input class="code" id="codeIn" placeholder="XXXX-XXXX-XXXX" maxlength="16">
     <button class="act" id="actBtn">فعّل</button><div class="m" id="subM"></div>
+    <button id="subInv" style="margin-top:8px;background:#f5b83d;color:#3a2600;border:0;border-radius:10px;padding:8px 12px;font-size:15px">🎁 ادعُ صاحبك وخذ شهر مجاني</button>
     <div class="esc" id="subEsc"><button id="escApps">▦ كل التطبيقات</button><button id="escHome">🏠 شاشة رئيسية ثانية</button></div></div>
 </div></div>
 <div class="ov" id="ytOv"><h2>يوتيوب <button data-close="ytOv">✕</button></h2><div class="body">
@@ -277,6 +279,7 @@
 <div class="ov" id="radioOv"><h2>محطات الراديو <button data-close="radioOv">✕</button></h2><div class="body"><div class="list" id="radioList"></div></div></div>
 <div class="ov" id="appsOv"><h2><span id="appsTitle">كل التطبيقات</span> <button data-close="appsOv">✕</button></h2><input id="appsS" placeholder="ابحث…"><div class="body"><div class="grid" id="appsGrid"></div></div></div>
 <div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
+  <button class="big" id="mzInvBtn" style="background:#f5b83d;color:#3a2600;margin:0 0 12px">🎁 ادعُ صاحبك وخذ شهر مجاني</button>
   <p class="l">🌐 Language · اللغة</p><div class="row" id="langRow" translate="no"></div>
   <p class="l">▶️ تطبيق اليوتيوب (اضغط مطوّل على أي واحد عشان تشيله)</p><div class="row" id="ytAppRow"></div>
   <p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div>
@@ -299,6 +302,15 @@
   <p class="l">🔔 تنبيه الأذان (نغمة خفيفة قبل بعشر دقايق ووقت الأذان)</p><div class="row" id="fAdhanRow"></div>
   <p class="l">🤲 زر دعاء السفر (يطلع إذا مشيت أكثر من 20 كم)</p><div class="row" id="fDuaRow"></div><div class="row"><button id="duaNow">🤲 اعرض دعاء السفر الحين</button></div>
   <p class="l">▶️ يكمل من وين وقفت (يوتيوب أو الراديو أول ما تشتغل السيارة)</p><div class="row" id="fResRow"></div>
+  <p class="l" style="font-size:18px;margin-top:14px">🚗 ميزات السواقة</p>
+  <p class="l">⏱️ عداد السرعة على الشاشة</p><div class="row" id="mzSpdRow"></div>
+  <p class="l">🔔 صوت إذا تعدّيت حد السرعة</p><div class="row" id="mzBeepRow"></div>
+  <p class="l">📷 تنبيه ساهر (صوت قبل كاميرات السرعة)</p><div class="row" id="mzSaherRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">الكاميرات من خريطة OpenStreetMap، وممكن ما تكون كلها موجودة. يحتاج نت.</div>
+  <p class="l">🔧 بيانات فحص سيارتي في الواجهة (الحرارة والدورات والأعطال)</p><div class="row" id="mzObdRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">افتح تطبيق «فحص سيارتي» واربط القطعة، وبعدها ارجع للانشراتي والقراءات تطلع في المربع.</div>
+  <p class="l">🅿️ وين وقفت سيارتي (يحفظ المكان لحاله إذا وقفت)</p><div class="row" id="mzParkRow"></div><div class="row"><button id="mzParkShow">🅿️ وين وقفت آخر مرة؟</button></div>
+  <p class="l">🛢️ تذكير غيار الزيت</p><div class="row" id="mzOilRow"></div><p class="l">كل كم كيلو تغيّر؟</p><div class="row" id="mzOilEvRow"></div><div class="row"><button id="mzOilDone">✅ غيّرت الزيت الحين</button></div><div id="mzOilMsg" style="font-size:14px;opacity:.85;margin:-4px 0 8px"></div>
+  <p class="l">🎛️ أزرار الدركسون</p><div class="row" id="mzWheelRow"></div><div class="row"><button id="mzWheelLearn">➕ عرّف زر من الدركسون</button></div><div id="mzWheelList"></div>
+  <p class="l">✨ إشعار إذا نزل ثيم جديد</p><div class="row" id="mzNewRow"></div>
   <p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
@@ -1290,7 +1302,7 @@ function ytAppRowDraw(){const R=$('ytAppRow');if(!R)return;const L=st.get('ytApp
   L.forEach(a=>mk(a.n,a.pkg===cur,()=>{st.set('ytApp',a.pkg);ytAppRowDraw();nyLast='';paintTabs();nySync();toast('زر اليوتيوب يفتح «'+a.n+'»')},
     ()=>{st.set('ytApps',st.get('ytApps',[]).filter(x=>x.pkg!==a.pkg));if(ytApp()===a.pkg)st.set('ytApp','');ytAppRowDraw();paintTabs();toast('انشال «'+a.n+'»')}));
   mk('＋ أضف يوتيوب',false,()=>{$('setOv').classList.remove('show');pickIdx=null;pickBt='yt';$('appsTitle').textContent='اختر تطبيق اليوتيوب اللي نزّلته';$('appsS').value='';$('appsOv').classList.add('show');loadDev(drawApps)})}
-function openSet(){ytAppRowDraw();const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
+function openSet(){ytAppRowDraw();try{window.MZ_drawSet&&MZ_drawSet(rowOpts)}catch(e){}const L=window.LS_get?LS_get():{night:'auto',nightLvl:'mid',icon:'mid',zoom:100};
   rowOpts('nightRow',[['auto','تلقائي بعد المغرب'],['on','دايم'],['off','مطفي']],L.night,v=>LS_set('night',v));
   rowOpts('nightLvRow',[['low','خفيف'],['mid','وسط'],['high','قوي']],L.nightLvl,v=>LS_set('nightLvl',v));
   rowOpts('fontRow',[[90,'صغير'],[100,'وسط'],[120,'كبير']],APP?Android.getTextZoom():100,v=>{APP?Android.setTextZoom(v):toast('يشتغل في السيارة')});
@@ -1381,7 +1393,7 @@ function openSub(lock){const l=lic();$('devId').textContent=fmtDev(DEVID);$('sub
   $('subS').textContent=lock?'اشترك وتنفتح لك كل الواجهات سنة كاملة، ودربي ولانشري مجانية لك دايمًا':(l.state==='sub'?'اشتراكك شغّال لين '+l.exp+'، وتقدر تجدّده من هنا':'كل الواجهات مفتوحة لك سنة كاملة');
   $('subX').style.display='';$('subEsc').style.display='none';$('subOv').classList.add('show')}
 $('subX').onclick=()=>$('subOv').classList.remove('show');
-$('payBtn').onclick=()=>{const u=PAY+'?dev='+DEVID;APP?Android.openIntent(u):open(u)};
+$('payBtn').onclick=()=>{const rf=($('refIn').value||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(rf)st.set('ref',rf);const r2=rf||st.get('ref','');const u=PAY+'?dev='+DEVID+(r2&&r2!==DEVID?'&ref='+r2:'');APP?Android.openIntent(u):open(u)};
 /* بعد الدفع يرجع العميل للتطبيق بالكود، ويتفعّل لحاله */
 function autoAct(c){openSub(false);$('codeIn').value=c;$('actBtn').click()}
 const _osh=window.onShared;window.onShared=t=>{if(String(t).startsWith('lic:'))autoAct(String(t).slice(4));else if(_osh)_osh(t)};
@@ -1495,12 +1507,17 @@ setTimeout(()=>{const r=st.get('resume',null);if(!r||!FEAT('resume'))return;
 function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint();if(S.theme==='haval')hvPaint()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')openThemes();
+if(location.hash==='#apps')setTimeout(openApps,300);
+$('subInv').onclick=()=>{$('subOv').classList.remove('show');window.MZ_invite&&MZ_invite()};
+/* الثيمات الجديدة: نقارن قائمة الثيمات بآخر مرة، واللي جديد يطلع له إشعار (أول تشغيل ما يطلع شي) */
+(()=>{try{const ks=Object.keys(THEMES),seen=st.get('seenTh',null);if(seen){const nw=ks.filter(k=>!seen.includes(k));if(nw.length)st.set('newTh',st.get('newTh',[]).concat(nw.map(k=>[k,THEMES[k].n])))}st.set('seenTh',ks)}catch(e){}})();
 setTimeout(licGuard,800);
 if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 </script>
 <style>[data-topbar]{display:none!important}</style>
 <script src="ln-dock.js"></script>
 <script src="ls.js"></script>
+<script src="mz.js"></script>
 <script src="ed.js"></script>
 <script src="ask.js"></script>
 

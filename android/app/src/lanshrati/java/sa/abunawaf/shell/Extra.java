@@ -34,8 +34,23 @@ import java.util.Set;
 
 /** لانشراتي: التطبيقات المفتوحة بالخلفية (window.RUN) • برمجة أبو نواف */
 public class Extra {
-    public static void attach(Activity a, WebView w) {
+    public static void attach(Activity a, final WebView w) {
         w.addJavascriptInterface(new Js(a), "RUN");
+        // قراءات «فحص سيارتي» توصل هنا وتطلع في مربع الواجهة
+        try {
+            android.content.BroadcastReceiver r = new android.content.BroadcastReceiver() {
+                @Override public void onReceive(Context c, Intent i) {
+                    final String j = i.getStringExtra("j");
+                    if (j == null) return;
+                    w.post(new Runnable() { public void run() {
+                        try { w.evaluateJavascript("window.onObd&&onObd(" + j + ")", null); } catch (Exception ignored) {}
+                    } });
+                }
+            };
+            android.content.IntentFilter f = new android.content.IntentFilter("sa.abunawaf.OBD");
+            if (Build.VERSION.SDK_INT >= 33) a.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+            else a.registerReceiver(r, f);
+        } catch (Throwable ignored) {}
     }
 
     static class Js {

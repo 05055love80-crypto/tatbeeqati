@@ -5,10 +5,12 @@ export async function onRequestPost({ request, env }) {
   if (!ppReady(env)) return json({ ok: false, msg: 'الدفع للحين ما تجهّز' }, 503);
   let b = {}; try { b = await request.json() } catch (e) {}
   const dev = cleanDev(b.dev); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
+  // رمز اللي دعاه (ادعُ صاحبك): ينحفظ مع الطلب، وبعد الدفع ياخذ صاحب الرمز شهر مجاني
+  const ref = cleanDev(b.ref); const cid = ref.length >= 8 && ref !== dev ? dev + '-' + ref : dev;
   let r;
   try { r = await pp(env, '/v2/checkout/orders', 'POST', {
     intent: 'CAPTURE',
-    purchase_units: [{ custom_id: dev, description: 'اشتراك لانشراتي سنة - ' + dev, amount: { currency_code: CUR, value: PRICE } }],
+    purchase_units: [{ custom_id: cid, description: 'اشتراك لانشراتي سنة - ' + dev, amount: { currency_code: CUR, value: PRICE } }],
     application_context: { brand_name: 'لانشراتي', shipping_preference: 'NO_SHIPPING', user_action: 'PAY_NOW' }
   }); } catch (e) {
     const auth = String(e.message).startsWith('AUTH');

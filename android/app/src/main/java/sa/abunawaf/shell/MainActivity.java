@@ -433,6 +433,23 @@ public class MainActivity extends Activity {
         });
     }
 
+    /* أزرار الدركسون: لانشراتي يقول وش الأزرار اللي يبي يمسكها ("*" = كلها، وقت التعريف) • برمجة أبو نواف */
+    static final java.util.Set<Integer> WHEEL = java.util.Collections.synchronizedSet(new java.util.HashSet<Integer>());
+    static volatile boolean wheelAll = false;
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent e) {
+        int code = e.getKeyCode();
+        boolean sys = code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_VOLUME_UP || code == KeyEvent.KEYCODE_VOLUME_DOWN
+                || code == KeyEvent.KEYCODE_VOLUME_MUTE || code == KeyEvent.KEYCODE_HOME || code == KeyEvent.KEYCODE_POWER;
+        if (!sys && web != null && (wheelAll || WHEEL.contains(code))) {
+            if (e.getAction() == KeyEvent.ACTION_DOWN && e.getRepeatCount() == 0)
+                web.evaluateJavascript("window.onWheel&&onWheel(" + code + ")", null);
+            return true;
+        }
+        return super.dispatchKeyEvent(e);
+    }
+
     @Override
     public boolean onKeyDown(int code, KeyEvent e) {
         if (code == KeyEvent.KEYCODE_BACK) { onBackPressed(); return true; }
@@ -621,6 +638,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public String deviceId() { return myDevId(); }
+
+        @JavascriptInterface
+        public void setWheel(String csv) {
+            WHEEL.clear(); wheelAll = false;
+            if (csv == null) return;
+            for (String p : csv.split(",")) {
+                p = p.trim();
+                if (p.equals("*")) wheelAll = true;
+                else if (!p.isEmpty()) try { WHEEL.add(Integer.parseInt(p)); } catch (Exception ignored) {}
+            }
+        }
 
         @JavascriptInterface
         public long trialStart() {

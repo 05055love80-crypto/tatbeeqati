@@ -1,4 +1,5 @@
 import { saveCode } from '../../lib/codes.js';
+import { addRef } from '../../lib/refs.js';
 import { json, CORS, cleanDev, enc, sig, dayToDate, secretOf } from '../../lib/lic.js';
 import { ppReady, pp, PRICE, CUR } from '../../lib/pp.js';
 const BASE = Date.UTC(2026, 0, 1);
@@ -17,7 +18,8 @@ export async function onRequestPost({ request, env }) {
   const cap = caps.find(c => c.status === 'COMPLETED') || caps.find(c => c.status === 'PENDING');
   if (o.status !== 'COMPLETED' || !cap) return json({ ok: false, msg: 'الدفع ما اكتمل، أرسل رقم شاشتك ورقم العملية على تيك توك @azoozz1407 ونفعّلك' }, 402);
   if (cap.amount.currency_code !== CUR || parseFloat(cap.amount.value) < parseFloat(PRICE)) return json({ ok: false, msg: 'المبلغ ناقص' }, 402);
-  const dev = cleanDev(u.custom_id || cap.custom_id); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
+  const cidParts = String(u.custom_id || cap.custom_id || '').split('-');
+  const dev = cleanDev(cidParts[0]), ref = cleanDev(cidParts[1] || ''); if (dev.length < 8) return json({ ok: false, msg: 'رقم الشاشة ناقص' }, 400);
   const paidDay = Math.floor((Date.parse(cap.create_time || o.create_time || Date.now()) - BASE) / 864e5);
   const day = paidDay + 365;
   const code = enc(day, 3) + await sig(secret, dev, day);
@@ -25,5 +27,6 @@ export async function onRequestPost({ request, env }) {
   await saveCode(env, { code, dev, exp: dayToDate(day), src: 'paypal', order_id: id + (cap.id ? ' / ' + cap.id : ''),
     payer: ((nm.given_name || '') + ' ' + (nm.surname || '')).trim(), email: py.email_address || '',
     amount: cap.amount.value, cur: cap.amount.currency_code, pstatus: cap.status });
+  if (ref.length >= 8 && ref !== dev) await addRef(env, dev, ref);
   return json({ ok: true, code: code.replace(/(.{4})(.{4})(.{4})/, '$1-$2-$3'), exp: dayToDate(day), dev });
 }

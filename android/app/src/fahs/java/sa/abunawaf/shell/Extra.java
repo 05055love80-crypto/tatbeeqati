@@ -77,6 +77,14 @@ public class Extra {
         Js(Activity a, WebView w) { this.a = a; this.w = w; }
 
         void emit(final JSONObject o) {
+            // نرسل القراءات للانشراتي كمان، عشان تطلع في مربع فحص سيارتي في واجهة السيارة
+            try {
+                String t = o.optString("type");
+                if ("live".equals(t) || "codes".equals(t) || "state".equals(t)) {
+                    Intent b = new Intent("sa.abunawaf.OBD").setPackage("sa.abunawaf.lanshrati").putExtra("j", o.toString());
+                    a.sendBroadcast(b);
+                }
+            } catch (Exception ignored) {}
             final String js = "window.obdEvent&&obdEvent(" + o + ")";
             a.runOnUiThread(new Runnable() { public void run() { try { w.evaluateJavascript(js, null); } catch (Exception ignored) {} } });
         }
