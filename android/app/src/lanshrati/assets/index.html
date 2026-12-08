@@ -1079,7 +1079,7 @@ let btLast=0;window.onBt=s=>{const now=Date.now();
   const go=()=>{btLast=Date.now();btActivate()};
   if(s===11||s===21)go();else setTimeout(()=>{try{if(BTM.connected()&&Date.now()-btLast>20000)go()}catch(e){}},3000)};
 function nySync(){if(!NYT&&!NMP)return;const h=$('screen').querySelector('.ytHost');
-  const show=h&&!ED&&!document.querySelector('.ov.show')&&!document.hidden;
+  const show=h&&!ED&&!window.lnMoving&&!document.querySelector('.ov.show')&&!document.hidden;
   const br=curBr(),other=br===NYT?NMP:NYT;
   if(!show||!br){if(nyLast!=='off'){try{NYT&&NYT.hide()}catch(e){}try{NMP&&NMP.hide()}catch(e){}nyLast='off'}return}
   const r=h.getBoundingClientRect(),v=window.visualViewport,d=(window.devicePixelRatio||1)*((v&&v.scale)||1),ox=v?v.offsetLeft:0,oy=v?v.offsetTop:0;

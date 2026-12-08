@@ -212,6 +212,33 @@
   }
   window.lnRecents = recents;
 
+  /* ═══ أمان القيادة: والسيارة ماشية تختفي صورة الفيديو ويبقى الصوت، والباقي كله يشتغل عادي ═══ */
+  var mvSince = 0, stSince = 0, lastFix = 0;
+  function covers() {
+    if (window.lnMoving && Date.now() - lastFix > 30000) window.lnMoving = false;
+    var on = !!window.lnMoving;
+    document.querySelectorAll('.ytHost,iframe[src*="youtube"],iframe[src*="youtu.be"],video').forEach(function (v) {
+      var host = v.tagName === 'IFRAME' || v.tagName === 'VIDEO' ? v.parentNode : v;
+      if (!host || host === document.body) return;
+      var c = host.querySelector(':scope>[data-lnmv]');
+      if (!on) { if (c) c.remove(); return; }
+      if (c || v.getBoundingClientRect().width < 80) return;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      c = document.createElement('div'); c.setAttribute('data-lnmv', '1');
+      c.style.cssText = 'position:absolute;inset:0;z-index:50;background:#0b1220;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;font:700 17px sans-serif;border-radius:inherit;padding:10px';
+      c.innerHTML = '<span style="font-size:34px">🎵</span><span>السيارة ماشية — الصوت شغّال</span><small style="opacity:.7;font-size:13px">الصورة ترجع لما توقف</small>';
+      host.appendChild(c);
+    });
+  }
+  function onSpeed(kmh) {
+    var now = Date.now(); lastFix = now;
+    if (kmh > 8) { stSince = 0; if (!mvSince) mvSince = now; if (!window.lnMoving && now - mvSince > 3000) window.lnMoving = true; }
+    else if (kmh < 3) { mvSince = 0; if (!stSince) stSince = now; if (window.lnMoving && now - stSince > 5000) window.lnMoving = false; }
+    covers();
+  }
+  try { if (navigator.geolocation) navigator.geolocation.watchPosition(function (p) { var v = p.coords.speed; onSpeed(v == null || isNaN(v) ? 0 : v * 3.6); }, function () {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }); } catch (e) {}
+  setInterval(covers, 1500);
+
   /* ═══ المكان التلقائي: الطقس والصلاة حسب المدينة اللي أنت فيها، وين ما رحت ═══ */
   function setPlace(lat, lng, city) {
     var old = ls('loc', null), oc = ls('city', '');
