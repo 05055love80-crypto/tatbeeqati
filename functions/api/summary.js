@@ -2,8 +2,9 @@
 import { out, opts, day } from '../../lib/db.js';
 import { codesReady } from '../../lib/codes.js';
 export const onRequestOptions = opts;
+const safe = f => async c => { try { return await f(c) } catch (e) { return out({ ok: false, error: 'db', msg: String(e && e.message || e).slice(0, 200) }, 500) } };
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
-export async function onRequestGet({ request, env }) {
+export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
   if (!env.ADMIN_PASS || pw(request.headers.get('X-Pass')) !== String(env.ADMIN_PASS).trim()) return out({ ok: false, error: 'pass' }, 403);
   const db = env.DB;
@@ -51,4 +52,4 @@ export async function onRequestGet({ request, env }) {
   const devs = (await one("SELECT count(DISTINCT dev) n FROM (SELECT dev FROM app_installs UNION SELECT dev FROM installs)")).n || 0;
 
   return out({ ok: true, money, subsNow, expiring, trial, themes, noTh, apps, devs });
-}
+});

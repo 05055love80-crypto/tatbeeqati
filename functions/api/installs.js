@@ -3,6 +3,7 @@ import { out, opts, day, cc, clip, body } from '../../lib/db.js';
 import { isRevoked } from '../../lib/codes.js';
 import { cleanCode } from '../../lib/lic.js';
 export const onRequestOptions = opts;
+const safe = f => async c => { try { return await f(c) } catch (e) { return out({ ok: false, error: 'db', msg: String(e && e.message || e).slice(0, 200) }, 500) } };
 const OWNER = ['VETW5XPWJZ']; // شاشة أبو نواف ما تنحسب
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
 const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
@@ -28,7 +29,7 @@ export async function onRequestPost({ request, env }) {
   return out({ ok: true, first: r ? r.first : d, revoked });
 }
 // الأرقام (لك بس، بكلمة السر)
-export async function onRequestGet({ request, env }) {
+export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
   if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
   await ready(env.DB);
@@ -41,4 +42,4 @@ export async function onRequestGet({ request, env }) {
   const c = await env.DB.prepare('SELECT cc, count(*) n FROM installs GROUP BY cc ORDER BY n DESC').all();
   const last = await env.DB.prepare('SELECT dev,first,last,ver,sub,cc FROM installs ORDER BY last DESC, first DESC LIMIT 50').all();
   return out({ ok: true, total, subs, today, week, countries: c.results, list: last.results });
-}
+});

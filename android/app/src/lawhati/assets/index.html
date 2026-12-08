@@ -107,7 +107,17 @@ const LS={get:k=>{try{return localStorage.getItem(k)}catch(x){return null}},set:
 let PASS=(LW&&LW.getPass())||LS.get('pass')||'';
 $('ver').textContent=AN&&AN.version?AN.version():'';
 
-const api=(p,o)=>fetch(SITE+p,Object.assign({cache:'no-store'},o||{})).then(r=>r.json());
+// طلب للموقع: ينتظر 25 ثانية بالكثير، ولو الرد مو مفهوم يرجّع السبب بدل ما يعلّق
+const api=(p,o)=>{const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),25000);
+  return fetch(SITE+p+(p.includes('?')?'&':'?')+'_='+Date.now(),Object.assign({cache:'no-store'},ac?{signal:ac.signal}:{},o||{}))
+    .then(r=>r.text().then(t=>{try{return JSON.parse(t)}catch(x){return{ok:false,error:'http',msg:'HTTP '+r.status}}}))
+    .catch(x=>({ok:false,error:'net',msg:String(x&&x.name==='AbortError'?'timeout':x&&x.message||x)}))
+    .finally(()=>clearTimeout(tm))};
+// لو قسم ما طلع: نرسل السبب للموقع عشان نصلحه، ونعرض زر «جرّب مرة ثانية»
+const report=(where,d)=>{try{fetch(SITE+'/api/diag',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev:'LAWHATIAPP',part:'err-'+where,text:where+' | '+(d&&d.error)+' | '+(d&&d.msg||'')+' | v'+(AN&&AN.version?AN.version():'?')+' | '+navigator.userAgent})}).catch(()=>{})}catch(x){}};
+const fail=(id,where,d)=>{report(where,d);const why=d&&d.error==='net'?'ما قدرت أوصل للموقع، تأكد من الإنترنت':'صار خلل بسيط في هذا القسم';
+  $(id).innerHTML='<div class="card" style="text-align:center"><div style="font-size:34px">⚠️</div><div style="margin:8px 0">'+why+'</div><button class="sm" style="background:#0a84ff" onclick="loadAll()">↻ جرّب مرة ثانية</button></div>'};
+const guard=(id,where,f)=>()=>Promise.resolve().then(f).catch(x=>fail(id,where,{error:'js',msg:String(x&&x.message||x)}));
 const auth=()=>({headers:{'X-Pass':encodeURIComponent(PASS)}});
 
 function show(logged){$('login').style.display=logged?'none':'block';$('app').style.display=logged?'block':'none';if(logged)loadAll()}
@@ -140,8 +150,8 @@ const card=(c,inner)=>'<div class="it" style="border:1px solid '+c+'55;border-ri
 
 function loadSubs(){
   return api('/api/codes',auth()).then(d=>{
-    if(!d.ok){if(d.error==='pass')return logout();$('subs').textContent='السجل يتجهز';return}
-    const cs=d.codes,paid=cs.filter(x=>x.src==='paypal'&&x.pstatus==='COMPLETED').length,pend=cs.filter(x=>x.src==='paypal'&&x.pstatus!=='COMPLETED').length,act=cs.filter(x=>x.act_t).length+d.old.length,bad=cs.filter(x=>x.src==='unknown').length+d.old.length;
+    if(!d.ok){if(d.error==='pass')return logout();return fail('subs','subs',d)}
+    const cs=d.codes||[];d.old=d.old||[];const paid=cs.filter(x=>x.src==='paypal'&&x.pstatus==='COMPLETED').length,pend=cs.filter(x=>x.src==='paypal'&&x.pstatus!=='COMPLETED').length,act=cs.filter(x=>x.act_t).length+d.old.length,bad=cs.filter(x=>x.src==='unknown').length+d.old.length;
     let h='<div class="tiles">'+tile(act,'✅ مفعّل','#3ddc97')+tile(paid,'💰 مدفوع','#3ddc97')+tile(pend,'🟡 معلّق','#ffd166')+tile(bad,'🔴 بدون دفعة','#ff6b6b')+'</div>';
     h+=cs.map(x=>{const s=st(x);return card(s[2],
       '<div class="row"><b dir="ltr" style="letter-spacing:1px">'+fmt(x.code)+'</b><span>'+(x.act_t?'✅ انفعّل':'⏳ ما انفعّل')+'</span></div>'
@@ -163,10 +173,10 @@ function loadSubs(){
 }
 function loadStats(){
   return api('/api/installs',auth()).then(d=>{
-    if(!d.ok){$('stats').textContent='العدّاد يتجهز';return}
+    if(!d.ok)return fail('stats','stats',d);
     $('stats').innerHTML='<div class="tiles">'+tile(d.total,'كل الشاشات','#eef2fa')+tile(d.week,'هالأسبوع','#5bc0be')+tile(d.today,'جديد اليوم','#ffd166')+tile(d.subs,'مشتركين','#3ddc97')+'</div>'
-      +(d.countries.length?'<div class="card" style="font-size:15px;line-height:2">'+d.countries.map(c=>F(c.cc)+' '+c.n).join(' · ')+'</div>':'')
-      +'<div class="card">'+d.list.map(x=>'<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px">'+F(x.cc)+' <span dir="ltr">'+e(x.dev)+'</span>'+(x.sub?' · ✅ مشترك':'')+'<div class="muted">أول مرة '+e(x.first)+' · آخر مرة '+e(x.last)+(x.ver?' · v'+e(x.ver):'')+'</div></div>').join('')+'</div>';
+      +((d.countries||[]).length?'<div class="card" style="font-size:15px;line-height:2">'+d.countries.map(c=>F(c.cc)+' '+c.n).join(' · ')+'</div>':'')
+      +'<div class="card">'+(d.list||[]).map(x=>'<div style="padding:7px 0;border-top:1px solid rgba(255,255,255,.07);font-size:13px">'+F(x.cc)+' <span dir="ltr">'+e(x.dev)+'</span>'+(x.sub?' · ✅ مشترك':'')+'<div class="muted">أول مرة '+e(x.first)+' · آخر مرة '+e(x.last)+(x.ver?' · v'+e(x.ver):'')+'</div></div>').join('')+'</div>';
   });
 }
 // ردود جاهزة
@@ -181,9 +191,9 @@ const K={idea:'💡 اقتراح',bug:'🐞 مشكلة',other:'💬 شي ثان�
 function reach(m){const r=String(m.reach||'').trim();if(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(r))return 'mailto:'+r;const d=r.replace(/[^\d]/g,'');if(d.length>=9&&/^[+\d\s-]+$/.test(r))return 'https://wa.me/'+(d.startsWith('05')?'966'+d.slice(1):d);if(/^@?[\w.]{2,}$/.test(r))return 'https://www.tiktok.com/@'+r.replace(/^@/,'');return ''}
 function loadInbox(){
   return api('/api/messages',auth()).then(d=>{
-    if(!d.ok){$('inbox').textContent='صندوق الرسائل يتجهز';return}
-    if(!d.items.length){$('inbox').innerHTML='<div class="spin">ما فيه رسائل</div>';return}
-    $('inbox').innerHTML=d.items.map(m=>'<div class="card"><div class="row muted"><span>'+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+D(m.t)+'</span></div><p style="margin:8px 0;white-space:pre-wrap;line-height:1.7">'+e(m.body)+'</p><div class="muted" style="font-size:13px">'+(e(m.name)||'بدون اسم')+(m.reach?' · '+e(m.reach):'')+' '+F(m.cc)+'</div><div class="row" style="justify-content:flex-start;margin-top:8px">'+(reach(m)?'<button class="sm" style="background:#0a84ff" data-r="'+e(reach(m))+'">✉️ رد عليه</button>':'')+'<button class="sm" data-id="'+m.id+'">🗑️ احذف</button></div>'
+    if(!d.ok)return fail('inbox','inbox',d);
+    if(!(d.items||[]).length){$('inbox').innerHTML='<div class="spin">ما فيه رسائل</div>';return}
+    d.items=d.items||[];$('inbox').innerHTML=d.items.map(m=>'<div class="card"><div class="row muted"><span>'+(K[m.kind]||'')+(m.app?' · '+e(m.app):'')+'</span><span>'+D(m.t)+'</span></div><p style="margin:8px 0;white-space:pre-wrap;line-height:1.7">'+e(m.body)+'</p><div class="muted" style="font-size:13px">'+(e(m.name)||'بدون اسم')+(m.reach?' · '+e(m.reach):'')+' '+F(m.cc)+'</div><div class="row" style="justify-content:flex-start;margin-top:8px">'+(reach(m)?'<button class="sm" style="background:#0a84ff" data-r="'+e(reach(m))+'">✉️ رد عليه</button>':'')+'<button class="sm" data-id="'+m.id+'">🗑️ احذف</button></div>'
       +(reach(m)?'<div class="qr">'+QR.map((q,i)=>'<button class="sm" data-q="'+i+'" data-to="'+e(reach(m))+'">'+q[0]+'</button>').join('')+'</div>':'')+'</div>').join('');
     $('inbox').querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>location.href=b.dataset.r);
     $('inbox').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>sendTo(b.dataset.to,QR[b.dataset.q][1]));
@@ -196,8 +206,8 @@ const TH={mercedes:'فخم أزرق',bmw:'ملاحة',qiyadati:'قيادتي',da
 const APPS=[['lanshrati','لانشراتي'],['tv-launcher','شاشتي'],['taqweemi','تقويمي'],['widgety','ويدجتي'],['sawti','صوتي'],['hammil','حمّل'],['monadhif','منظّف'],['fahs','فحص سيارتي'],['tatbeeqati','تطبيقاتي'],['shariti','شريطي'],['salati','صلاتي']];
 function loadSum(){
   return api('/api/summary',auth()).then(d=>{
-    if(!d.ok){if(d.error==='pass')return logout();$('sum').textContent='الملخص يتجهز';return}
-    const m=d.money,t=d.trial,cur=m.cur==='USD'?'$':m.cur,sar=v=>Math.round(v*3.75);
+    if(!d.ok){if(d.error==='pass')return logout();return fail('sum','sum',d)}
+    d.expiring=d.expiring||[];d.themes=d.themes||[];const m=d.money||{total:0,month:0,count:0,monthCount:0,pending:0,cur:'USD'},t=d.trial||{inTrial:0,subbed:0,left:0,rate:0},cur=m.cur==='USD'?'$':m.cur,sar=v=>Math.round(v*3.75);
     let h='<div class="card" style="text-align:center"><div class="muted">💰 دخلك من الاشتراكات هذا الشهر</div><div class="big2">'+cur+m.month+'</div><div class="muted">تقريبًا '+sar(m.month)+' ريال · '+m.monthCount+' اشتراك</div></div>';
     h+='<div class="tiles">'+tile(cur+m.total,'من البداية','#3ddc97')+tile(m.count,'دفعات','#eef2fa')+tile(d.subsNow,'مشترك الحين','#5bc0be')+(m.pending?tile(cur+m.pending,'🟡 معلّق','#ffd166'):'')+'</div>';
     h+='<div class="muted" style="padding:0 4px">المبالغ قبل خصم عمولة باي بال</div>';
@@ -227,7 +237,8 @@ function loadSum(){
 }
 function loadAll(){
   $('upd').textContent='يحدّث…';
-  Promise.all([loadSum(),loadSubs(),loadStats(),loadInbox()]).then(()=>{$('upd').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-SA',{timeStyle:'short'});LW&&LW.seen()})
+  // كل قسم لحاله: لو واحد خرب الباقي يطلع عادي
+  Promise.all([guard('sum','sum',loadSum)(),guard('subs','subs',loadSubs)(),guard('stats','stats',loadStats)(),guard('inbox','inbox',loadInbox)()]).then(()=>{$('upd').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-SA',{timeStyle:'short'});LW&&LW.seen()})
     .catch(()=>$('upd').textContent='تأكد من الإنترنت');
 }
 // تطليع كود يدوي
