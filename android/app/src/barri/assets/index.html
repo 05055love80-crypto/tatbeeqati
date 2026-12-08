@@ -430,12 +430,40 @@ const soon=r=>!!r&&r.fresh>=10&&lv(r)<3;
 const springText=r=>!r?'—':soon(r)&&lv(r)===0?'جاي قريب':LV[lv(r)].t+(soon(r)?' ويزيد':'');
 const agoText=r=>!r?'—':r.ago===null?'من أكثر من ٥٠ يوم':r.ago<=1?(r.ago===0?'اليوم':'أمس'):'قبل '+ar(r.ago)+' يوم';
 const placeColor=r=>soon(r)&&lv(r)===0?SOON:LV[lv(r)].c;
+// موقع المطر يسمح بحوالي ٦٠٠ بالدقيقة، فنوزّع الطلبات
+let wUsed=[],useEC=true;async function budget(w){for(;;){const now=Date.now();wUsed=wUsed.filter(x=>now-x[0]<61000);const used=wUsed.reduce((a,x)=>a+x[1],0);if(used+w<=560||!wUsed.length){wUsed.push([now,w]);return}await new Promise(r=>setTimeout(r,2500))}}
 async function fetchChunk(pts){
+  await budget(pts.length*4.2);
   const u='https://api.open-meteo.com/v1/forecast?latitude='+pts.map(p=>p[0].toFixed(3)).join(',')+'&longitude='+pts.map(p=>p[1].toFixed(3)).join(',')+'&daily=precipitation_sum&past_days=55&forecast_days=3&timezone=Asia%2FRiyadh';
-  const j=await getJ(u);return (Array.isArray(j)?j:[j]).map(x=>rainInfo(x.daily||{}));
+  // نموذج أوروبا الدقيق (٩ كم) أول، وإذا ما نفع نرجع للعادي
+  let j=null;if(useEC){try{j=await getJ(u+'&models=ecmwf_ifs');const arr=Array.isArray(j)?j:[j];if(!arr.some(x=>(x.daily?.precipitation_sum||[]).some(v=>v!=null)))j=null}catch(e){j=null}if(!j)useEC=false}
+  if(!j){await budget(pts.length*4.2);j=await getJ(u)}
+  return (Array.isArray(j)?j:[j]).map(x=>rainInfo(x.daily||{}));
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-async function fetchRain(pts,each){let out=[];for(let i=0;i<pts.length;i+=110){if(i)await sleep(62000);out=out.concat(await fetchChunk(pts.slice(i,i+110)));if(each)each(out)}return out}
+async function fetchRain(pts,each){let out=[];for(let i=0;i<pts.length;i+=110){out=out.concat(await fetchChunk(pts.slice(i,i+110)));if(each)each(out)}return out}
+// ===== ربيع دقيق: مربعات صغيرة للمكان اللي تشوفه (تصغر كل ما قرّبت) =====
+let FC=new Map(),fineBusy=false,fineT=0;
+function fineStep(z){return z>=12?0.03:z>=11?0.05:z>=10?0.08:z>=9?0.15:0.25}
+async function loadFine(){
+  clearTimeout(fineT);fineT=setTimeout(async()=>{
+    if(!map||S.mode!=='spring'){return}const z=map.getZoom();if(z<8){if(S.fine&&S.fine.length){S.fine=[];draw()}return}
+    if(fineBusy)return;fineBusy=true;
+    try{
+      const b=map.getBounds();let step=fineStep(z),cells;
+      for(;;){cells=[];const la0=Math.floor(b.getSouth()/step),la1=Math.ceil(b.getNorth()/step),lo0=Math.floor(b.getWest()/step),lo1=Math.ceil(b.getEast()/step);
+        if((la1-la0)*(lo1-lo0)>80){step*=1.3;continue}
+        for(let i=la0;i<la1;i++)for(let j=lo0;j<lo1;j++){const la=+((i+.5)*step).toFixed(4),lo=+((j+.5)*step).toFixed(4);if(inSA(la,lo)||inSA(la+step/2,lo)||inSA(la-step/2,lo))cells.push([la,lo])}break}
+      const key=c=>step.toFixed(3)+':'+c[0]+':'+c[1],now=Date.now();
+      const miss=cells.filter(c=>{const v=FC.get(key(c));return !v||now-v[1]>6*3600e3});
+      for(let i=0;i<miss.length;i+=90){const part=miss.slice(i,i+90),rs=await fetchChunk(part);part.forEach((c,k)=>FC.set(key(c),[rs[k],now]))}
+      S.fine=cells.map(c=>[c[0],c[1],step,(FC.get(key(c))||[])[0]]).filter(x=>x[3]);
+      if(miss.length){if(FC.size>4000){const ks=[...FC.keys()].slice(0,FC.size-3000);ks.forEach(k=>FC.delete(k))}kvPut('rainFine',[...FC.entries()])}
+      draw();
+    }catch(e){}
+    fineBusy=false;
+  },700);
+}
 const SA=[[34.6,28.1],[36.5,29.4],[37.9,30],[37,31.5],[39.2,32.2],[42,31.1],[44.7,29.2],[46.5,29.1],[47.7,28.5],[48.4,27.9],[49.4,27],[50.2,26.3],[50.8,24.8],[51.6,24.3],[52.5,22.9],[55.6,22],[55.2,20],[52,19],[49.1,18.6],[48.2,17.5],[47.1,17],[46.4,17.3],[44,17.4],[43.2,16.7],[42.8,16.4],[42.7,17.5],[41.2,19.5],[39.7,20.8],[39.1,21.8],[38.6,23.6],[37.2,24.9],[36.6,26],[35.5,27.5]];
 function inSA(la,lo){let c=false;for(let i=0,j=SA.length-1;i<SA.length;j=i++){const[xi,yi]=SA[i],[xj,yj]=SA[j];if((yi>la)!==(yj>la)&&lo<(xj-xi)*(la-yi)/(yj-yi)+xi)c=!c}return c}
 const STEP=1;
@@ -488,7 +516,7 @@ function initMap(){
   overLayer=L.layerGroup().addTo(map);photoLayer=L.layerGroup().addTo(map);poiLayer=L.layerGroup().addTo(map);importLayer=L.featureGroup().addTo(map);
   trackLayer=L.featureGroup().addTo(map);roomLayer=L.layerGroup().addTo(map);markLayer=L.layerGroup().addTo(map);
   map.on('click',e=>pointInfo(e.latlng.lat,e.latlng.lng));
-  map.on('moveend',()=>{if(S.pois)loadPois()});
+  map.on('moveend',()=>{if(S.pois)loadPois();loadFine()});
   return true;
 }
 $('bLayer').onclick=()=>{if(!map)return;map.removeLayer(bases[baseIx][1]);baseIx=(baseIx+1)%3;bases[baseIx][1].addTo(map);bases[baseIx][1].bringToBack();ls.set('barriBase',baseIx);$('bLayerT').textContent=bases[(baseIx+1)%3][0]};
@@ -509,7 +537,9 @@ function draw(){
   overLayer.clearLayers();markLayer.clearLayers();photoLayer.clearLayers();
   const m=S.mode;
   if(m==='sat'){if(!map.hasLayer(ndviLayer()))ndvi.addTo(map)}else if(ndvi&&map.hasLayer(ndvi))map.removeLayer(ndvi);
-  if(m==='spring'){
+  if(m==='spring'&&S.fine&&S.fine.length&&map.getZoom()>=8){
+    S.fine.forEach(([la,lo,st,r])=>{const l=lv(r),s=soon(r),h=st/2;if(l>0||s)L.rectangle([[la-h,lo-h],[la+h,lo+h]],{stroke:false,fillColor:l>0?LV[l].c:SOON,fillOpacity:l>0?.22+l*.1:.28,interactive:false}).addTo(overLayer)});
+  }else if(m==='spring'){
     const h=STEP/2;
     S.grid.forEach(([la,lo,r])=>{const l=lv(r),s=soon(r);if(l>0||s)L.rectangle([[la-h,lo-h],[la+h,lo+h]],{stroke:false,fillColor:l>0?LV[l].c:SOON,fillOpacity:l>0?.2+l*.1:.25,interactive:false}).addTo(overLayer)});
   }else if(m==='crowd'){
@@ -714,7 +744,7 @@ function toggleRes(on){S.res=on;ls.set('barriRes',on);if(on){if(resLayer)resLaye
 const GROUPS={roda:['روضة','فيضة'],nafud:['نفود','طعس'],wadi:['وادي','شعيب'],jabal:['جبل','تل','جرف','صخرة','كهف'],water:['بئر','عين'],village:['قرية','هجرة'],camp:['مخيم','مطل','معلم','متنزه']};
 function cls(n,ty){if(/^(روضة|روضه|رياض)\s/.test(n))return 'روضة';if(/^(فيضة|فيضه)\s/.test(n))return 'فيضة';if(/^(نفود|نفد|عرق)\s/.test(n))return 'نفود';if(/^شعيب\s/.test(n))return 'شعيب';if(/^(وادي|واد)\s/.test(n))return 'وادي';if(/^(جبل|جبال)\s/.test(n))return 'جبل';if(/^(بئر|بير|قليب)\s/.test(n))return 'بئر';return ty}
 const catOk=ty=>S.cat==='all'||(GROUPS[S.cat]||[]).includes(ty);
-function catsUI(){document.querySelectorAll('#cats [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==='res'?!!S.res:(S.pois&&b.dataset.c===S.cat)))}
+function catsUI(){document.querySelectorAll('#cats [data-c]').forEach(b=>b.classList.toggle('on',b.dataset.c==='res'?!!S.res:!!(S.pois&&b.dataset.c===S.cat)))}
 $('cats').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
   if(c==='res')return toggleRes(!S.res);
   if(S.pois&&S.cat===c){S.pois=false;poiLayer.clearLayers()}else{S.cat=c;S.pois=true;loadPois()}
@@ -1041,7 +1071,7 @@ setInterval(async()=>{if(S.here&&S.me){try{await sendHere(false)}catch(e){}}awai
 function show(v){document.body.classList.toggle('mapfull',v==='vMap');document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   if(v==='vMap'&&map)setTimeout(()=>map.invalidateSize(),50);if(v==='vList')renderList();if(v==='vCompass')compassDraw();if(v==='vTrip'&&S.room)pollRoom(false)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-function setMode(m){S.mode=m;[['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m));draw();if(m==='sat')msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل',4500)}
+function setMode(m){S.mode=m;if(m==='spring')loadFine();[['cSpring','spring'],['cSat','sat'],['cCrowd','crowd']].forEach(([id,k])=>$(id).classList.toggle('on',k===m));draw();if(m==='sat')msg('الأخضر هنا صورة حقيقية من أقمار ناسا لخضرة الأرض، تتحدث كل ٨ أيام. قرّب الخريطة تشوف التفاصيل',4500)}
 $('cardX').onclick=()=>{$('card').classList.remove('show');S.sel=-1;S.pt=null;draw()};
 document.body.classList.add('mapfull');
 $('cSpring').onclick=()=>setMode('spring');$('cSat').onclick=()=>setMode('sat');$('cCrowd').onclick=()=>setMode('crowd');
@@ -1072,6 +1102,7 @@ if(initMap()){draw();S.res=ls.get('barriRes')!==false;catsUI();if(S.res)setTimeo
   const best=PLACES.slice().sort((a,b)=>(b.rain?b.rain.base+b.rain.fresh/2:0)-(a.rain?a.rain.base+a.rain.fresh/2:0))[0];
   if(S.here&&S.me)sendHere(false).catch(()=>{});
   if(S.room)pollRoom(true);
+  try{const fc=await kvGet('rainFine');if(fc)FC=new Map(fc)}catch(e){}loadFine();
   PL=(await kvGet('places'))||null;if(PL)PL.forEach(p=>{p[1]=cls(p[0],p[1])});plInfo();if(!(await kvGet('placesDone'))&&navigator.onLine)setTimeout(()=>downloadPlaces(false),45000);
 })();
 $('bPlaces').onclick=()=>{if(plBusy)return msg('التحميل شغال…');downloadPlaces(true);msg('بدأ تحميل الأماكن، تاخذ دقايق')};
