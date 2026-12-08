@@ -211,6 +211,51 @@
     o.style.display = 'flex'; o._fill();
   }
   window.lnRecents = recents;
+
+  /* ═══ المكان التلقائي: الطقس والصلاة حسب المدينة اللي أنت فيها، وين ما رحت ═══ */
+  function setPlace(lat, lng, city) {
+    var old = ls('loc', null), oc = ls('city', '');
+    var moved = !old || Math.abs(+old[0] - lat) + Math.abs(+old[1] - lng) > 0.05 || (city && city !== oc);
+    lsSet('loc', [lat.toFixed(4), lng.toFixed(4)]); if (city) lsSet('city', city);
+    if (!moved) return;
+    var W0 = window;
+    try { if (typeof W !== 'undefined' && typeof loadWx === 'function' && typeof showWx === 'function') { if (W) { W.city = city || W.city; } loadWx(); setTimeout(function () { try { if (W) { W.city = city || W.city; st.set('wx', W); showWx(); } } catch (e) {} }, 2500); } } catch (e) {}
+    try { if (typeof LAT !== 'undefined' && typeof LNG !== 'undefined') { LAT = lat; LNG = lng; try { sto.set('loc', [lat, lng]); } catch (e) {} if (typeof prayers === 'function') prayers(); if (typeof loadWx === 'function') loadWx(); else if (typeof wx === 'function') wx(); } } catch (e) {}
+    try { if (typeof wxGet === 'function') { var r = wxGet(lat, lng, city || 'مكانك'); if (r && r.then) r.then(function () { if (typeof prayTick === 'function') prayTick(); }).catch(function () {}); } } catch (e) {}
+    try { if (typeof setLoc === 'function' && typeof fetchW === 'function' && (typeof S === 'undefined' || !S.city || S.city === 'auto')) { W0.wLoc = city || 'موقعك الحالي'; try { wLoc = city || 'موقعك الحالي'; } catch (e) {} setLoc(lat, lng, city || 'موقعك الحالي'); fetchW(lat, lng); } } catch (e) {}
+  }
+  function cityOf(lat, lng, cb) {
+    fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=' + lat + '&longitude=' + lng + '&localityLanguage=ar').then(function (r) { return r.json(); }).then(function (j) { cb(j.city || j.locality || ''); }).catch(function () { cb(''); });
+  }
+  function byIp() {
+    fetch('https://ipwho.is/?lang=ar').then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.success !== false && j.latitude) setPlace(+j.latitude, +j.longitude, j.city || '');
+      else throw 0;
+    }).catch(function () {
+      fetch('https://get.geojs.io/v1/ip/geo.json').then(function (r) { return r.json(); }).then(function (j) { if (j.latitude) cityOf(+j.latitude, +j.longitude, function (c) { setPlace(+j.latitude, +j.longitude, c || j.city || ''); }); }).catch(function () {});
+    });
+  }
+  function locate() {
+    var done = false, ok = function (lat, lng) { if (done) return; done = true; cityOf(lat, lng, function (c) { setPlace(lat, lng, c); }); };
+    try { if (typeof RUN !== 'undefined') { var l = (RUN.lastLoc() || '').split(','); if (l.length >= 3 && Date.now() - +l[2] < 6 * 3600e3) ok(+l[0], +l[1]); } } catch (e) {}
+    if (navigator.geolocation) try { navigator.geolocation.getCurrentPosition(function (p) { done = false; ok(p.coords.latitude, p.coords.longitude); }, function () {}, { timeout: 15000, maximumAge: 600000 }); } catch (e) {}
+    setTimeout(function () { if (!done) byIp(); }, 16000);
+  }
+  setTimeout(locate, 2500); setInterval(locate, 15 * 60e3);
+
+  /* ═══ أول ما يفتح: يعرض عليه يخلي لانشراتي الواجهة الأساسية ═══ */
+  function askHome() {
+    try { if (typeof RUN === 'undefined' || RUN.isDefaultHome() || ls('homeNo', 0) || sessionStorage.getItem('lnHomeAsk')) return; sessionStorage.setItem('lnHomeAsk', '1'); } catch (e) { return; }
+    var o = document.createElement('div');
+    o.style.cssText = 'position:fixed;inset:0;z-index:2147483005;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;direction:rtl;font-family:sans-serif';
+    var b = 'height:50px;border-radius:25px;border:0;font:700 17px sans-serif;padding:0 22px;margin:5px;color:#fff';
+    o.innerHTML = '<div style="background:#141c2e;color:#fff;border:1px solid #33415f;border-radius:26px;padding:26px 30px;max-width:560px;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,.5)">' + LOGO.replace('width="26" height="26"', 'width="64" height="64"') + '<div style="font-size:23px;font-weight:800;margin:10px 0 6px">تخلي لانشراتي الواجهة الأساسية؟</div><div style="opacity:.8;font-size:16px;line-height:1.7;margin-bottom:16px">كل ما تشغّل السيارة أو تضغط زر الرئيسية يطلع لك لانشراتي على طول.<br>بتطلع لك قائمة: اختر «لانشراتي» ثم «دائمًا».</div><button data-y style="' + b + ';background:#0a84ff">ثبّته أساسي</button><button data-l style="' + b + ';background:#26324a">بعدين</button><div><button data-n style="background:none;border:0;color:#8fa0bf;font-size:14px;margin-top:8px">لا تسألني مرة ثانية</button></div></div>';
+    document.body.appendChild(o);
+    o.querySelector('[data-y]').onclick = function () { o.remove(); if (!RUN.makeDefaultHome()) msg('افتح الإعدادات ← التطبيقات ← التطبيقات الافتراضية ← الواجهة الرئيسية، واختر لانشراتي'); };
+    o.querySelector('[data-l]').onclick = function () { o.remove(); };
+    o.querySelector('[data-n]').onclick = function () { lsSet('homeNo', 1); o.remove(); };
+  }
+  setTimeout(askHome, 3500);
   function shortcuts() {
     if (!/\/o\//.test(location.pathname) && /\/index\.html$/.test(location.pathname)) return; /* الواجهات الأساسية لها شريطها الخاص */
     var ln = document.querySelector('[data-lnbtn]'); if (!ln) return;

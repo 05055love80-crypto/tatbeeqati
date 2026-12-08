@@ -149,6 +149,54 @@ public class Extra {
             return out.toString();
         }
 
+
+        /** آخر مكان يعرفه الجهاز (GPS أو الشبكة) بدون انتظار: "lat,lng" أو فاضي */
+        @JavascriptInterface
+        public String lastLoc() {
+            try {
+                android.location.LocationManager lm = (android.location.LocationManager) a.getSystemService(Context.LOCATION_SERVICE);
+                android.location.Location best = null;
+                for (String p : lm.getProviders(false)) {
+                    try {
+                        android.location.Location l = lm.getLastKnownLocation(p);
+                        if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                    } catch (Throwable ignored) {}
+                }
+                if (best != null) return best.getLatitude() + "," + best.getLongitude() + "," + best.getTime();
+            } catch (Throwable ignored) {}
+            return "";
+        }
+
+        /** هل لانشراتي هو الواجهة الأساسية؟ */
+        @JavascriptInterface
+        public boolean isDefaultHome() {
+            try {
+                ResolveInfo r = a.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
+                return r != null && r.activityInfo != null && a.getPackageName().equals(r.activityInfo.packageName);
+            } catch (Throwable e) { return false; }
+        }
+
+        /** يفتح اختيار الواجهة الأساسية */
+        @JavascriptInterface
+        public boolean makeDefaultHome() {
+            try {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    android.app.role.RoleManager rm = a.getSystemService(android.app.role.RoleManager.class);
+                    if (rm != null && rm.isRoleAvailable(android.app.role.RoleManager.ROLE_HOME)) {
+                        a.startActivityForResult(rm.createRequestRoleIntent(android.app.role.RoleManager.ROLE_HOME), 7311);
+                        return true;
+                    }
+                }
+            } catch (Throwable ignored) {}
+            try { a.startActivity(new Intent(Settings.ACTION_HOME_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; } catch (Throwable ignored) {}
+            try {
+                Intent h = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME);
+                a.startActivity(h.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
+            } catch (Throwable ignored) {}
+            return false;
+        }
+
         /** يقفل التطبيق اللي بالخلفية (يوقف عملياته عشان يخف الجهاز) */
         @JavascriptInterface
         public boolean close(String pkg) {

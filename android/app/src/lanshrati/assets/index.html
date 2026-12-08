@@ -929,7 +929,7 @@ function tick(){
 const WX={0:['☀️','صافي'],1:['🌤️','صافي غالبًا'],2:['⛅','غائم جزئيًا'],3:['☁️','غائم'],45:['🌫️','ضباب'],48:['🌫️','ضباب'],51:['🌦️','رذاذ'],53:['🌦️','رذاذ'],55:['🌧️','رذاذ'],61:['🌧️','مطر'],63:['🌧️','مطر'],65:['🌧️','مطر غزير'],80:['🌦️','زخات'],81:['🌧️','زخات'],82:['⛈️','زخات قوية'],95:['⛈️','عاصفة'],96:['⛈️','عاصفة'],99:['⛈️','عاصفة']};
 let W=st.get('wx',null);
 function showWx(){if(!W)return;const w=WX[W.c]||['🌡️',''];setAll('[data-wx-line]',W.t+'° '+w[1]+(W.city?' · '+W.city:''));setAll('[data-wx-big]',w[0]+' '+W.t+'°')}
-function wx(lat,lon){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>{W={t:Math.round(j.current.temperature_2m),c:j.current.weather_code,city:(W&&W.city)||''};st.set('wx',W);showWx()}).catch(()=>{})}
+function wx(lat,lon){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&timezone=auto').then(r=>r.json()).then(j=>{W={t:Math.round(j.current.temperature_2m),c:j.current.weather_code,city:st.get('city','')||(W&&W.city)||''};st.set('wx',W);showWx()}).catch(()=>{})}
 function loadWx(){const l=st.get('loc',null);if(l)wx(l[0],l[1]);else wx(24.71,46.68)}
 
 /* السرعة والرحلة من GPS */
