@@ -411,7 +411,7 @@ body.day .cd{background:linear-gradient(160deg,rgba(255,255,255,var(--cop)),rgba
 </style>
 <style>
 /* ===== سرعة وسلاسة: أخف على شاشة السيارة ===== */
-.cd{will-change:transform;contain:layout style}
+.cd{contain:layout style}.cd.cur{will-change:transform}.rail.jmp{animation:jmpIn .2s ease-out}@keyframes jmpIn{from{opacity:.35}}
 .rail{contain:layout style}
 html.lite .cd{box-shadow:0 14px 28px rgba(0,0,0,.4);transition:transform .22s ease-out,opacity .22s ease-out}
 html.lite .cd.cur{box-shadow:0 16px 32px rgba(0,0,0,.45),0 0 0 1px color-mix(in srgb,var(--ac) 45%,transparent)}
@@ -700,7 +700,10 @@ setTimeout(()=>{const ovs=[...document.querySelectorAll('.ov')];const chk=()=>{c
   document.documentElement.classList.toggle('ovopen',o);if(o){window.BUSY=true;document.documentElement.classList.add('busy')}else busyOn()};
   const mo=new MutationObserver(chk);ovs.forEach(x=>mo.observe(x,{attributes:true,attributeFilter:['class']}))},0);
 function goCard(k,smooth){const c=cards.find(x=>x.dataset.k===k);if(!c)return;
-  rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:smooth===false?'auto':'smooth'})}
+  /* لو البطاقة بعيدة (أكثر من وحدة) نقفز لها على طول بدل التمرير الطويل — التمرير الطويل يخلّي شاشة السيارة تفضى ثانية وهي ترسم البطاقات */
+  const far=Math.abs(cards.indexOf(c)-CUR)>1;
+  if(far&&smooth!==false){rail.classList.remove('jmp');void rail.offsetWidth;rail.classList.add('jmp')}
+  rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:(smooth===false||far)?'auto':'smooth'})}
 cards.forEach(c=>c.addEventListener('click',e=>{if(!c.classList.contains('cur')){e.stopPropagation();e.preventDefault();goCard(c.dataset.k)}},true));
 document.querySelectorAll('#dk [data-go]').forEach(b=>b.onclick=()=>goCard(b.dataset.go));
 let _rw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-_rw)<4)return;_rw=innerWidth;goCard(cards[CUR].dataset.k,false)});
