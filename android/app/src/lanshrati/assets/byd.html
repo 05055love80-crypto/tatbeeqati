@@ -474,8 +474,8 @@ try{navigator.geolocation.watchPosition(p=>{const c=p.coords;
 /* ─── الحلقة: نرسم بس الصفحة الظاهرة عشان الشاشة تبقى خفيفة ─── */
 let lt=0;function loop(t){requestAnimationFrame(loop);if(document.hidden)return;
   if(S.pg==='pSport'){engine();return}
-  if(t-lt<40)return;lt=t;
-  if(S.pg==='pHome'){stars(t);globe(t)}else if(S.pg==='pDrive')aurora(t)}
+  if(t-lt<(S.pg==='pHome'?70:40))return;lt=t;
+  if(S.pg==='pHome'){loop.n=(loop.n||0)+1;if(loop.n%3===1)stars(t);globe(t)}else if(S.pg==='pDrive')aurora(t)}
 requestAnimationFrame(loop);
 
 emb();pickCar(Math.min(S.car,CARS.length-1));paint();

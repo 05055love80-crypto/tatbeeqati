@@ -109,6 +109,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <style>/* وضوح ودقة مثل فخامة */body{filter:contrast(1.08) saturate(1.1)}</style>
+<style id="liteJaw">/* أخف: الضبابية فوق سما تتحرك تخلّي الشاشة تعيد الحساب كل لحظة، فشلناها وخلّينا الخلفية أغمق شوي */*{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}.card,.wx{background:rgba(16,26,40,.55)!important}.day{background:rgba(16,26,40,.5)!important}.dock{background:rgba(10,20,30,.62)!important}.bar{background:rgba(10,20,30,.72)!important}</style>
 </head>
 <body>
 <canvas id="sky"></canvas>
@@ -218,7 +219,7 @@ function openPkg(p){if(!APP||!p)return false;try{return !!Android.openApp(p)}cat
 
 const cv=$('sky'),cx=cv.getContext('2d');
 let W=0,H=0,dpr=1;
-const resize=()=>{dpr=Math.min(window.devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
+const resize=()=>{dpr=.6;W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0)};
 addEventListener('resize',resize);resize();
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp=(a,b,t)=>a+(b-a)*t, clamp=(v,a=0,b=1)=>v<a?a:v>b?b:v;
@@ -335,7 +336,7 @@ function frame(now){
   const my=++loopId;lastRun=performance.now();
   requestAnimationFrame(t=>{if(my===loopId)frame(t)});
   now=now||performance.now();
-  if(now-last<32)return;
+  if(now-last<66||window.BUSY)return;
   try{drawSky(now)}catch(e){try{cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.filter='none'}catch(x){}last=now}
 }
 /* الحارس: لو وقف الرسم أكثر من 3 ثواني يرجّعه */
@@ -350,7 +351,10 @@ function drawSky(now){
 
   if(img){
     const sc=Math.max(W/img.width,H/img.height),iw=img.width*sc,ih=img.height*sc;
-    cx.filter=Lk.grade;cx.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);cx.filter='none';
+    const bk=Lk.grade+'|'+img.src.length+'|'+img.src.slice(-40)+'|'+W+'x'+H;
+     /* الصورة مع الفلتر ترتسم مرة وحدة وتنحفظ، بدل ما تنعاد كل لحظة (كانت أثقل شي بالواجهة) */
+     if(!window.__bg||__bg.k!==bk){const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);const x=c.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.filter=Lk.grade;x.drawImage(img,(W-iw)/2,(H-ih)/2,iw,ih);x.filter='none';window.__bg={k:bk,c:c}}
+     cx.drawImage(__bg.c,0,0,W,H);
     cx.fillStyle=rgb(cur.tint,cur.ta);cx.fillRect(0,0,W,H);
   }else{
     const nt=mix([16,28,62],[30,34,44],cur.dense),nb=mix([46,64,108],[52,56,66],cur.dense);

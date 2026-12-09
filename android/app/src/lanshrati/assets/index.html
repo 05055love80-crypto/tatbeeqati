@@ -194,9 +194,9 @@
 /* ===== الواجهات الاحترافية المتحركة ===== */
 @font-face{font-family:ReadexF;src:url(o/sayarati/fonts/readex.ttf);font-weight:160 700}
 .lpTw{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:lpTw 4s ease-in-out infinite}
-@keyframes lpTw{0%,100%{opacity:.2}50%{opacity:.95}}
+@keyframes lpTw{0%,100%{opacity:.2}50%{opacity:.95}} /* أخف: 14 نجمة بس ترمش والباقي ثابتة (كل نجمة ترمش كانت طبقة رسم لحالها وتثقّل الشاشة) */ .lpTw:nth-of-type(n+15){animation:none;opacity:.55}
 .lpEarth{position:absolute;left:-288px;top:330px;width:1600px;height:1600px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(150,210,255,.55),0 0 30px 6px rgba(90,170,255,.55),0 0 120px 30px rgba(60,140,255,.28)}
-.lpTex,.lpLit{position:absolute;top:0;right:0;bottom:0;left:0;background:url(o/fakhama/earth.webp) 0 -880px/auto 2600px repeat-x;animation:lpSp 300s linear infinite;will-change:background-position}
+.lpTex,.lpLit{position:absolute;top:0;right:0;bottom:0;left:0;background:url(o/fakhama/earth.webp) 0 -880px/auto 2600px repeat-x;animation:lpSp 300s steps(1500) infinite}
 .lpTex{filter:saturate(1.15) brightness(1.1)}
 .lpLit{background-image:url(o/fakhama/lights.webp);mix-blend-mode:screen;opacity:.9;-webkit-mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 48%);mask-image:linear-gradient(90deg,#000 0%,#000 28%,transparent 48%)}
 .lpShade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(90deg,rgba(0,4,16,.85) 0%,rgba(0,4,16,.55) 30%,rgba(0,4,16,0) 52%),radial-gradient(circle at 50% 0%,rgba(140,200,255,.25),transparent 30%)}
@@ -214,7 +214,7 @@
 .lpStreaks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%)}
 .lpStreaks b{position:absolute;left:50%;top:45%;width:0;height:0}
 .lpStreaks i{position:absolute;left:0;top:-1px;width:180px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;animation:lpZm linear infinite}
-@keyframes lpZm{0%{opacity:0;transform:translateX(40px) scaleX(.06)}20%{opacity:.55}100%{opacity:0;transform:translateX(620px) scaleX(1)}}
+.lpStreaks b:nth-of-type(n+11){display:none} @keyframes lpZm{0%{opacity:0;transform:translateX(40px) scaleX(.06)}20%{opacity:.55}100%{opacity:0;transform:translateX(620px) scaleX(1)}}
 .lpSweep{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0deg,transparent 200deg,rgba(255,90,110,.55) 260deg,transparent 262deg);-webkit-mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);animation:lpSw 6s ease-in-out infinite;opacity:.8}
 @keyframes lpSw{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
 .lpBlob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.95;will-change:transform}

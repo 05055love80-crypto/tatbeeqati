@@ -22,7 +22,7 @@
   .bgl{position:fixed;inset:0;display:none;z-index:0;overflow:hidden;direction:ltr;pointer-events:none}
   body[data-bg=flow] .bgl.flow, body[data-bg=stars] .bgl.stars, body[data-bg=waves] .bgl.waves,
   body[data-bg=aurora] .bgl.aurora, body[data-bg=hills] .bgl.hills, body[data-bg=photo] .bgl.photo{display:block}
-  .flow{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg1));background-size:300% 300%;animation:drift 30s ease-in-out infinite}
+  .flow{background:linear-gradient(135deg,var(--bg1),var(--bg2),var(--bg1));background-size:300% 300%;animation:drift 30s steps(90) infinite}
   @keyframes drift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
   .glow{position:absolute;border-radius:50%;filter:blur(60px);opacity:.25}
   .gA{width:40vw;height:40vw;background:var(--g1);top:-10vw;left:-10vw;animation:float 25s ease-in-out infinite}
