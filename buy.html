@@ -50,7 +50,8 @@
 </div>
 <script>
 const $=id=>document.getElementById(id);let LASTERR=null;
-const DEV=(new URLSearchParams(location.search).get('dev')||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const clean=s=>(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+let DEV=clean(new URLSearchParams(location.search).get('dev'));
 const REF=(new URLSearchParams(location.search).get('ref')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,16);
 const fmt=d=>d.replace(/(.{4})(?=.)/g,'$1-');
 $('dev').textContent=DEV?fmt(DEV):'----';
@@ -64,8 +65,16 @@ function done(j){
   try{localStorage.setItem('lanshrati_last',JSON.stringify(j))}catch(e){}
   if(/android/i.test(navigator.userAgent))setTimeout(()=>{location.href=link},1200);
 }
-if(DEV.length<8){msg('افتح هذي الصفحة من زر «ادفع واشترك» داخل لانشراتي',1)}
-else fetch('/api/pp-config').then(r=>r.json()).then(c=>{
+function ask(){
+  $('dev').style.display='none';$('pp').style.display='none';
+  const box=document.createElement('div');box.id='askBox';
+  box.innerHTML='<p class="sub" style="font-size:14px;margin:0 0 8px">افتح لانشراتي في السيارة وروح لصفحة «الاشتراك»، وتلقى فيها «رقم شاشتك». اكتبه هنا:</p><input id="devIn" dir="ltr" autocomplete="off" placeholder="XXXX-XXXX-XXXX" style="width:100%;font:inherit;font-size:20px;font-weight:800;letter-spacing:2px;text-align:center;color:#fff;background:rgba(0,0,0,.35);border:1px dashed rgba(255,255,255,.35);border-radius:14px;padding:10px;margin-bottom:10px"><button class="btn" id="devGo" style="margin:0 0 14px">كمّل للدفع</button>';
+  $('dev').after(box);msg('');
+  $('devGo').onclick=()=>{const d=clean($('devIn').value);if(d.length<8){msg('اكتب رقم شاشتك كامل مثل ما يطلع في لانشراتي',1);return}
+    DEV=d;box.remove();$('dev').style.display='';$('pp').style.display='';$('dev').textContent=fmt(DEV);msg('جاري تجهيز الدفع…');start()};
+}
+if(DEV.length<8)ask();else start();
+function start(){fetch('/api/pp-config').then(r=>r.json()).then(c=>{
   if(!c.ok){msg(c.msg||'الدفع للحين ما تجهّز',1);return}
   const s=document.createElement('script');
   s.src='https://www.paypal.com/sdk/js?client-id='+encodeURIComponent(c.clientId)+'&currency='+c.cur+'&intent=capture&components=buttons';
@@ -78,7 +87,7 @@ else fetch('/api/pp-config').then(r=>r.json()).then(c=>{
   }).render('#pp')};
   s.onerror=()=>msg('ما قدرت أفتح باي بال، تأكد من الإنترنت',1);
   document.head.appendChild(s);
-}).catch(()=>msg('ما قدرت أوصل للخدمة، تأكد من الإنترنت',1));
+}).catch(()=>msg('ما قدرت أوصل للخدمة، تأكد من الإنترنت',1));}
 </script>
 </body>
 </html>
