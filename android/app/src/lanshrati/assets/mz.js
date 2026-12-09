@@ -382,7 +382,7 @@
   function refresh() { wheelSync(); tick(); }
   function start() {
     build(); refresh();
-    setInterval(tick, 2000);
+    setInterval(function () { if (!window.BUSY && !document.hidden) tick(); }, 2000);
     setTimeout(newThCheck, 5000);
     setTimeout(oilCheck, 12000); setInterval(oilCheck, 1800e3);
     // نسأل عن الدعوات مرة كل 6 ساعات

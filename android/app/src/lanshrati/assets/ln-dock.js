@@ -108,9 +108,12 @@
   /* ═══ حجم الأيقونات داخل صفحة «كل التطبيقات» (في كل الواجهات، ويبقى محفوظ) ═══ */
   var GRIDS = '#lnApps>div:last-child,#appsGrid,#agrid,#alla,#allList,#apG';
   function isz() { var v = +ls('iconScale', 1); return v >= 0.6 && v <= 2 ? v : 1; }
+  // بطاقة «التطبيقات» الصغيرة في الشاشة الرئيسية (مثل فخامة) مو صفحة كل التطبيقات: حجمها من الإعدادات، والشريط ما يطلع عليها
+  function homeCard(g) { return !!(g.closest && g.closest('section.cd')); }
   function applySize() {
     var s = isz();
     document.querySelectorAll(GRIDS).forEach(function (g) {
+      if (homeCard(g)) return;
       if (s === 1) { if (g.dataset.lnz) { g.style.zoom = ''; g.style.gridTemplateColumns = ''; g.style.gridAutoRows = ''; delete g.dataset.lnz; } return; }
       g.dataset.lnz = 1; g.style.zoom = s;
       g.style.setProperty('grid-template-columns', 'repeat(auto-fill,minmax(' + (g.id === 'apG' ? 96 : 104) + 'px,1fr))', 'important');
@@ -119,6 +122,7 @@
   }
   // الصفحة مفتوحة فعلًا؟ لازم تكون داخل الشاشة، ولا هي ولا أي شي فوقها مخفي أو شفاف (بعض الواجهات تخفيها بالشفافية أو تحطها برا الشاشة)
   function shown(g) {
+    if (homeCard(g)) return false;
     var b = g.getBoundingClientRect();
     if (b.width <= 50 || b.height <= 30 || g.offsetParent === null) return false;
     if (b.right < 40 || b.bottom < 40 || b.left > innerWidth - 40 || b.top > innerHeight - 40) return false;
@@ -153,6 +157,8 @@
       bar._poke = function () { clearTimeout(bar._t); bar._t = setTimeout(function () { bar._open = false; sizeBar(); }, 4000); };
       ['pointerdown', 'input', 'touchstart'].forEach(function (t) { bar.addEventListener(t, bar._poke, true); });
     }
+    // والشاشة مخفية لا تفحص شي
+    if (document.hidden) return;
     var g = openGrid(), run = document.getElementById('lnRun');
     var show = !!g && !(run && run.style.display !== 'none');
     var mini = document.getElementById('lnSzMini');
@@ -162,7 +168,7 @@
     mini.style.display = show && !bar._open ? 'block' : 'none';
     applySize();
   }
-  setInterval(sizeBar, 500);
+  setInterval(sizeBar, 700);
 
   /* ═══ التطبيقات المفتوحة بالخلفية ═══ */
   function ago(t) { var m = Math.round((Date.now() - t) / 60000); if (m < 1) return 'الحين'; if (m < 60) return 'قبل ' + m + ' د'; var h = Math.round(m / 60); return 'قبل ' + h + ' س'; }
@@ -248,7 +254,7 @@
     covers();
   }
   try { if (navigator.geolocation) navigator.geolocation.watchPosition(function (p) { var v = p.coords.speed; onSpeed(v == null || isNaN(v) ? 0 : v * 3.6); }, function () {}, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }); } catch (e) {}
-  setInterval(covers, 1500);
+  setInterval(function () { if (!window.BUSY || window.lnMoving) covers(); }, 1500);
 
   /* ═══ المكان التلقائي: الطقس والصلاة حسب المدينة اللي أنت فيها، وين ما رحت ═══ */
   function setPlace(lat, lng, city) {
@@ -316,6 +322,6 @@
     p.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:2147483001;display:flex;align-items:center;gap:6px;font:700 14px sans-serif;color:#fff;background:rgba(10,20,40,.75);border:1px solid rgba(255,255,255,.25);border-radius:16px;padding:6px 12px';
     p.innerHTML = LOGO.replace('width="26" height="26"', 'width="20" height="20"') + 'لانشراتي'; p.onclick = go; document.body.appendChild(p);
   }
-  function start() { if (!add()) setTimeout(function () { if (!add()) pill(); }, 3000); setInterval(add, 1500); }
+  function start() { if (!add()) setTimeout(function () { if (!add()) pill(); }, 3000); setInterval(function () { if (!window.BUSY && !document.hidden) add(); }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 600); }); else setTimeout(start, 600);
 })();
