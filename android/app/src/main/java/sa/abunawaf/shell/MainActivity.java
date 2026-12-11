@@ -150,6 +150,10 @@ public class MainActivity extends Activity {
         chrome = new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                // الموقع بس لصفحات التطبيق نفسه، مو لأي صفحة خارجية داخله (مثل فيديو أو إعلان)
+                boolean mine = origin != null && Uri.parse(origin).getHost() != null
+                        && "appassets.androidplatform.net".equals(Uri.parse(origin).getHost());
+                if (!mine) { cb.invoke(origin, false, false); return; }
                 askPerms(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION});
                 cb.invoke(origin, true, true);
             }
@@ -803,8 +807,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean installApk(String url, String name) {
+            // نركّب بس من إصدارات أبو نواف نفسها، عشان ما تقدر أي صفحة غريبة تركّب شي
+            if (url == null || !url.startsWith("https://github.com/05055love80-crypto/tatbeeqati/releases/")) return false;
             try {
                 File dir = getExternalFilesDir(null);
+                name = String.valueOf(name).replaceAll("[^A-Za-z0-9._-]", "");
+                if (name.isEmpty()) name = "app.apk";
                 File f = new File(dir, name);
                 if (f.exists()) f.delete();
                 DownloadManager.Request r = new DownloadManager.Request(Uri.parse(url));
