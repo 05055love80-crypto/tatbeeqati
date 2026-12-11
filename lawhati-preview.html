@@ -116,7 +116,7 @@ const R={'/api/codes':{ok:true,codes,old:[]},
  '/api/installs':{ok:true,total:40,week:22,today:2,subs:3,countries:[],list:[]},
  '/api/messages':{ok:true,items:[]},
  '/api/gen':{ok:true,code:'AYF2-P8Q3-R6S1',exp:'2027-12-11',dev:'TEST9QRST0'}};
-window.fetch=(u,o)=>{const p=String(u).replace(/^https?:\/\/[^/]+/,'').split('?')[0];return Promise.resolve({json:()=>Promise.resolve(R[p]||{ok:true}),text:()=>Promise.resolve(JSON.stringify(R[p]||{ok:true})),status:200})};
+window.fetch=(u,o)=>{const p=String(u).replace(/^https?:\/\/[^/]+/,'').split('?')[0];if(p==='/api/gen'&&!codes.some(c=>c.code==='AYF2P8Q3R6S1'))codes.unshift({code:'AYF2P8Q3R6S1',dev:'TEST9QRST0',exp:'2027-12-11',src:'manual',t:N,act_t:null,revoked:0});return Promise.resolve({json:()=>Promise.resolve(R[p]||{ok:true}),text:()=>Promise.resolve(JSON.stringify(R[p]||{ok:true})),status:200})};
 })();
 </script>
 <script>
@@ -209,7 +209,7 @@ function drawSubs(d){
 }
 // صفحة «كود»: حالة الكود اللي طلّعته الحين + آخر الأكواد
 function drawRecent(){
-  if(GEN){const x=CODES.find(c=>fmt(c.code)===GEN);$('gst').innerHTML=x?'<div style="text-align:center">'+actPill(x)+'</div><div style="text-align:center;font-size:14px;margin-top:4px">'+(x.act_t?'<span style="color:#3ddc97">انفعّل '+D(x.act_t)+' '+F(x.act_cc)+'</span>':'<span class="muted">أول ما يفعّله صاحبه تتغير العلامة لـ ✅ ويجيك إشعار</span>')+'</div>':''}
+  if(GEN){const x=CODES.find(c=>fmt(c.code)===GEN)||{};$('gst').innerHTML='<div style="text-align:center">'+actPill(x)+'</div><div style="text-align:center;font-size:14px;margin-top:4px">'+(x.act_t?'<span style="color:#3ddc97">انفعّل '+D(x.act_t)+' '+F(x.act_cc)+'</span>':'<span class="muted">أول ما يفعّله صاحبه تتغير العلامة لـ ✅ ويجيك إشعار</span>')+'</div>'}
   const r=CODES.slice().sort((a,b)=>(b.t||0)-(a.t||0)).slice(0,8);
   $('recent').innerHTML=r.length?r.map(x=>card(x.act_t?'#3ddc97':'#ffd166','<div class="row"><b dir="ltr" style="letter-spacing:1px">'+fmt(x.code)+'</b>'+actPill(x)+'</div>'+actLine(x)+'<div class="muted">📺 <span dir="ltr">'+e(x.dev)+'</span> · '+(x.src==='paypal'?'💰 باي بال':x.src==='manual'?'🔵 طلّعته بيدك':'🔴 بدون دفعة')+(x.payer?' · 👤 '+e(x.payer):'')+'</div>')).join(''):'<div class="card muted" style="text-align:center">ما فيه أكواد للحين</div>';
 }
@@ -293,7 +293,7 @@ $('go').onclick=()=>{$('gmsg').textContent='';const dev=$('dev').value.trim();if
   $('go').disabled=true;$('go').textContent='لحظة…';
   api('/api/gen',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pass:PASS,dev,days:$('days').value})}).then(j=>{
     if(!j.ok){$('gmsg').textContent=j.msg||'صار خطأ';return}
-    $('code').textContent=j.code;GEN=j.code;$('gst').innerHTML='<div style="text-align:center"><span class="pill n">⏳ ما انفعّل</span></div>';$('exp').textContent='للشاشة '+j.dev+' · ينتهي '+j.exp;$('res').style.display='block';loadSubs()})
+    $('code').textContent=j.code;GEN=j.code;drawRecent();$('exp').textContent='للشاشة '+j.dev+' · ينتهي '+j.exp;$('res').style.display='block';loadSubs()})
   .catch(()=>$('gmsg').textContent='تأكد من الإنترنت').finally(()=>{$('go').disabled=false;$('go').textContent='طلّع الكود'})};
 $('copy').onclick=()=>{const t=$('code').textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>$('copy').textContent='✅ انتسخ').catch(()=>AN&&AN.share(t))};
 $('wa').onclick=()=>{const t='هلا 👋 هذا كود تفعيل «لانشراتي»:\n'+$('code').textContent+'\n'+$('exp').textContent+'\nافتح لانشراتي ← اكتب الكود ← تفعيل. برمجة أبو نواف';location.href='https://wa.me/?text='+encodeURIComponent(t)};
