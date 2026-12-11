@@ -40,12 +40,12 @@
     '.news .g{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}',
     '.news .g:first-of-type{border-top:0;margin-top:4px;padding-top:0}',
     '.news .d{display:inline-block;font-size:12.5px;font-weight:800;color:var(--acc);background:var(--acc-bg);border-radius:999px;padding:2px 10px}',
-    '.news .g.new .d::after{content:" • الأحدث";color:#b45309}',
+    '.news .d em{font-style:normal;color:#b45309}',
     '.news ul{margin:6px 0 0;padding-inline-start:20px}',
     '.news li{margin:4px 0;font-size:14.5px;line-height:1.7}',
     '.news .more{display:block;margin:10px auto 0;background:none;border:1px solid var(--line2);color:var(--soft);border-radius:999px;font-size:13.5px;padding:8px 16px;cursor:pointer}',
     /* نافذة الشرح */
-    '#gd{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;background:#0b1020;color:#fff;font-family:var(--body)}',
+    '#gd{position:fixed;inset:0;z-index:10000;display:none;flex-direction:column;background:#0b1020;color:#fff;font-family:var(--body)}',
     '#gd.show{display:flex}',
     '#gd .top{display:flex;align-items:center;gap:10px;padding:8px 12px;min-height:54px;border-bottom:1px solid rgba(255,255,255,.08)}',
     '#gd .top b{font-family:var(--head);font-size:16px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}',
@@ -89,7 +89,7 @@
     '@media(min-width:760px) and (max-height:700px){.gdev.phone{width:min(30vh,230px)}.gdev.car{width:min(100%,560px)}}',
     '.scr{position:relative;overflow:hidden;background:#f2f4f7;color:#111;font-size:14px;direction:rtl;text-align:right;line-height:1.45}',
     /* الإصبع */
-    '.gfin{position:absolute;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;background:rgba(255,255,255,.55);border:.18em solid #fff;box-shadow:0 0 0 .25em rgba(91,192,190,.55),0 .3em .8em rgba(0,0,0,.35);opacity:0;transition:left .7s ease,top .7s ease,opacity .3s;pointer-events:none;z-index:5;top:80%;left:50%}',
+    '.gfin{position:absolute;width:2.6em;height:2.6em;margin:-1.3em 0 0 -1.3em;border-radius:50%;background:rgba(255,255,255,.18);border:.18em solid #fff;box-shadow:0 0 0 .25em rgba(91,192,190,.55),0 .3em .8em rgba(0,0,0,.35);opacity:0;transition:left .7s ease,top .7s ease,opacity .3s;pointer-events:none;z-index:5;top:80%;left:50%}',
     '.gfin.on{opacity:1}',
     '.gfin.tap{animation:tap .55s}',
     '@keyframes tap{40%{transform:scale(.7)}100%{transform:scale(1)}}',
@@ -140,6 +140,8 @@
     '.g-dark{background:#0d1422;color:#fff}',
     '.g-th{display:grid;grid-template-columns:repeat(3,1fr);gap:.6em;padding:.8em}',
     '.g-th div{aspect-ratio:16/10;border-radius:.7em;display:flex;align-items:flex-end;padding:.4em .5em;font-weight:800;font-size:.85em;color:#fff;text-shadow:0 .1em .3em rgba(0,0,0,.6)}',
+    '.scr.go .g-th .tgt{outline:.22em solid #fff;outline-offset:.1em}',
+    '.g-tht{padding:.7em .9em 0;font-weight:800;font-size:.95em}',
     '.g-th small{font-size:.7em;background:#16a34a;border-radius:1em;padding:0 .4em;margin-inline-start:.3em}',
     '.g-side{position:absolute;top:0;bottom:0;left:0;width:34%;background:#fff;color:#111;padding:.8em;box-shadow:.3em 0 1em rgba(0,0,0,.3)}',
     '.g-side .big{display:block;margin-top:.6em;text-align:center;background:#1C2541;color:#fff;border-radius:.8em;padding:.6em .4em;font-weight:800;font-size:.85em}',
@@ -181,8 +183,8 @@
   function browser2() {
     return sb() + '<div class="g-url"><span>🔒</span><span style="flex:1;direction:ltr;text-align:left;font-size:.9em">' + SITE + '</span></div><div class="g-page"><div class="g-ph" style="width:50%"></div><div class="g-ph"></div><div class="g-ph" style="width:70%"></div><div class="g-ph" style="width:40%"></div></div>';
   }
-  function dialog(title, text, btns, under, icon) {
-    return (under || '') + '<div class="g-dim"><div class="g-dia">' + (icon ? '<div class="ic">' + icon + '</div>' : '') + '<b>' + title + '</b><p>' + text + '</p><div class="g-prog"><i></i></div><div class="btns">' +
+  function dialog(title, text, btns, under, icon, prog) {
+    return (under || '') + '<div class="g-dim"><div class="g-dia">' + (icon ? '<div class="ic">' + icon + '</div>' : '') + '<b>' + title + '</b><p>' + text + '</p>' + (prog ? '<div class="g-prog"><i></i></div>' : '') + '<div class="btns">' +
       btns.map(function (b, i) { return '<span' + (b.t ? ' class="tgt"' : '') + '>' + b.x + '</span>'; }).join('') + '</div></div></div>';
   }
   function perm(under) {
@@ -195,7 +197,7 @@
   function installer(c, done) {
     var ic = '<img src="' + c.ic + '" alt=""><b style="margin:0">' + esc(c.n) + '</b>';
     if (done) return dialog('تم تثبيت التطبيق ✅', '', [{ x: 'فتح', t: 1 }, { x: 'تم' }], browser2(), ic);
-    return dialog('تبي تثبّت هذا التطبيق؟', '', [{ x: 'تثبيت', t: 1 }, { x: 'إلغاء' }], browser2(), ic);
+    return dialog('تبي تثبّت هذا التطبيق؟', '', [{ x: 'تثبيت', t: 1 }, { x: 'إلغاء' }], browser2(), ic, 1);
   }
   function homePick(c, dark) {
     return sb() + '<div class="g-set"><h5>→ التطبيق الرئيسي</h5>' +
@@ -216,7 +218,7 @@
       { t: 'فعّل «السماح من هذا المصدر»', p: 'شغّل الزر، وبعدها اضغط زر الرجوع في الشاشة.', s: toggle('المتصفح', '<span style="font-size:1.6em">🌐</span>') },
       { t: 'اضغط «تثبيت»', p: 'انتظر ثواني لين يخلص التثبيت.', tip: TIP_PP, s: installer(c) },
       { t: 'اضغط «فتح»', p: 'خلاص انثبّت ' + esc(c.n) + ' في شاشتك.', s: installer(c, 1) },
-      { t: 'اختر الواجهة اللي تعجبك', p: 'دربي ولانشري مجانية دايمًا، وكل الواجهات تقدر تجربها 3 أيام ببلاش.', dark: 1, s: '<div class="g-th">' +
+      { t: 'اختر الواجهة اللي تعجبك', p: 'دربي ولانشري مجانية دايمًا، وكل الواجهات تقدر تجربها 3 أيام ببلاش.', dark: 1, s: '<div class="g-tht">اختر شكل شاشة سيارتك</div><div class="g-th">' +
         [['دربي', '#0f766e,#14b8a6', 1], ['لانشري', '#1e3a8a,#3b82f6', 1], ['فخامة', '#3b0764,#a855f7'], ['مرسيدس', '#111827,#6b7280'], ['لانشر BYD', '#0c4a6e,#38bdf8'], ['الجو', '#7c2d12,#fb923c']].map(function (x, i) {
           return '<div' + (i === 0 ? ' class="tgt"' : '') + ' style="background:linear-gradient(135deg,' + x[1] + ')">' + x[0] + (x[2] ? '<small>مجانية</small>' : '') + '</div>';
         }).join('') + '</div>' },
@@ -315,7 +317,7 @@
     function act() { if (done) return; done = true; if (fin) { fin.classList.add('tap'); } var ok = $('.remote .ok', root); if (ok) { ok.classList.remove('press'); ok.offsetWidth; ok.classList.add('press'); } scr.classList.add('go'); }
     if (fin && $('.tgt', scr)) { later(function () { place(true); fin.style.top = '110%'; fin.offsetWidth; place(); fin.classList.add('on'); }, t0); later(act, t0 + 900); }
     $$('.tgt', scr).forEach(function (el) { el.onclick = function () { if (typ) typ.textContent = typ.getAttribute('data-type'); act(); clearT(); later(function () { if (G.i < n - 1) show(G.i + 1); }, 750); }; });
-    if (G.auto) later(function () { if (G.i < n - 1) show(G.i + 1); else setAuto(false); }, t0 + 3300);
+    if (G.auto) later(function () { if (G.i < n - 1) show(G.i + 1); else setAuto(false); }, t0 + 4300);
   }
   function setAuto(on) { G.auto = on; $('#gdA').textContent = on ? '⏸ وقّف' : '▶ شغّل الشرح'; if (on) show(G.i >= G.steps.length - 1 ? 0 : G.i); }
   $('#gdN').onclick = function () { if (G.i >= G.steps.length - 1) show(0); else show(G.i + 1); };
@@ -389,7 +391,7 @@
       var box = document.createElement('div'); box.className = 'news'; var shown = 2;
       function render() {
         box.innerHTML = '<h3>🆕 وش الجديد <small>آخر تحديث: ' + dstr(L[0].d) + '</small></h3>' +
-          L.slice(0, shown).map(function (g, k) { return '<div class="g' + (k === 0 ? ' new' : '') + '"><span class="d">' + dstr(g.d) + '</span><ul>' + g.i.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
+          L.slice(0, shown).map(function (g, k) { return '<div class="g' + (k === 0 ? ' new' : '') + '"><span class="d">' + dstr(g.d) + (k === 0 ? ' <em>• الأحدث</em>' : '') + '</span><ul>' + g.i.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'; }).join('') +
           (L.length > shown ? '<button class="more" type="button">عرض كل التحديثات (' + (L.length - shown) + ')</button>' : '');
         var m = $('.more', box); if (m) m.onclick = function () { shown = L.length; render(); };
       }
