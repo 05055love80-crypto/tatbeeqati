@@ -1,12 +1,12 @@
 // عدّاد شاشات لانشراتي: كل شاشة تنحسب مرة وحدة بس • برمجة أبو نواف
 import { out, opts, day, cc, clip, body } from '../../lib/db.js';
+import { adminGate } from '../../lib/guard.js';
 import { isRevoked, checkSub } from '../../lib/codes.js';
 import { cleanCode } from '../../lib/lic.js';
 export const onRequestOptions = opts;
 const safe = f => async c => { try { return await f(c) } catch (e) { return out({ ok: false, error: 'db', msg: String(e && e.message || e).slice(0, 200) }, 500) } };
 const OWNER = ['VETW5XPWJZ']; // شاشة أبو نواف ما تنحسب
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
-const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 async function ready(db) {
   await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run();
   try { await db.prepare('ALTER TABLE installs ADD COLUMN th TEXT').run() } catch (e) {} // الواجهة اللي يستخدمها
@@ -33,7 +33,7 @@ export async function onRequestPost({ request, env }) {
 // الأرقام (لك بس، بكلمة السر)
 export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   await ready(env.DB);
   const d = day(), w = new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10);
   const one = async (q, ...a) => (await env.DB.prepare(q).bind(...a).first()).n;

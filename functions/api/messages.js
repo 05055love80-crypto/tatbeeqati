@@ -1,4 +1,5 @@
 import { out, opts, who, cc, clip, body } from '../../lib/db.js';
+import { adminGate } from '../../lib/guard.js';
 export const onRequestOptions = opts;
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
 // ينشئ جدول الرسائل لو ما كان موجود (القاعدة الجديدة بعد نقل الموقع كانت بدونه)
@@ -11,7 +12,6 @@ const notify = (env, kind, app) => fetch('https://ntfy.sh/', {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ topic: env.NTFY_TOPIC || TOPIC, title: '📩 رسالة جديدة في موقعك', message: (KN[kind] || '💬 رسالة') + (app ? ' · ' + app : '') + ' — اضغط عشان تفتح صفحة الإدارة', click: 'https://tatbeeqati-app.pages.dev/admin?inbox=1', tags: ['envelope'] })
 }).catch(() => {});
-const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 // يرسل الزائر رسالة
 export const onRequestPost = safe(async ({ request, env, waitUntil }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
@@ -32,14 +32,14 @@ export const onRequestPost = safe(async ({ request, env, waitUntil }) => {
 // صندوق الرسائل (لك بس، بكلمة السر)
 export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   await ready(env.DB);
   const r = await env.DB.prepare('SELECT id,kind,app,name,reach,body,cc,t FROM messages ORDER BY t DESC LIMIT 300').all();
   return out({ ok: true, items: r.results });
 });
 export const onRequestDelete = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   const id = parseInt(new URL(request.url).searchParams.get('id'), 10);
   await env.DB.prepare('DELETE FROM messages WHERE id=?').bind(id).run();
   return out({ ok: true });

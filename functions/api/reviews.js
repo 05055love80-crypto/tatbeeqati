@@ -1,7 +1,7 @@
 import { out, opts, day, who, clip, hasLink, body } from '../../lib/db.js';
+import { adminGate } from '../../lib/guard.js';
 export const onRequestOptions = opts;
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
-const admin = (request, env) => env.ADMIN_PASS && pw(request.headers.get('X-Pass')) === String(env.ADMIN_PASS).trim();
 // خانة «رد أبو نواف» على كل تعليق (تنضاف للجدول أول مرة لو ما كانت موجودة)
 async function ready(db) {
   try { await db.prepare('ALTER TABLE reviews ADD COLUMN reply TEXT').run() } catch (e) {}
@@ -34,7 +34,7 @@ export async function onRequestPost({ request, env, waitUntil }) {
   const b = await body(request);
   // رد أبو نواف على تعليق
   if (b.reply !== undefined) {
-    if (!admin(request, env)) return out({ ok: false, error: 'pass' }, 403);
+    { const g = await adminGate(request, env, out); if (g) return g; }
     const id = parseInt(b.id, 10);
     if (!id) return out({ ok: false, error: 'bad' });
     await ready(env.DB);

@@ -1,5 +1,5 @@
 // ادعُ صاحبك: التطبيق يسأل «فيه أحد اشترك برمزي؟» ولو فيه يطلع له كود جديد فيه شهر زيادة عن كل واحد • برمجة أبو نواف
-import { json, CORS, cleanDev, cleanCode, enc, dec, sig, dayToDate, today, secretOf } from '../../lib/lic.js';
+import { json, CORS, cleanDev, cleanCode, enc, dec, sig, dayToDate, today, licSecrets, checkCode } from '../../lib/lic.js';
 import { saveCode, markActivated } from '../../lib/codes.js';
 import { refsReady } from '../../lib/refs.js';
 import { cc } from '../../lib/db.js';
@@ -15,14 +15,14 @@ export async function onRequestPost({ request, env }) {
   const tot = await env.DB.prepare('SELECT count(*) n FROM refs WHERE ref=?').bind(dev).first();
   const invited = tot ? tot.n : 0;
   if (!months) return json({ ok: true, invited });
-  const secret = secretOf(env);
+  const secret = (await licSecrets(env)).cur;
   if (!secret) { await env.DB.prepare('UPDATE refs SET claimed=0 WHERE ref=? AND claimed=1').bind(dev).run(); return json({ ok: true, invited }); }
   // نبدأ من نهاية اشتراكه الحالي (لو شغّال)، وإلا من اليوم
   let start = today();
   const code = cleanCode(b.code);
   if (code.length === 12) {
-    const d = dec(code.slice(0, 3));
-    if (d >= start && (await sig(secret, dev, d)) === code.slice(3)) start = d;
+    const ck = await checkCode(env, dev, code, false);
+    if (ck.ok && ck.day >= start) start = ck.day;
   }
   const day = start + 30 * months;
   const nc = enc(day, 3) + await sig(secret, dev, day);

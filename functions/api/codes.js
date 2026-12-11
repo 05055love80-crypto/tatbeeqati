@@ -1,5 +1,6 @@
 // سجل الأكواد لصفحة الإدارة (بكلمة السر بس) • برمجة أبو نواف
 import { out, opts } from '../../lib/db.js';
+import { adminGate } from '../../lib/guard.js';
 import { codesReady } from '../../lib/codes.js';
 import { cleanCode } from '../../lib/lic.js';
 export const onRequestOptions = opts;
@@ -7,7 +8,7 @@ const safe = f => async c => { try { return await f(c) } catch (e) { return out(
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
 export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!env.ADMIN_PASS || pw(request.headers.get('X-Pass')) !== String(env.ADMIN_PASS).trim()) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   await codesReady(env.DB);
   const codes = (await env.DB.prepare('SELECT * FROM codes ORDER BY COALESCE(act_t,t) DESC LIMIT 300').all()).results;
   // شاشات مشتركة قبل ما نبدأ السجل (ما نعرف كودها)
@@ -22,7 +23,7 @@ export const onRequestGet = safe(async ({ request, env }) => {
 // إيقاف كود أو ترجيعه (بكلمة السر بس)
 export async function onRequestPost({ request, env }) {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!env.ADMIN_PASS || pw(request.headers.get('X-Pass')) !== String(env.ADMIN_PASS).trim()) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   let b = {}; try { b = await request.json() } catch (e) {}
   const code = cleanCode(b.code); if (code.length !== 12) return out({ ok: false, error: 'code' }, 400);
   await codesReady(env.DB);

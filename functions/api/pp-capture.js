@@ -1,12 +1,12 @@
 import { saveCode } from '../../lib/codes.js';
 import { addRef } from '../../lib/refs.js';
-import { json, CORS, cleanDev, enc, sig, dayToDate, secretOf } from '../../lib/lic.js';
+import { json, CORS, cleanDev, enc, sig, dayToDate, licSecrets } from '../../lib/lic.js';
 import { ppReady, pp, PRICE, CUR } from '../../lib/pp.js';
 const BASE = Date.UTC(2026, 0, 1);
 export const onRequestOptions = () => new Response(null, { headers: CORS });
 // يأكد الدفع من باي بال نفسه، وبعدها يطلّع كود سنة مربوط برقم الشاشة
 export async function onRequestPost({ request, env }) {
-  const secret = secretOf(env);
+  const secret = (await licSecrets(env)).cur;
   if (!ppReady(env) || !secret) return json({ ok: false, msg: 'الدفع للحين ما تجهّز' }, 503);
   let b = {}; try { b = await request.json() } catch (e) {}
   const id = String(b.id || '').replace(/[^A-Z0-9]/gi, ''); if (!id) return json({ ok: false, msg: 'رقم الطلب ناقص' }, 400);

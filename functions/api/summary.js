@@ -1,12 +1,13 @@
 // ملخص لوحتي: الفلوس، التجربة المجانية، اللي قرب يخلص اشتراكهم، وأكثر الواجهات • برمجة أبو نواف
 import { out, opts, day } from '../../lib/db.js';
+import { adminGate } from '../../lib/guard.js';
 import { codesReady } from '../../lib/codes.js';
 export const onRequestOptions = opts;
 const safe = f => async c => { try { return await f(c) } catch (e) { return out({ ok: false, error: 'db', msg: String(e && e.message || e).slice(0, 200) }, 500) } };
 const pw = v => { v = String(v || ''); try { v = decodeURIComponent(v) } catch (e) {} return v.trim() };
 export const onRequestGet = safe(async ({ request, env }) => {
   if (!env.DB) return out({ ok: false, error: 'no-db' });
-  if (!env.ADMIN_PASS || pw(request.headers.get('X-Pass')) !== String(env.ADMIN_PASS).trim()) return out({ ok: false, error: 'pass' }, 403);
+  { const g = await adminGate(request, env, out); if (g) return g; }
   const db = env.DB;
   await codesReady(db);
   try { await db.prepare('CREATE TABLE IF NOT EXISTS installs(dev TEXT PRIMARY KEY, app TEXT, first TEXT, last TEXT, ver TEXT, sub INTEGER DEFAULT 0, cc TEXT)').run() } catch (e) {}
