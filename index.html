@@ -326,7 +326,18 @@ svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;stroke-width:2;flex:n
   :root{--hdr:52px}
   .shots img{height:min(330px,60vh)}
   section.app.sheet{padding-top:calc(var(--hdr) + 10px)}
+  .mainapp{padding-top:16px;padding-bottom:22px}
+  .appbox .pick.grid{grid-template-columns:repeat(6,1fr)}
 }
+
+/* ===== راحة الجوال ===== */
+html body #tqFab{bottom:calc(14px + env(safe-area-inset-bottom));left:14px}
+@media(max-width:480px){html body #tqFab{width:52px;height:52px;font-size:24px}}
+body:has(.appframe.show) #tqFab,body:has(.zoom.show) #tqFab{display:none}
+section.app.sheet{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+footer{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+a,button,summary,.chips button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.shots{scrollbar-width:none}.shots::-webkit-scrollbar{display:none}
 </style>
 </head>
 <body>
@@ -785,7 +796,7 @@ svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;stroke-width:2;flex:n
 
   <footer><svg class="mark fmark" width="40" height="40" viewBox="0 0 200 200" aria-label="شعار أبو نواف"><defs><linearGradient id="mkF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#mkF)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>تطبيقاتي • لانشراتي وشاشتي وتقويمي وصلاتي وويدجتي وصوتي وفحص سيارتي ومواقع الربيع وحمّل ومنظّف 💚
     <p>كل التطبيقات هنا من تطوير المبرمج أبو نواف، وهي مستقلة وغير تابعة لأي جهة حكومية أو شركة. ما تطلب كلمات مرور ولا بيانات بنكية، وما ترسل بياناتك لأي مكان. أسماء الخدمات المذكورة ملك لأصحابها.</p>
-    <p class="ver">© 2026 جميع الحقوق محفوظة — المبرمج أبو نواف • نسخة الموقع 3.1</p></footer>
+    <p class="ver">© 2026 جميع الحقوق محفوظة — المبرمج أبو نواف • نسخة الموقع 3.2</p></footer>
 </div>
 <div class="zoom" id="zoom"><img id="zimg" alt=""></div>
 
@@ -890,15 +901,15 @@ svg.lucide{width:1.15em;height:1.15em;vertical-align:-.2em;stroke-width:2;flex:n
   /* ===== فتح تصميم التطبيق لما تضغط أيقونته ===== */
   (function(){
     const bar=document.getElementById('sheetbar'),tt=document.getElementById('sheetTitle');
-    let cur=null,lastY=0;
+    let cur=null,lastY=0,inside=false;
     function show(id){
       const sec=id&&document.querySelector('section.app#'+CSS.escape(id));
       if(cur&&cur!==sec){cur.classList.remove('sheet')}
       if(sec){if(!cur)lastY=scrollY;cur=sec;sec.classList.add('sheet');sec.querySelectorAll('details[open]').forEach(d=>window.__drawQR&&__drawQR(d));sec.scrollTop=0;bar.classList.add('show');document.body.classList.add('locked');tt.textContent=sec.querySelector('h2').textContent}
       else{cur=null;bar.classList.remove('show');document.body.classList.remove('locked');if(lastY)scrollTo(0,lastY)}
     }
-    addEventListener('hashchange',()=>show(location.hash.slice(1)));
-    document.getElementById('sheetBack').onclick=()=>{if(history.length>1&&cur)history.back();else{history.replaceState(null,'',location.pathname);show('')}};
+    addEventListener('hashchange',()=>{inside=true;show(location.hash.slice(1))});
+    document.getElementById('sheetBack').onclick=()=>{if(inside&&cur)history.back();else{history.replaceState(null,'',location.pathname);show('')}};
     show(location.hash.slice(1));
   })();
 </script>
