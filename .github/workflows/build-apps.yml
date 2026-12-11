@@ -32,9 +32,20 @@ jobs:
           key: abunawaf-signing-key-v1
 
       - name: تجهيز مفتاح التوقيع
+        env:
+          BK: ${{ secrets.KEY_BACKUP_PASS }}
         run: |
           mkdir -p ~/.abunawaf-key
+          # لو المفتاح انمسح من الذاكرة المؤقتة نرجّعه من النسخة الاحتياطية المشفّرة (لو موجودة) بدل ما نسوي مفتاح جديد
+          if [ ! -f ~/.abunawaf-key/release.jks ] && [ ${#BK} -ge 16 ]; then
+            W=$(mktemp -d)
+            if git -C "$W" init -q && git -C "$W" fetch -q --depth 1 "https://github.com/${{ github.repository }}.git" key-backup 2>/dev/null; then
+              git -C "$W" checkout -q FETCH_HEAD
+              openssl enc -d -aes-256-cbc -pbkdf2 -iter 600000 -in "$W/key.enc" -out /tmp/k.tgz -pass env:BK && tar -C ~ -xzf /tmp/k.tgz && rm -f /tmp/k.tgz && echo "::notice::رجّعنا مفتاح التوقيع من النسخة الاحتياطية"
+            fi
+          fi
           if [ ! -f ~/.abunawaf-key/release.jks ]; then
+            echo "::warning::ما لقينا مفتاح التوقيع، بنسوي مفتاح جديد (التحديثات ما بتركب فوق النسخ القديمة)"
             openssl rand -hex 24 > ~/.abunawaf-key/pass
             P="$(cat ~/.abunawaf-key/pass)"
             keytool -genkeypair -keystore ~/.abunawaf-key/release.jks -alias abunawaf -keyalg RSA -keysize 2048 -validity 10000 \
