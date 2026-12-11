@@ -5,6 +5,6 @@ const q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||8
 const f=document.createElement('iframe');f.className='f';f.width=w;f.height=h;f.src=path;document.body.appendChild(f);
 const tgt=()=>{const d=f.contentWindow;return d.document.querySelector('section.app.sheet')||d};
 const go=()=>{try{tgt().scrollTo(0,y)}catch(e){}};
-f.onload=()=>setTimeout(go,+q.get('d')||1500);
-addEventListener('keydown',e=>{if(e.key==='j'){y+=h-90;go()}if(e.key==='k'){y=Math.max(0,y-(h-90));go()}if(e.key==='t'){y=0;go()}});
+f.onload=()=>{setTimeout(go,+q.get('d')||1500);try{f.contentWindow.addEventListener('keydown',kh)}catch(e){}};
+const kh=e=>{if(e.key==='j'){y+=h-90;go()}if(e.key==='k'){y=Math.max(0,y-(h-90));go()}if(e.key==='t'){y=0;go()}};addEventListener('keydown',kh);
 </script></body></html>
