@@ -1,0 +1,6 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>phone test</title>
+<style>body{margin:0;background:#888;font:12px sans-serif}.f{display:block;margin:0 auto 10px;border:0;background:#fff}</style></head><body><div id="b"></div>
+<script>
+const q=new URLSearchParams(location.search),w=+q.get('w')||390,h=+q.get('h')||780,path=q.get('p')||'/',ys=(q.get('y')||'0').split(',').map(Number);
+ys.forEach(y=>{const f=document.createElement('iframe');f.className='f';f.width=w;f.height=h;f.src=path;f.onload=()=>{setTimeout(()=>{try{const d=f.contentWindow;const sh=d.document.querySelector('section.app.sheet');(sh||d).scrollTo(0,y)}catch(e){}},+q.get('d')||1500)};b.appendChild(f)});
+</script></body></html>
