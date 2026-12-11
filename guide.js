@@ -76,10 +76,10 @@
     '.gdev.car .keys{position:absolute;left:10px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}',
     '.gdev.car .keys i{width:24px;height:24px;border-radius:50%;background:#0e1015;border:1px solid #3b4150;display:grid;place-items:center;font-style:normal;font-size:11px;color:#8a93a3}',
     '.gdev.car .scr{aspect-ratio:1024/600}',
-    '.gdev.tv{width:min(100%,600px);padding:10px;background:#111;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.5)}',
+    '.gdev.tv{width:min(calc(100% - 40px),600px);margin-left:40px;padding:10px;background:#111;border-radius:12px;box-shadow:0 20px 40px rgba(0,0,0,.5)}',
     '.gdev.tv .scr{aspect-ratio:16/9;border-radius:4px}',
     '.gdev.tv::after{content:"";display:block;width:30%;height:10px;margin:8px auto -16px;border-radius:0 0 10px 10px;background:linear-gradient(#2a2a2a,#111)}',
-    '.gdev .remote{position:absolute;bottom:-6px;left:-4px;width:46px;height:110px;border-radius:24px;background:linear-gradient(#2d3240,#191c24);border:1px solid #444b5c;box-shadow:0 8px 18px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px}',
+    '.gdev .remote{position:absolute;bottom:-10px;left:-44px;width:46px;height:110px;border-radius:24px;background:linear-gradient(#2d3240,#191c24);border:1px solid #444b5c;box-shadow:0 8px 18px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;padding-top:12px;gap:8px}',
     '.gdev .remote .ok{width:30px;height:30px;border-radius:50%;border:3px solid #5b6476;background:#0f1117;font-size:9px;font-weight:800;display:grid;place-items:center;color:#cbd5e1}',
     '.gdev .remote .ok.press{animation:okp .5s}',
     '@keyframes okp{50%{background:#5BC0BE;color:#0b1020;transform:scale(.88)}}',
@@ -110,7 +110,7 @@
     '.g-dl .f{flex:1;min-width:0}.g-dl .f b{display:block;font-size:.9em;direction:ltr;text-align:right}.g-dl .f small{opacity:.7;font-size:.75em}',
     '.g-dl .o{color:#8ab4f8;font-weight:800;padding:.2em .5em}',
     '.g-dim{position:absolute;inset:0;background:rgba(0,0,0,.42);display:flex;align-items:center;justify-content:center;padding:1em}',
-    '.g-dia{background:#fff;border-radius:1em;padding:1em 1.1em .7em;width:100%;max-width:22em;box-shadow:0 .5em 1.5em rgba(0,0,0,.3)}',
+    '.g-dia{color:#111;background:#fff;border-radius:1em;padding:1em 1.1em .7em;width:100%;max-width:22em;box-shadow:0 .5em 1.5em rgba(0,0,0,.3)}',
     '.g-dia b{display:block;font-size:1em;margin-bottom:.3em}',
     '.g-dia p{margin:0;font-size:.82em;color:#475569}',
     '.g-dia .btns{display:flex;justify-content:flex-start;flex-direction:row-reverse;gap:.4em;margin-top:.7em;flex-wrap:wrap}',
@@ -240,7 +240,7 @@
       { t: 'اضغط «تثبيت»', p: 'انتظر ثواني لين يخلص.', tip: TIP_PP, s: installer(c) },
       { t: 'اضغط «فتح»', p: 'انثبّت ' + esc(c.n) + ' في تلفزيونك.', s: installer(c, 1) },
       { t: 'افتح ⚙️ الإعدادات', p: 'داخل ' + esc(c.n) + ' روح لبلاطة <b>⚙️ الإعدادات</b> واضغط OK.',
-        s: '<div class="g-tvbg"></div><div class="g-tvt">9:41<small>الخميس • الظهر بعد ساعة</small></div><div class="g-tiles"><div><i>📺</i>التطبيقات</div><div><i>🕌</i>الصلاة</div><div><i>📖</i>القرآن</div><div class="tgt"><i>⚙️</i>الإعدادات</div></div>' },
+        s: '<div class="g-tvbg"></div><div class="g-tvt">9:41<small>الخميس</small></div><div class="g-tiles"><div><i>▶️</i>تطبيقاتك</div><div><i>📖</i>القرآن</div><div><i>🌤️</i>فصول السنة</div><div class="tgt"><i>⚙️</i>الإعدادات</div></div>' },
       { t: 'اضغط «🏠 خلّه الشاشة الرئيسية»', p: 'عشان يطلع ' + esc(c.n) + ' أول ما تشغّل التلفزيون.',
         s: '<div class="g-tvbg"></div><div class="g-dim"><div class="g-dia"><b>الإعدادات</b><p>الشاشة الرئيسية</p><div class="btns" style="flex-direction:row;justify-content:flex-start"><span class="tgt">🏠 خلّه الشاشة الرئيسية</span><span>📷 صورتي خلفية</span></div></div></div>' },
       { t: 'اختر ' + esc(c.n), p: 'من قائمة «التطبيق الرئيسي» اختر <b>' + esc(c.n) + '</b>.', s: homePick(c) },
@@ -379,7 +379,7 @@
     }
   });
   $$('[data-guide]').forEach(function (el) { el.addEventListener('click', function (e) { e.preventDefault(); open(el.getAttribute('data-guide') || 'lanshrati', true); }); });
-  try { var q = new URLSearchParams(location.search).get('guide'); if (q) open({ car: 'lanshrati', tv: 'tv', phone: 'store' }[q] || q, !A[q]); } catch (e) {}
+  try { var q = new URLSearchParams(location.search).get('guide'); if (q) { var M = { car: 'lanshrati', tv: 'tv', phone: 'store' }; open(M[q] || q, !!M[q]); } } catch (e) {}
 
   /* ---------- وش الجديد ---------- */
   var MON = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
