@@ -18,3 +18,6 @@
   Cache-Control: no-cache
 /assistant.js
   Cache-Control: no-cache
+
+/img/*
+  Cache-Control: public, max-age=604800

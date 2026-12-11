@@ -15,12 +15,20 @@ for sid,body in secs:
     sb=re.search(r'<div class="shots">(.*?)</div>\s*</div>|<div class="shots">(.*?)</div>',body,re.S)
     region=body.split('<div class="feats">')[0]
     region=region.split('<div class="shots"',1)[1] if '<div class="shots"' in region else ''
-    for i,m in enumerate(re.finditer(r'<img src="data:image/([a-z]+);base64,([A-Za-z0-9+/=]+)"[^>]*?(?:alt="([^"]*)")?[^>]*>',region)):
-        raw=base64.b64decode(m.group(2))
+    imgs=[]
+    for t in re.finditer(r'<img\b([^>]*)>',region):
+        a=t.group(1); src=re.search(r'src="([^"]+)"',a); alt=re.search(r'alt="([^"]*)"',a)
+        if not src: continue
+        src=src.group(1)
+        if src.startswith('data:image/'): raw=base64.b64decode(src.split(',',1)[1])
+        elif src.startswith('/img/'): raw=open(root+src,'rb').read()
+        else: continue
+        imgs.append((raw,alt.group(1) if alt else ''))
+    for i,(raw,alt) in enumerate(imgs):
         im=Image.open(io.BytesIO(raw)).convert('RGB')
         if im.width>1280: im=im.resize((1280,round(im.height*1280/im.width)))
         fn=f'{sid}-{i+1}.jpg'; im.save(root+'/shots/'+fn,quality=82)
-        shots.append({'src':'shots/'+fn,'alt':m.group(3) or '','w':im.width,'h':im.height})
+        shots.append({'src':'shots/'+fn,'alt':alt,'w':im.width,'h':im.height})
     feats=[{'i':txt(a),'b':txt(b),'p':txt(c)} for a,b,c in re.findall(r'<div class="feat"><i>(.*?)</i><b>(.*?)</b><p>(.*?)</p></div>',body,re.S)]
     steps=[txt(x) for x in re.findall(r'<li>(.*?)</li>',body.split('<details>')[1] if '<details>' in body else '',re.S)]
     out[sid]={'n':h2,'d':txt(sm.group(1)) if sm else '','shots':shots,'feats':feats,'steps':steps}
