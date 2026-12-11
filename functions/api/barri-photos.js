@@ -1,5 +1,6 @@
 // برّي: صور المطر والسيول والربيع اللي يرسلها الناس (تبقى ١٠ أيام، وتنشال إذا بلّغ عليها ٣) • برمجة أبو نواف
 import { out, opts, body, clip, hasLink } from '../../lib/db.js';
+import { over } from '../../lib/guard.js';
 export const onRequestOptions = opts;
 const KEEP = 10 * 24 * 3600e3;
 const KINDS = ['rain', 'flood', 'spring'];
@@ -28,6 +29,10 @@ export async function onRequestPost({ request, env }) {
   if (hasLink(note)) return out({ ok: false, msg: 'بدون روابط أو أرقام' });
   const n = await db.prepare('SELECT count(*) n FROM barri_photos WHERE dev=? AND t>?').bind(dev, now - 24 * 3600e3).first();
   if (n.n >= 10) return out({ ok: false, msg: 'وصلت الحد اليومي (١٠ صور)' });
+  // حماية من الإغراق: ٦٠ صورة باليوم من نفس الشبكة، و٣٠٠ صورة بالكثير موجودة بنفس الوقت
+  if (await over(request, env, 'bphoto', 60, 24 * 3600e3)) return out({ ok: false, msg: 'وصلت الحد اليومي' });
+  const all = await db.prepare('SELECT count(*) n FROM barri_photos WHERE t>?').bind(now - KEEP).first();
+  if (all.n >= 300) return out({ ok: false, msg: 'الصور كثيرة الحين، جرّب بعدين' });
   await db.prepare('INSERT INTO barri_photos(dev,kind,note,lat,lon,img,t) VALUES(?,?,?,?,?,?,?)').bind(dev, kind, note, lat, lon, img, now).run();
   try { await db.prepare('DELETE FROM barri_photos WHERE t<?').bind(now - KEEP).run(); } catch (e) {}
   return out({ ok: true });
