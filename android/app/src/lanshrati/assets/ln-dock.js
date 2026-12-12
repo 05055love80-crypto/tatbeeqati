@@ -325,3 +325,71 @@
   function start() { if (!add()) setTimeout(function () { if (!add()) pill(); }, 3000); setInterval(function () { if (!window.BUSY && !document.hidden) add(); }, 1500); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 600); }); else setTimeout(start, 600);
 })();
+
+/* أيقونة لانشراتي العائمة: دايم ظاهرة في كل الواجهات، تفتح الإعدادات أو الواجهات، وتقدر تسحبها لأي مكان • برمجة أبو نواف */
+(function () {
+  if (window.__lnFab) return; window.__lnFab = 1;
+  var inPage = location.pathname.indexOf('/o/') >= 0, root = inPage ? '../../' : '';
+  var isIndex = !inPage && /(^|\/)index\.html$/.test(location.pathname);
+  function en() { return document.documentElement.classList.contains('i18n-en'); }
+  function pos() { try { return JSON.parse(localStorage.getItem('L_fabPos') || 'null'); } catch (e) { return null; } }
+  function openSettings() { if (isIndex && typeof openSet === 'function') { try { var t = document.getElementById('themeOv'); if (t) t.classList.remove('show'); } catch (e) {} openSet(); return; } location.href = root + 'index.html#set'; }
+  function openThemesNow() { if (isIndex && typeof openThemes === 'function') { openThemes(); return; } location.href = root + 'index.html#pick'; }
+  var fab, menu;
+  function place() {
+    var p = pos(), W = innerWidth, H = innerHeight, s = 52;
+    var x = p ? p.x * W : 12, y = p ? p.y * H : 12;
+    x = Math.max(4, Math.min(W - s - 4, x)); y = Math.max(4, Math.min(H - s - 4, y));
+    fab.style.left = x + 'px'; fab.style.top = y + 'px';
+    if (menu) { menu.style.left = Math.min(W - 230, x) + 'px'; menu.style.top = (y + s + 8 > H - 130 ? Math.max(4, y - 128) : y + s + 8) + 'px'; }
+  }
+  function hideMenu() { if (menu) menu.style.display = 'none'; }
+  function showMenu() {
+    if (!menu) {
+      menu = document.createElement('div'); menu.id = 'lnFabMenu';
+      menu.style.cssText = 'position:fixed;z-index:2147483009;display:none;flex-direction:column;gap:8px;width:220px;padding:10px;border-radius:18px;background:rgba(10,16,28,.95);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45);direction:rtl;font:700 18px sans-serif';
+      var bs = 'display:flex;align-items:center;gap:10px;height:52px;border:0;border-radius:14px;padding:0 14px;color:#fff;font:inherit;text-align:start;background:rgba(255,255,255,.1)';
+      [['⚙️', 'الإعدادات', 'Settings', openSettings], ['🎨', 'الواجهات', 'Themes', openThemesNow]].forEach(function (r) {
+        var b = document.createElement('button'); b.style.cssText = bs;
+        b.innerHTML = '<span style="font-size:22px">' + r[0] + '</span><span></span>'; b.lastChild.textContent = en() ? r[2] : r[1];
+        b.onclick = function (e) { e.stopPropagation(); hideMenu(); r[3](); };
+        menu.appendChild(b);
+      });
+      ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach(function (t) { menu.addEventListener(t, function (e) { e.stopPropagation(); }); });
+      document.documentElement.appendChild(menu);
+      document.addEventListener('pointerdown', function (e) { if (menu.style.display !== 'none' && e.target !== fab && !fab.contains(e.target)) hideMenu(); }, true);
+    }
+    menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex'; place();
+    clearTimeout(menu._t); menu._t = setTimeout(hideMenu, 8000);
+  }
+  function busy() {
+    if (window.ED || document.getElementById('lsSleep')) return true;
+    if (isIndex && document.querySelector('.ov.show')) return true; /* قوائم لانشراتي نفسها؛ الواجهات الثانية ما نخفيها عشانها */
+    var a = document.getElementById('lnApps'), r = document.getElementById('lnRun');
+    return !!((a && a.style.display !== 'none') || (r && r.style.display !== 'none'));
+  }
+  function make() {
+    if (fab || !document.body) return;
+    fab = document.createElement('button'); fab.id = 'lnFab';
+    fab.setAttribute('aria-label', 'لانشراتي');
+    fab.style.cssText = 'position:fixed;z-index:2147483008;width:52px;height:52px;border-radius:26px;padding:0;display:flex;align-items:center;justify-content:center;background:rgba(10,16,28,.72);border:1px solid rgba(255,255,255,.3);box-shadow:0 4px 16px rgba(0,0,0,.4);touch-action:none;opacity:.85';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+    var d = null;
+    fab.addEventListener('pointerdown', function (e) { e.stopPropagation(); d = { x: e.clientX, y: e.clientY, l: parseFloat(fab.style.left), t: parseFloat(fab.style.top), m: false }; try { fab.setPointerCapture(e.pointerId); } catch (x) {} }, true);
+    fab.addEventListener('pointermove', function (e) {
+      if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y;
+      if (!d.m && Math.abs(dx) + Math.abs(dy) < 12) return; d.m = true; hideMenu();
+      fab.style.left = (d.l + dx) + 'px'; fab.style.top = (d.t + dy) + 'px';
+    }, true);
+    fab.addEventListener('pointerup', function (e) {
+      e.stopPropagation(); if (!d) return; var moved = d.m; d = null;
+      if (moved) { try { localStorage.setItem('L_fabPos', JSON.stringify({ x: parseFloat(fab.style.left) / innerWidth, y: parseFloat(fab.style.top) / innerHeight })); } catch (x) {} place(); return; }
+      showMenu();
+    }, true);
+    ['click', 'touchstart', 'touchend', 'mousedown'].forEach(function (t) { fab.addEventListener(t, function (e) { e.stopPropagation(); }); });
+    document.documentElement.appendChild(fab);
+    place(); addEventListener('resize', place);
+    setInterval(function () { var h = busy(); fab.style.display = h ? 'none' : 'flex'; if (h) hideMenu(); }, 500);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(make, 800); }); else setTimeout(make, 800);
+})();

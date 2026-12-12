@@ -987,7 +987,7 @@ function render(){
   let th=THEMES[S.theme]||THEMES.mercedes;
   // واجهة صفحة لحالها (مثل الجبل): ما نعرض المرسيدس الزرقا ورا قائمة الواجهات، نخفيها
   const hidePg=!!th.page;
-  if(th.page){if(location.hash!=='#pick'){location.replace(th.page);return}th=THEMES.mercedes}
+  if(th.page){if(location.hash!=='#pick'&&location.hash!=='#set'){location.replace(th.page);return}th=THEMES.mercedes}
   $('screen').style.visibility=hidePg?'hidden':'';
   $('screen').innerHTML=th.html();
   layoutApply();setTimeout(paintTabs,0);
@@ -1535,7 +1535,7 @@ $('fsBtn').onclick=()=>{APP?Android.toggleFullscreen():toast('يشتغل في ا
 $('tripBtn').onclick=()=>{T={km:0,sec:0,start:Date.now()};st.set('trip',T);showDrive();toast('تم تصفير الرحلة')};
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.remove('show'));
 /* لو واجهتك صفحة لحالها (مثل لانشر الجبل) وسكّرت قائمة الواجهات بدون ما تختار، نرجّعك لها بدل الشاشة الزرقا */
-function backToPage(){const t=THEMES[S.theme];if(t&&t.page&&location.hash==='#pick'&&!document.querySelector('.ov.show'))location.replace(t.page)}
+function backToPage(){const t=THEMES[S.theme];if(t&&t.page&&(location.hash==='#pick'||location.hash==='#set')&&!document.querySelector('.ov.show'))location.replace(t.page)}
 setTimeout(()=>setInterval(backToPage,400),1500);
 window.appBack=()=>{const o=document.querySelectorAll('.ov.show');if(o.length){o[o.length-1].classList.remove('show');return true}return false};
 
@@ -1608,6 +1608,7 @@ setTimeout(()=>{const r=st.get('resume',null);if(!r||!FEAT('resume'))return;
 function refreshAll(){tick();showWx();showDrive();showRadio();prayPaint();if(S.theme==='haval')hvPaint()}
 render();setInterval(tick,1000);loadWx();setInterval(loadWx,30*60000);if(!STATIONS.length)loadStations();
 if(location.hash==='#pick')openThemes();
+if(location.hash==='#set')setTimeout(()=>openSet(),300);
 if(location.hash==='#apps')setTimeout(openApps,300);
 $('subInv').onclick=()=>{$('subOv').classList.remove('show');window.MZ_invite&&MZ_invite()};
 /* الثيمات الجديدة: نقارن قائمة الثيمات بآخر مرة، واللي جديد يطلع له إشعار (أول تشغيل ما يطلع شي) */
