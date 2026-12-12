@@ -47,6 +47,7 @@
     '#setOv .it p.l~p.l{margin-top:12px;font-size:14.5px;color:#b6c5db}',
     '#setOv .sH{margin:14px 4px 8px;color:#6fb0ff;font-size:15px;font-weight:800;letter-spacing:.2px}',
     '#setOv .sH:first-child{margin-top:2px}',
+    '#setOv .it input{background:#16233b;color:#eef3fb;border:1px solid #23375a;border-radius:11px;margin:0}#setOv .it input::placeholder{color:#7d91ae}',
     '#setOv .sNote{font-size:13px;color:#8ea3c2;margin:4px 0 0;line-height:1.5}',
     '#setOv .row{margin:0 0 2px;gap:8px}#setOv .row+.row{margin-top:8px}',
     '#setOv .row button{background:#16233b;color:#dfe8f6;border:1px solid #23375a;border-radius:11px;padding:9px 15px;font-size:15px;font-weight:700}',
@@ -241,42 +242,81 @@
   function S2() { return window.LS_scr ? LS_scr() : {}; }
   function stepper(id, key, a, b, unitL, unitR) {
     var R = $(id); R.innerHTML = '';
+    var cur = function () { return window.LS_sb ? +LS_sb()[key] || 0 : 0; };
+    var set = function (v) { if (window.LS_sbSet) LS_sbSet(key, v); };
     var mk = function (t, fn) { var x = document.createElement('button'); x.textContent = t; x.onclick = fn; R.appendChild(x); return x; };
     var val;
-    var show = function () { var v = +S2()[key] || 0; val.textContent = v === 0 ? 'بالنص' : (v > 0 ? unitR : unitL) + ' ' + Math.abs(v); val.className = v === 0 ? 'on' : ''; };
-    mk(a, function () { setL(key, Math.max(-60, (+S2()[key] || 0) - 4)); show(); });
-    val = mk('بالنص', function () { setL(key, 0); show(); }); val.style.minWidth = '96px';
-    mk(b, function () { setL(key, Math.min(60, (+S2()[key] || 0) + 4)); show(); });
+    var show = function () { var v = cur(); val.textContent = v === 0 ? 'بالنص' : (v > 0 ? unitR : unitL) + ' ' + Math.abs(v); val.className = v === 0 ? 'on' : ''; };
+    mk(a, function () { set(Math.max(-60, cur() - 4)); show(); });
+    val = mk('بالنص', function () { set(0); show(); }); val.style.minWidth = '96px';
+    mk(b, function () { set(Math.min(60, cur() + 4)); show(); });
     show();
   }
   function hasRun(k) { return !!(window.RUN && RUN[k]); }
-  function drawScreen() {
-    var s = S2();
+  function sbRows() {
+    var o = window.LS_sb ? LS_sb() : {}, M = [[0, 'بدون'], [8, 'خفيف'], [16, 'وسط'], [28, 'كبير'], [40, 'كبير جدًا']];
     stepper('sbXRow', 'sbX', '◀ يسار', 'يمين ▶', 'يسار', 'يمين');
     stepper('sbYRow', 'sbY', '▲ فوق', 'تحت ▼', 'فوق', 'تحت');
-    rowOpts('sbMRow', [[0, 'بدون'], [8, 'خفيف'], [16, 'وسط'], [28, 'كبير'], [40, 'كبير جدًا']], +s.sbM || 0, function (v) { setL('sbM', v); });
-    $('sbReset').onclick = function () { setL('sbX', 0); setL('sbY', 0); setL('sbM', 0); drawScreen(); toast('رجعت الواجهة لمكانها ✅'); };
+    rowOpts('sbMXRow', M, +o.sbMX || 0, function (v) { LS_sbSet('sbMX', v); });
+    rowOpts('sbMYRow', M, +o.sbMY || 0, function (v) { LS_sbSet('sbMY', v); });
+    var n = ''; try { n = THEMES[S.theme].n; } catch (e) {}
+    $('sbScopeNote').textContent = S2().sbScope === 'theme' ? 'التعديل الحين لواجهة «' + n + '» بس، وباقي الواجهات على الموضع العام.' : 'نفس الموضع لكل الواجهات.';
+  }
+  function drawScreen() {
+    var s = S2();
+    rowOpts('sbScopeRow', [['all', 'كل الواجهات'], ['theme', 'هذي الواجهة بس']], s.sbScope || 'all', function (v) { if (window.LS_sbScope) LS_sbScope(v); sbRows(); });
+    sbRows();
+    $('sbReset').onclick = function () { if (window.LS_sbReset) LS_sbReset(); sbRows(); toast('رجعت الواجهة لمكانها ✅'); };
+    rowOpts('dockGapRow', [[0, 'عادي'], [4, 'متباعد شوي'], [9, 'متباعد'], [15, 'متباعد كثير']], +s.dockGap || 0, function (v) { setL('dockGap', v); });
+    rowOpts('wpZoomRow', [[100, 'بدون'], [108, 'خفيف'], [116, 'وسط'], [125, 'قوي'], [135, 'قوي جدًا']], +s.wpZoom || 100, function (v) { setL('wpZoom', v); try { applyWp(); } catch (e) {} });
     rowOpts('brRow', [[-1, 'سطوع الجهاز'], [0.3, '30%'], [0.5, '50%'], [0.75, '75%'], [1, '100%']], [-1, 0.3, 0.5, 0.75, 1].indexOf(+s.bright) >= 0 ? +s.bright : null, function (v) {
       if (!hasRun('bright')) { toast('يشتغل في السيارة بعد التحديث'); return; } setL('bright', v); });
-    rowOpts('keepRow', OO, !!s.keep, function (v) { if (!hasRun('keepOn')) { toast('يشتغل في السيارة بعد التحديث'); return; } setL('keep', v); toast(v ? 'الشاشة بتبقى منوّرة ✅' : 'رجعت الشاشة مثل إعدادات الجهاز'); });
-    rowOpts('slpRow', [[0, 'مطفي'], [30, 'بعد 30 ثانية'], [60, 'بعد دقيقة'], [180, 'بعد 3 دقايق'], [300, 'بعد 5 دقايق']], +s.slp || 0, function (v) { setL('slp', v); $('slpMore').style.display = v ? '' : 'none'; if (v) toast('تمام، إذا ما لمست الشاشة تطلع الساعة 😴'); });
-    $('slpMore').style.display = +s.slp ? '' : 'none';
-    rowOpts('slpClrRow', [['#ffffff', 'أبيض'], ['#f5c86a', 'ذهبي'], ['#cfd8e3', 'فضي'], ['#7ef0c8', 'نعناعي'], ['#6fb8ff', 'أزرق']], s.slpClr || '#ffffff', function (v) { setL('slpClr', v); });
-    rowOpts('slpBgRow', [['black', 'أسود'], ['theme', 'صورة الواجهة'], ['custom', '🖼️ صورتي']], s.slpBg || 'black', function (v) {
-      if (v === 'custom' && !localStorage.getItem('LS_slpImg')) { $('slpFile').click(); return; } setL('slpBg', v); });
-    rowOpts('slpDimRow', [[0.3, 'خافت'], [0.55, 'وسط'], [0.9, 'واضح']], +s.slpDim || 0.55, function (v) { setL('slpDim', v); });
-    rowOpts('slpDateRow', OO, s.slpDate !== false, function (v) { setL('slpDate', v); });
-    $('slpNow').onclick = function () { ov.classList.remove('show'); setTimeout(function () { window.LS_sleepNow && LS_sleepNow(); }, 200); };
-    rowOpts('swVolRow', OO, !!s.swVol, function (v) { setL('swVol', v); if (v) toast('اسحب فوق وتحت على طرف الشاشة اليمين 🔊'); });
-    rowOpts('swBrRow', OO, !!s.swBr, function (v) { if (v && !hasRun('bright')) { toast('يشتغل في السيارة بعد التحديث'); return; } setL('swBr', v); if (v) toast('اسحب فوق وتحت على طرف الشاشة اليسار 🔆'); });
+    var kp = s.keep === true || s.keep === 'on' ? 'on' : s.keep === 'drive' ? 'drive' : 'off';
+    rowOpts('keepRow', [['off', 'مثل إعدادات الجهاز'], ['drive', 'وقت القيادة'], ['on', 'دايم']], kp, function (v) {
+      if (!hasRun('keepOn')) { toast('يشتغل في السيارة بعد التحديث'); return; }
+      setL('keep', v === 'off' ? false : v); toast(v === 'on' ? 'الشاشة بتبقى منوّرة ✅' : v === 'drive' ? 'الشاشة تبقى منوّرة وأنت تسوق، وبعد 5 دقايق من الوقوف ترجع طبيعية ✅' : 'رجعت الشاشة مثل إعدادات الجهاز'); });
+    rowOpts('hcRow', [[false, 'عادي'], [true, 'عالي']], !!s.hc, function (v) { setL('hc', v); });
     // الوضع الليلي: صار فيه «حسب الساعة»
     var l = L();
+    var NO = [['auto', 'تلقائي بعد المغرب'], ['time', 'حسب الساعة'], ['on', 'دايم'], ['off', 'مطفي']];
     var nt = function (v) { $('nightTm').style.display = v === 'time' ? '' : 'none'; };
-    rowOpts('nightRow', [['auto', 'تلقائي بعد المغرب'], ['time', 'حسب الساعة'], ['on', 'دايم'], ['off', 'مطفي']], l.night, function (v) { LS_set('night', v); nt(v); });
+    var pickN = function (v) { LS_set('night', v); nt(v); rowOpts('nightRow', NO, v, pickN); rowOpts('nightRow2', NO, v, pickN2); };
+    var pickN2 = function (v) { pickN(v); if (v === 'time') toast('حدد الساعة من «الخلفية والإضاءة»'); };
+    rowOpts('nightRow', NO, l.night, pickN); rowOpts('nightRow2', NO, l.night, pickN2);
     nt(l.night);
     var hrs = function (a) { return a.map(function (h) { return [h, (h > 12 ? h - 12 : h) + (h >= 12 ? ' م' : ' ص')]; }); };
     rowOpts('nightOnRow', hrs([17, 18, 19, 20, 21, 22]), l.nightOn === undefined ? 19 : +l.nightOn, function (v) { LS_set('nightOn', v); });
     rowOpts('nightOffRow', hrs([4, 5, 6, 7, 8]), l.nightOff === undefined ? 6 : +l.nightOff, function (v) { LS_set('nightOff', v); });
+    // سبات الشاشة
+    var md = s.slpMode || (+s.slp ? 'idle' : 'off');
+    var showSlp = function (m) { $('slpMore').style.display = m === 'off' ? 'none' : ''; $('slpWhen').style.display = m === 'idle' || m === 'stop' ? '' : 'none'; };
+    rowOpts('slpModeRow', [['off', 'مطفي'], ['idle', 'إذا ما لمست الشاشة'], ['stop', 'بس إذا السيارة واقفة'], ['manual', 'يدوي']], md, function (v) {
+      setL('slpMode', v); if ((v === 'idle' || v === 'stop') && !+S2().slp) setL('slp', 60); if (v === 'off') setL('slp', 0);
+      showSlp(v); drawScreen();
+      if (v === 'idle') toast('تمام، إذا ما لمست الشاشة تطلع الساعة 😴'); else if (v === 'stop') toast('تطلع الساعة بس إذا وقفت السيارة وما لمست الشاشة 😴'); else if (v === 'manual') toast('شغّلها من «السبات الحين» أو بضغطتين على مكان فاضي'); });
+    rowOpts('slpRow', [[30, 'بعد 30 ثانية'], [60, 'بعد دقيقة'], [180, 'بعد 3 دقايق'], [300, 'بعد 5 دقايق']], +s.slp || 60, function (v) { setL('slp', v); });
+    showSlp(md);
+    rowOpts('slpFaceRow', [['digital', 'رقمية'], ['grad', 'رقمية متدرّجة'], ['wide', 'عريضة'], ['ring', 'دائرية'], ['analog', 'عقارب'], ['thin', 'عقارب بإطار رفيع']], s.slpFace || 'digital', function (v) { setL('slpFace', v); });
+    rowOpts('slpSizeRow', [['s', 'صغيرة'], ['m', 'وسط'], ['l', 'كبيرة']], s.slpSize || 'm', function (v) { setL('slpSize', v); });
+    rowOpts('slpPosRow', [['r', 'يمين'], ['c', 'بالنص'], ['l', 'يسار']], s.slpPos || 'c', function (v) { setL('slpPos', v); });
+    rowOpts('slpClrRow', [['#ffffff', 'أبيض'], ['#f5c86a', 'ذهبي'], ['#cfd8e3', 'فضي'], ['#7ef0c8', 'نعناعي'], ['#6fb8ff', 'أزرق']], s.slpClr || '#ffffff', function (v) { setL('slpClr', v); });
+    rowOpts('slpLogoRow', OO, !!s.slpLogo, function (v) { setL('slpLogo', v); if (v && !localStorage.getItem('L_mzCarLogo') && !localStorage.getItem('JB_logo')) toast('اختر شعار سيارتك من «السيارة والقيادة» ← سيارتي'); });
+    rowOpts('slpDateRow', OO, s.slpDate !== false, function (v) { setL('slpDate', v); });
+    rowOpts('slpBgRow', [['black', 'أسود'], ['theme', 'صورة الواجهة'], ['custom', '🖼️ صورتي']], s.slpBg || 'black', function (v) {
+      if (v === 'custom' && !localStorage.getItem('LS_slpImg')) { $('slpFile').click(); return; } setL('slpBg', v); });
+    rowOpts('slpImgDimRow', [[0.35, 'خفيف'], [0.58, 'وسط'], [0.78, 'قوي']], +s.slpImgDim || 0.58, function (v) { setL('slpImgDim', v); });
+    rowOpts('slpDimRow', [[0.3, 'خافت'], [0.55, 'وسط'], [0.9, 'واضح']], +s.slpDim || 0.55, function (v) { setL('slpDim', v); });
+    var sideW = function (v) { $('slpNoteW').style.display = v === 'note' ? '' : 'none'; $('slpRotW').style.display = v === 'none' || v === 'note' || v === 'pray' ? 'none' : ''; };
+    rowOpts('slpSideRow', [['none', 'بدون'], ['pray', 'مواقيت الصلاة'], ['dua', 'أدعية'], ['hikma', 'حِكم'], ['mathal', 'أمثال'], ['tip', 'نصائح القيادة'], ['mix', 'منوّع'], ['note', 'ملاحظتي']], s.slpSide || 'none', function (v) { setL('slpSide', v); sideW(v); if (v !== 'none' && (S2().slpPos || 'c') === 'c') toast('يطلع تحت الساعة، وإذا حطيت الساعة يمين أو يسار يطلع جنبها'); });
+    sideW(s.slpSide || 'none');
+    var ni = $('slpNote'); ni.value = s.slpNote || ''; ni.oninput = function () { setL('slpNote', ni.value.slice(0, 120)); };
+    rowOpts('slpRotRow', [[30, '30 ثانية'], [60, 'دقيقة'], [120, 'دقيقتين']], +s.slpRot || 60, function (v) { setL('slpRot', v); });
+    rowOpts('slpTapInRow', OO, !!s.slpTapIn, function (v) { setL('slpTapIn', v); if (v) toast('اضغط ضغطتين سريعة على مكان فاضي في الواجهة 😴'); });
+    rowOpts('slpTapOutRow', [['one', 'ضغطة وحدة'], ['two', 'ضغطتين']], s.slpTapOut || 'one', function (v) { setL('slpTapOut', v); });
+    $('slpNow').onclick = function () { ov.classList.remove('show'); setTimeout(function () { window.LS_sleepNow && LS_sleepNow(); }, 200); };
+    rowOpts('swVolRow', OO, !!s.swVol, function (v) { setL('swVol', v); if (v) toast('اسحب فوق وتحت على طرف الشاشة اليمين 🔊'); });
+    rowOpts('swBrRow', OO, !!s.swBr, function (v) { if (v && !hasRun('bright')) { toast('يشتغل في السيارة بعد التحديث'); return; } setL('swBr', v); if (v) toast('اسحب فوق وتحت على طرف الشاشة اليسار 🔆'); });
+    $('edBtn2').onclick = function () { ov.classList.remove('show'); edStart(); };
   }
   /* صورة السبات: نصغّرها عشان ما تثقّل التطبيق */
   $('slpFile').onchange = function () {
