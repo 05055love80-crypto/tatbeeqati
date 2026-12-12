@@ -194,17 +194,40 @@
     if ((s.sbScope || 'all') === 'theme') window.LS_sbScope('theme');
     bal = null; balance();
   };
-  var bal = null;
+  /* الموضع والهوامش فوق تحجيم الواجهة نفسها: ما نمسح تحجيم الواجهة أبد، نضيف حقنا قدّامه بس */
+  var bal = null, mine = null, base = '', ownO = null, ownH = null;
   function balance() {
     var o = sbAll(), x = o.sbX, y = o.sbY, mx = o.sbMX, my = o.sbMY, b = document.body;
     if (!b) return;
-    if (!x && !y && !mx && !my) { if (bal || b.style.transform) { b.style.transform = ''; b.style.transformOrigin = ''; b.style.minHeight = ''; bal = null; } return; }
+    var cur = b.style.transform || '';
+    if (mine === null || cur !== mine) { base = cur; if (mine !== null) { ownO = null; ownH = null; } mine = null; }
+    if (!x && !y && !mx && !my) {
+      if (mine !== null) { b.style.transform = base; if (ownO !== null) b.style.transformOrigin = ownO; if (ownH !== null) b.style.minHeight = ownH; }
+      mine = null; ownO = null; ownH = null; bal = null; return;
+    }
     var w = window.innerWidth || 1024, h = window.innerHeight || 600;
     var sx = Math.max(0.8, (w - 2 * mx) / w), sy = Math.max(0.8, (h - 2 * my) / h);
-    var t = 'translate(' + x + 'px,' + y + 'px)' + ((mx || my) ? ' scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')' : '');
-    if (bal === t) return;
-    b.style.minHeight = '100vh'; b.style.transformOrigin = '50% 50%'; b.style.transform = t; bal = t;
+    var tx = x + (w - w * sx) / 2, ty = y + (h - h * sy) / 2;
+    var t = 'translate(' + tx.toFixed(1) + 'px,' + ty.toFixed(1) + 'px)' + ((mx || my) ? ' scale(' + sx.toFixed(4) + ',' + sy.toFixed(4) + ')' : '');
+    var full = base ? t + ' ' + base : t;
+    if (mine === full) return;
+    if (mine === null) { ownO = b.style.transformOrigin || ''; ownH = b.style.minHeight || ''; }
+    if (!base) { b.style.transformOrigin = '0 0'; b.style.minHeight = '100vh'; }
+    else {
+      var og = ''; try { og = getComputedStyle(b).transformOrigin || ''; } catch (e) {}
+      if (og && !/^0px 0px/.test(og)) b.style.transformOrigin = '0 0';
+    }
+    b.style.transform = full; mine = full; bal = t;
   }
+  /* تصليح: لو انحفظ موضع أو هامش برا الحدود نرجّعه لحدوده */
+  (function fixSaved() {
+    var s = raw(), ch = false;
+    function cl(v, lo, hi) { v = +v || 0; return Math.max(lo, Math.min(hi, v)); }
+    function fx(o) { if (!o) return; ['sbX', 'sbY'].forEach(function (k) { if (k in o) { var v = cl(o[k], -60, 60); if (v !== o[k]) { o[k] = v; ch = true; } } });
+      ['sbM', 'sbMX', 'sbMY'].forEach(function (k) { if (k in o) { var v = cl(o[k], 0, 40); if (v !== o[k]) { o[k] = v; ch = true; } } }); }
+    fx(s); if (s.sbT && typeof s.sbT === 'object') for (var k in s.sbT) fx(s.sbT[k]);
+    if (ch) try { localStorage.setItem('LS_set', JSON.stringify(s)) } catch (e) {}
+  })();
 
   /* تباين الكتابة، وتباعد أزرار الشريط اللي تحت */
   var look = null;
@@ -431,7 +454,9 @@
   window.LS_scrApply = function () { curBr = null; curKeep = null; applyAll(); };
   function start() {
     applyAll();
-    window.addEventListener('resize', function () { bal = null; balance(); });
+    window.addEventListener('resize', function () { setTimeout(balance, 60); });
+    /* لو الواجهة غيّرت تحجيمها (مثل سيارتي) نرجّع الموضع فوقه على طول */
+    try { if (window.MutationObserver && document.body) new MutationObserver(function () { if (document.body.style.transform !== (mine || '') ) balance(); }).observe(document.body, { attributes: true, attributeFilter: ['style'] }); } catch (e) {}
     ['touchstart', 'mousedown', 'keydown', 'wheel'].forEach(function (k) { document.addEventListener(k, poke, { passive: true, capture: true }); });
     document.addEventListener('touchstart', tStart, { passive: true, capture: true });
     document.addEventListener('touchmove', tMove, { passive: false, capture: true });
