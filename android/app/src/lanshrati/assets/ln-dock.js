@@ -3,7 +3,9 @@
   if (window.__lnDock) return; window.__lnDock = 1;
   var home = location.pathname.indexOf('/o/') >= 0 ? '../../index.html#pick' : 'index.html#pick';
   var LOGO = '<svg viewBox="0 0 200 200" width="26" height="26"><defs><linearGradient id="lnG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#8e44ff"/></linearGradient></defs><rect x="44" y="44" width="112" height="112" rx="26" transform="rotate(45 100 100)" fill="url(#lnG)"/><path d="M66 100 A34 34 0 0 0 134 100" fill="none" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="100" cy="74" r="10" fill="#fff"/></svg>';
-  function go(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (typeof openThemes === 'function') { openThemes(); return; } location.href = home; }
+  /* زر «لانشراتي» يفتح الإعدادات على طول (والواجهات داخلها بضغطة) */
+  var setUrl = location.pathname.indexOf('/o/') >= 0 ? '../../index.html#set' : 'index.html#set';
+  function go(e) { if (e) { e.preventDefault(); e.stopPropagation(); } if (location.pathname.indexOf('/o/') < 0 && /(^|\/)index\.html$/.test(location.pathname) && typeof openSet === 'function') { try { var t = document.getElementById('themeOv'); if (t) t.classList.remove('show'); } catch (x) {} openSet(); return; } location.href = setUrl; }
   function items(el) { return [].filter.call(el.children, function (c) { return c.tagName === 'BUTTON' || c.tagName === 'A' || c.getAttribute('onclick') || (c.dataset && (c.dataset.go || c.dataset.pg || c.dataset.dock !== undefined)); }); }
   function findDock() {
     var m = document.querySelector('#screen .dock'); if (m && m.offsetParent !== null && items(m).length) return m;
@@ -326,41 +328,19 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(start, 600); }); else setTimeout(start, 600);
 })();
 
-/* أيقونة لانشراتي العائمة: دايم ظاهرة في كل الواجهات، تفتح الإعدادات أو الواجهات، وتقدر تسحبها لأي مكان • برمجة أبو نواف */
+/* أيقونة لانشراتي العائمة: دايم ظاهرة في كل الواجهات، تفتح الإعدادات على طول، وتقدر تسحبها لأي مكان • برمجة أبو نواف */
 (function () {
   if (window.__lnFab) return; window.__lnFab = 1;
   var inPage = location.pathname.indexOf('/o/') >= 0, root = inPage ? '../../' : '';
   var isIndex = !inPage && /(^|\/)index\.html$/.test(location.pathname);
-  function en() { return document.documentElement.classList.contains('i18n-en'); }
   function pos() { try { return JSON.parse(localStorage.getItem('L_fabPos') || 'null'); } catch (e) { return null; } }
   function openSettings() { if (isIndex && typeof openSet === 'function') { try { var t = document.getElementById('themeOv'); if (t) t.classList.remove('show'); } catch (e) {} openSet(); return; } location.href = root + 'index.html#set'; }
-  function openThemesNow() { if (isIndex && typeof openThemes === 'function') { openThemes(); return; } location.href = root + 'index.html#pick'; }
-  var fab, menu;
+  var fab;
   function place() {
-    var p = pos(), W = innerWidth, H = innerHeight, s = 52;
+    var p = pos(), W = innerWidth, H = innerHeight, sz = 52;
     var x = p ? p.x * W : 12, y = p ? p.y * H : 12;
-    x = Math.max(4, Math.min(W - s - 4, x)); y = Math.max(4, Math.min(H - s - 4, y));
+    x = Math.max(4, Math.min(W - sz - 4, x)); y = Math.max(4, Math.min(H - sz - 4, y));
     fab.style.left = x + 'px'; fab.style.top = y + 'px';
-    if (menu) { menu.style.left = Math.min(W - 230, x) + 'px'; menu.style.top = (y + s + 8 > H - 130 ? Math.max(4, y - 128) : y + s + 8) + 'px'; }
-  }
-  function hideMenu() { if (menu) menu.style.display = 'none'; }
-  function showMenu() {
-    if (!menu) {
-      menu = document.createElement('div'); menu.id = 'lnFabMenu';
-      menu.style.cssText = 'position:fixed;z-index:2147483009;display:none;flex-direction:column;gap:8px;width:220px;padding:10px;border-radius:18px;background:rgba(10,16,28,.95);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 30px rgba(0,0,0,.45);direction:rtl;font:700 18px sans-serif';
-      var bs = 'display:flex;align-items:center;gap:10px;height:52px;border:0;border-radius:14px;padding:0 14px;color:#fff;font:inherit;text-align:start;background:rgba(255,255,255,.1)';
-      [['⚙️', 'الإعدادات', 'Settings', openSettings], ['🎨', 'الواجهات', 'Themes', openThemesNow]].forEach(function (r) {
-        var b = document.createElement('button'); b.style.cssText = bs;
-        b.innerHTML = '<span style="font-size:22px">' + r[0] + '</span><span></span>'; b.lastChild.textContent = en() ? r[2] : r[1];
-        b.onclick = function (e) { e.stopPropagation(); hideMenu(); r[3](); };
-        menu.appendChild(b);
-      });
-      ['click', 'pointerdown', 'pointerup', 'touchstart', 'touchend'].forEach(function (t) { menu.addEventListener(t, function (e) { e.stopPropagation(); }); });
-      document.documentElement.appendChild(menu);
-      document.addEventListener('pointerdown', function (e) { if (menu.style.display !== 'none' && e.target !== fab && !fab.contains(e.target)) hideMenu(); }, true);
-    }
-    menu.style.display = menu.style.display === 'flex' ? 'none' : 'flex'; place();
-    clearTimeout(menu._t); menu._t = setTimeout(hideMenu, 8000);
   }
   function busy() {
     if (window.ED || document.getElementById('lsSleep')) return true;
@@ -378,18 +358,18 @@
     fab.addEventListener('pointerdown', function (e) { e.stopPropagation(); d = { x: e.clientX, y: e.clientY, l: parseFloat(fab.style.left), t: parseFloat(fab.style.top), m: false }; try { fab.setPointerCapture(e.pointerId); } catch (x) {} }, true);
     fab.addEventListener('pointermove', function (e) {
       if (!d) return; var dx = e.clientX - d.x, dy = e.clientY - d.y;
-      if (!d.m && Math.abs(dx) + Math.abs(dy) < 12) return; d.m = true; hideMenu();
+      if (!d.m && Math.abs(dx) + Math.abs(dy) < 12) return; d.m = true;
       fab.style.left = (d.l + dx) + 'px'; fab.style.top = (d.t + dy) + 'px';
     }, true);
     fab.addEventListener('pointerup', function (e) {
       e.stopPropagation(); if (!d) return; var moved = d.m; d = null;
       if (moved) { try { localStorage.setItem('L_fabPos', JSON.stringify({ x: parseFloat(fab.style.left) / innerWidth, y: parseFloat(fab.style.top) / innerHeight })); } catch (x) {} place(); return; }
-      showMenu();
+      openSettings();
     }, true);
     ['click', 'touchstart', 'touchend', 'mousedown'].forEach(function (t) { fab.addEventListener(t, function (e) { e.stopPropagation(); }); });
     document.documentElement.appendChild(fab);
     place(); addEventListener('resize', place);
-    setInterval(function () { var h = busy(); fab.style.display = h ? 'none' : 'flex'; if (h) hideMenu(); }, 500);
+    setInterval(function () { fab.style.display = busy() ? 'none' : 'flex'; }, 500);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(make, 800); }); else setTimeout(make, 800);
 })();
