@@ -1434,6 +1434,7 @@ function doUpd(){
   $('updBar').classList.remove('show');
   if(!APP){toast('التحديث يشتغل في السيارة');return}
   if(!Android.canInstall()){toast('اسمح للانشراتي بتثبيت التحديثات، وارجع اضغط «حدّث» مرة ثانية');Android.allowInstall();return}
+  if(window.RUN&&RUN.updNow){RUN.updNow();return}
   if(Android.installApk(APK,'lanshrati.apk'))toast('يتحمّل التحديث v'+NEWV+'… أول ما يخلص اضغط «تحديث»');
 }
 function checkUpd(manual){
@@ -1455,7 +1456,7 @@ function checkUpd(manual){
 $('updChk').onclick=()=>checkUpd(true);
 $('updGo').onclick=doUpd;
 $('updLater').onclick=()=>{st.set('skipV',NEWV);$('updBar').classList.remove('show')};
-if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),90e3);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
+if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),90e3);setInterval(()=>{if(Date.now()-st.get('updAt',0)>30*60e3)checkUpd(false)},600e3)}
 /* ===== الاشتراك: واجهتين مجانية دايمًا، والباقي 30 ريال في السنة (بدون فترة تجريبية) ===== */
 const TRIAL_DAYS=3,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://tatbeeqati-app.pages.dev/buy.html',MAIL='05055love80@gmail.com';
 const DEVID=APP&&Android.deviceId?Android.deviceId():'TESTSCREEN';

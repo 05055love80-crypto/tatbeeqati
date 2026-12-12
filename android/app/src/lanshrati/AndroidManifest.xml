@@ -4,6 +4,8 @@
     <!-- التطبيقات المفتوحة بالخلفية: يعرف آخر التطبيقات ويقفلها -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.KILL_BACKGROUND_PROCESSES" />
+    <!-- أندرويد 12 وفوق: لانشراتي يحدّث نفسه بدون ضغطة «تثبيت» إذا النظام يسمح -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <application>
         <activity android:name="sa.abunawaf.shell.MainActivity" android:exported="true">
             <!-- لانشراتي واجهة قيادة: الصورة (الفيديو) تتوقف لحالها والسيارة ماشية، فيسمح له نظام السيارة يشتغل على D -->

@@ -450,6 +450,38 @@
     t1 = now; p1 = { x: p.clientX, y: p.clientY };
   }
 
+  /* التحديث التلقائي: الأندرويد يطلب ضغطة «تثبيت»، فنطلعها والسيارة واقفة بس */
+  var updW = 0;
+  window.LS_updAsk = function (ver) {
+    if (updW) return;
+    var tick = function () {
+      if (speed() < 3 && !document.getElementById('lsSleep')) {
+        clearInterval(updW); updW = 0;
+        var en = document.documentElement.classList.contains('i18n-en');
+        showHud(en ? '⬆️ Lanshrati update v' + ver + ' is ready, tap «Install»' : '⬆️ تحديث لانشراتي v' + ver + ' جاهز، اضغط «تثبيت»');
+        setTimeout(function () { try { window.RUN && RUN.updGo(); } catch (e) {} }, 1500);
+      }
+    };
+    updW = setInterval(tick, 20000); tick();
+  };
+  /* أول مرة بس: لازم إذن «تثبيت التحديثات» */
+  window.LS_updPerm = function (ver) {
+    var k = 'LS_updPermAt'; if (Date.now() - (+localStorage.getItem(k) || 0) < 24 * 3600e3 || !document.body) return;
+    try { localStorage.setItem(k, Date.now()); } catch (e) {}
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:2147483006;background:rgba(10,16,28,.92);color:#fff;font:700 17px sans-serif;padding:12px 16px;border-radius:16px;direction:rtl;display:flex;gap:10px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.4)';
+    var en = document.documentElement.classList.contains('i18n-en'), vv = String(ver).replace(/[^0-9.]/g, '');
+    d.innerHTML = '<span>' + (en ? '⬆️ Lanshrati update v' + vv + '. Allow it once to install updates by itself' : '⬆️ فيه تحديث للانشراتي v' + vv + '. اسمح له مرة وحدة يثبّت التحديثات لحاله') + '</span>';
+    var b = document.createElement('button'); b.textContent = en ? 'Allow' : 'اسمح';
+    b.style.cssText = 'font:inherit;border:0;border-radius:10px;padding:8px 14px;background:#2f8cff;color:#fff';
+    var x = document.createElement('button'); x.textContent = en ? 'Later' : 'بعدين';
+    x.style.cssText = 'font:inherit;border:0;border-radius:10px;padding:8px 12px;background:rgba(255,255,255,.15);color:#fff';
+    b.onclick = function () { d.remove(); try { Android.allowInstall(); } catch (e) {} };
+    x.onclick = function () { d.remove(); };
+    d.appendChild(b); d.appendChild(x); document.body.appendChild(d);
+    setTimeout(function () { if (d.parentNode) d.remove(); }, 30000);
+  };
+
   function applyAll() { balance(); looks(); light(); }
   window.LS_scrApply = function () { curBr = null; curKeep = null; applyAll(); };
   function start() {
