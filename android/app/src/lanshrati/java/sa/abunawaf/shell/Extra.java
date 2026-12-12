@@ -57,6 +57,29 @@ public class Extra {
         final Activity a;
         Js(Activity a) { this.a = a; }
 
+        /** سطوع الشاشة داخل لانشراتي (من الإعدادات أو السحب على يسار الشاشة): -1 يعني سطوع الجهاز */
+        @JavascriptInterface
+        public void bright(final float v) {
+            a.runOnUiThread(new Runnable() { public void run() {
+                try {
+                    android.view.WindowManager.LayoutParams lp = a.getWindow().getAttributes();
+                    lp.screenBrightness = v < 0 ? -1f : Math.max(0.02f, Math.min(1f, v));
+                    a.getWindow().setAttributes(lp);
+                } catch (Throwable ignored) {}
+            } });
+        }
+
+        /** خلّ الشاشة منوّرة دايم وهي على لانشراتي */
+        @JavascriptInterface
+        public void keepOn(final boolean on) {
+            a.runOnUiThread(new Runnable() { public void run() {
+                try {
+                    if (on) a.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                    else a.getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                } catch (Throwable ignored) {}
+            } });
+        }
+
         @JavascriptInterface
         public boolean hasAccess() {
             try {
