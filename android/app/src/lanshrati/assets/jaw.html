@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* الوضع الخفيف لشاشات السيارات الضعيفة (من الإعدادات: تلقائي / شغّال / مطفي) */(function(){try{var v=localStorage.getItem('lite'),a=localStorage.getItem('L_liteAuto');if(v==='1'||(v===null&&a==='1'))document.documentElement.classList.add('lite')}catch(e){}})()</script>
+<style>html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <meta charset="utf-8">
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -331,12 +333,13 @@ function layer(t,o,h,y,a){
 }
 
 let last=performance.now(),lastRun=performance.now(),loopId=0;
+/* الوضع الخفيف: السما ترتسم أبطأ (حوالي 7 مرات بالثانية) */const LITEJ=document.documentElement.classList.contains('lite');
 /* السما ترتسم 30 مرة بالثانية بس (أخف على الشاشة)، وأي خطأ ما يوقف الرسم */
 function frame(now){
   const my=++loopId;lastRun=performance.now();
   requestAnimationFrame(t=>{if(my===loopId)frame(t)});
   now=now||performance.now();
-  if(now-last<66||window.BUSY)return;
+  if(now-last<(LITEJ?150:66)||window.BUSY)return;
   try{drawSky(now)}catch(e){try{cx.globalAlpha=1;cx.globalCompositeOperation='source-over';cx.filter='none'}catch(x){}last=now}
 }
 /* الحارس: لو وقف الرسم أكثر من 3 ثواني يرجّعه */

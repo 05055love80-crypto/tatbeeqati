@@ -1487,7 +1487,7 @@ function ytSearch(q){const music=typeof VER!=='undefined'&&VER.k==='music';const
 function runCmd(t){const n=norm(t);
   if(/(كم|وش) (الساعه|الوقت)|الساعه كم|الوقت كم/.test(n)){const d=new Date();let h=d.getHours();const p=h<12?'الصبح':h<17?'الظهر':h<19?'العصر':'بالليل';h=h%12||12;say('الساعة '+h+':'+String(d.getMinutes()).padStart(2,'0')+' '+p);return}
   if(/طقس|الجو|الحراره|درجه الحراره/.test(n)&&!/مكينه|محرك/.test(n)){say('الجو في '+$('wxC').textContent+' '+$('wxT').textContent.replace('°',' درجة')+'، '+($('wxD').textContent.split('•')[0]||'').trim());return}
-  if(/مكينه|محرك|بنزين كم|كم البنزين/.test(n)&&OBD.on){say('حرارة المكينة '+(OBD.t??'—')+' درجة، والبنزين '+(OBD.f??'—')+' بالمية');return}
+  if(/مكينه|محرك|بنزين كم|كم البنزين/.test(n)&&OBD.on){say('حرارة المكينة '+(OBD.t!=null?OBD.t:'—')+' درجة، والبنزين '+(OBD.f!=null?OBD.f:'—')+' بالمية');return}
   if(/مؤقت|منبه بعد|ذكرني بعد|نبهني بعد/.test(n)){const m=mins(n);if(m>0){tmSet(m*60);tmStart();say('شغّلت مؤقت '+(m===1?'دقيقة':m===2?'دقيقتين':m<=10?m+' دقايق':m+' دقيقة')+' ⏱️')}else{openTools('timer');say('كم دقيقة تبي المؤقت؟')}return}
   if(/(ارفع|علي|زود|عل) (الصوت|صوت)|الصوت (اعلي|ارفع)/.test(n)){if(window.Native&&Native.vol){Native.vol(1);setTimeout(()=>Native.vol(1),250);setTimeout(()=>Native.vol(1),500)}bub('🔊 رفعت الصوت');return}
   if(/(وطي|وط|نزل|خفض|اخفض|قلل|طفي) (الصوت|صوت)|الصوت (اوطي|انزل)/.test(n)){if(window.Native&&Native.vol){Native.vol(-1);setTimeout(()=>Native.vol(-1),250);setTimeout(()=>Native.vol(-1),500)}bub('🔉 وطّيت الصوت');return}
@@ -1607,7 +1607,7 @@ const opid=(r,c)=>{const i=r.indexOf('41'+c);if(i<0)return null;const v=parseInt
 function obdSt(t){$('obdSt').textContent=t}
 function obdShow(){const e=$('stObd');e.hidden=!OBD.on;if(!OBD.on)return;
   const hot=OBD.t!=null&&OBD.t>=105;
-  $('stObdN').innerHTML='<span class="obd"><span class="'+(hot?'hot':'')+'">🌡️'+(OBD.t??'--')+'°</span><span class="'+(OBD.f!=null&&OBD.f<=12?'hot':'')+'">⛽'+(OBD.f??'--')+'%</span>'+(OBD.v?'<span>🔋'+OBD.v+'</span>':'')+'</span>'}
+  $('stObdN').innerHTML='<span class="obd"><span class="'+(hot?'hot':'')+'">🌡️'+(OBD.t!=null?OBD.t:'--')+'°</span><span class="'+(OBD.f!=null&&OBD.f<=12?'hot':'')+'">⛽'+(OBD.f!=null?OBD.f:'--')+'%</span>'+(OBD.v?'<span>🔋'+OBD.v+'</span>':'')+'</span>'}
 window.onObdConn=async(ok,msg)=>{if(!ok){OBD.on=false;obdSt('❌ '+msg);obdShow();return}
   obdSt('🔄 متصل بـ '+msg+' — أكلم السيارة…');
   for(const c of ['ATZ','ATE0','ATL0','ATS0','ATH0','ATSP0'])await ocmd(c,c==='ATZ'?4000:2500);

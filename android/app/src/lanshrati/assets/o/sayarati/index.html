@@ -1254,7 +1254,7 @@ function autoBlackCheck(){
 setInterval(autoBlackCheck,10000);
 function fsStep(d){let i=FSZ.indexOf(S.fs);if(i<0)i=2;i=Math.max(0,Math.min(FSZ.length-1,i+d));setOpt('fs',FSZ[i]);toast('حجم الخط: '+FSN[i])}
 function dkStep(d){let i=DKS.indexOf(S.dkS);if(i<0)i=2;i=Math.max(0,Math.min(DKS.length-1,i+d));setOpt('dkS',DKS[i]);toast(['صغير جداً','صغير','وسط','كبير','كبير جداً'][i])}
-function resetAll(){const k=S.stSec;S=Object.assign({},DEF,{stSec:k});save();applyAll();toast('رجعت الإعدادات مثل أول')}
+function resetAll(){const k=S.stSec;S=Object.assign({},DEF,{stSec:k,ed:{}});save();applyAll();toast('رجعت الإعدادات مثل أول')}
 
 /* ══════ بناء الواجهة ══════ */
 function buildUI(){
@@ -1766,8 +1766,9 @@ function edCards(){
     seen[k]=(seen[k]||0)+1;if(seen[k]>1)k+=seen[k];
     e.dataset.ek=k;e.classList.toggle('leaf',!e.children.length||e.classList.contains('x-time'));return e});
 }
-function edC(){return S.ed[S.layout]=S.ed[S.layout]||{}}
+function edC(){if(!S.ed||typeof S.ed!=='object')S.ed={};return S.ed[S.layout]=S.ed[S.layout]||{}}
 function edApply(){
+  if(!S.ed||typeof S.ed!=='object')S.ed={};
   const cfg=S.ed[S.layout]||{};
   $$('.pg[data-pg=home] [data-ek]').forEach(e=>{delete e.dataset.ek;delete e.dataset.eh;e.style.removeProperty('--es');e.style.removeProperty('--ytc')});
   edCards().forEach(e=>{const k=e.dataset.ek,c=cfg[k]||{};
@@ -1811,7 +1812,7 @@ function edStep(k,d){
 function edHide(k){const c=edC()[k]=edC()[k]||{};c.h=!c.h;save();edApply();edDraw()}
 function edOn(){if(ED)return;if(cur!=='home')go('home');ED=true;document.body.classList.add('edit');edApply();try{syncYT()}catch(e){};setTimeout(edDraw,60)}
 function edDone(){ED=false;document.body.classList.remove('edit');$('edLayer').innerHTML='';save();try{syncYT()}catch(e){};toast('تم حفظ شكل الشاشة ✓')}
-function edReset(){delete S.ed[S.layout];S.dkS=1;document.documentElement.style.setProperty('--dk',1);save();edApply();edDraw();toast('رجع شكل هذي الواجهة مثل أول')}
+function edReset(){if(S.ed)delete S.ed[S.layout];S.dkS=1;document.documentElement.style.setProperty('--dk',1);save();edApply();edDraw();toast('رجع شكل هذي الواجهة مثل أول')}
 (function(){
   let t=null,sx=0,sy=0,drag=null;
   const home=()=>document.querySelector('.pg[data-pg=home]');

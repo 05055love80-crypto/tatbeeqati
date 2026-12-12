@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<script>/* الوضع الخفيف لشاشات السيارات الضعيفة (من الإعدادات: تلقائي / شغّال / مطفي) */(function(){try{var v=localStorage.getItem('lite'),a=localStorage.getItem('L_liteAuto');if(v==='1'||(v===null&&a==='1'))document.documentElement.classList.add('lite')}catch(e){}})()</script>
+<style>html.lite *,html.lite *:before,html.lite *:after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}</style>
 <meta charset="utf-8">
 <script src="i18n.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -194,7 +196,7 @@
 /* ===== الواجهات الاحترافية المتحركة ===== */
 @font-face{font-family:ReadexF;src:url(o/sayarati/fonts/readex.ttf);font-weight:160 700}
 .lpTw{position:absolute;border-radius:50%;background:#fff;opacity:.5;animation:lpTw 4s ease-in-out infinite}
-@keyframes lpTw{0%,100%{opacity:.2}50%{opacity:.95}} /* أخف: 14 نجمة بس ترمش والباقي ثابتة (كل نجمة ترمش كانت طبقة رسم لحالها وتثقّل الشاشة) */ .lpTw:nth-of-type(n+15){animation:none;opacity:.55}
+@keyframes lpTw{0%,100%{opacity:.2}50%{opacity:.95}} /* أخف: 14 نجمة بس ترمش والباقي ثابتة (كل نجمة ترمش كانت طبقة رسم لحالها وتثقّل الشاشة) */ .lpTw:nth-of-type(n+9){animation:none;opacity:.55}
 .lpEarth{position:absolute;left:-288px;top:330px;width:1600px;height:1600px;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(150,210,255,.55),0 0 30px 6px rgba(90,170,255,.55),0 0 120px 30px rgba(60,140,255,.28)}
 .lpTex,.lpLit{position:absolute;top:0;right:0;bottom:0;left:0;background:url(o/fakhama/earth.webp) 0 -880px/auto 2600px repeat-x;animation:lpSp 300s steps(1500) infinite}
 .lpTex{filter:saturate(1.15) brightness(1.1)}
@@ -214,7 +216,7 @@
 .lpStreaks{position:absolute;top:0;right:0;bottom:0;left:0;overflow:hidden;-webkit-mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%);mask-image:radial-gradient(ellipse 70% 60% at 50% 45%,transparent 30%,#000 75%)}
 .lpStreaks b{position:absolute;left:50%;top:45%;width:0;height:0}
 .lpStreaks i{position:absolute;left:0;top:-1px;width:180px;height:2px;border-radius:2px;transform-origin:0 50%;opacity:0;animation:lpZm linear infinite}
-.lpStreaks b:nth-of-type(n+11){display:none} @keyframes lpZm{0%{opacity:0;transform:translateX(40px) scaleX(.06)}20%{opacity:.55}100%{opacity:0;transform:translateX(620px) scaleX(1)}}
+.lpStreaks b:nth-of-type(n+8){display:none} @keyframes lpZm{0%{opacity:0;transform:translateX(40px) scaleX(.06)}20%{opacity:.55}100%{opacity:0;transform:translateX(620px) scaleX(1)}}
 .lpSweep{position:absolute;top:0;right:0;bottom:0;left:0;border-radius:50%;background:conic-gradient(from 225deg,transparent 0deg,transparent 200deg,rgba(255,90,110,.55) 260deg,transparent 262deg);-webkit-mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);mask:radial-gradient(circle,transparent 176px,#000 177px,#000 196px,transparent 197px);animation:lpSw 6s ease-in-out infinite;opacity:.8}
 @keyframes lpSw{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
 .lpBlob{position:absolute;border-radius:50%;filter:blur(60px);opacity:.95;will-change:transform}
@@ -227,6 +229,13 @@
 @keyframes lpM3{to{transform:translate(-200px,-120px) scale(1.2)}}
 </style>
 <style>/* وضوح ودقة مثل فخامة */#screen{filter:contrast(1.07) saturate(1.1)}</style>
+<style>/* الوضع الخفيف: نفس الواجهات والمميزات، بس الحركات الثقيلة توقف أو تبطّئ */
+html.lite #screen{filter:none}
+html.lite .lpTw,html.lite .lpBlob,html.lite .lpCloud,html.lite .lpSweep{animation:none!important}
+html.lite .lpTex,html.lite .lpLit{animation-duration:900s!important}
+html.lite .lpStreaks b:nth-of-type(n+5){display:none}
+html.lite .lpBlob{will-change:auto}
+</style>
 </head>
 <body>
 <div id="stage"><div id="screen"></div><div id="edL"></div></div>
@@ -314,6 +323,7 @@
   <p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div>
   <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
   <input type="file" id="bkFile" accept=".json,application/json" hidden>
+  <p class="l">⚡ الوضع الخفيف (للشاشات الضعيفة)</p><div class="row" id="liteRow"></div><div id="liteMsg" style="font-size:14px;opacity:.75;margin:-4px 0 8px">يخفّف الحركات عشان الشاشة تصير أسرع، وكل المميزات باقية.</div>
   <p class="l">⬆️ التحديثات</p><div class="row" id="updRow"></div>
   <div class="row"><button id="updChk">🔄 تحقق من التحديث</button></div><div id="updMsg" style="font-size:14px;opacity:.85;margin:-4px 0 8px"></div>
   <p class="l">التطبيقات اللي تحت</p><div style="opacity:.75;font-size:14px">اضغط مطوّل على أي زر تحت وتقدر تبدّله بأي تطبيق في الشاشة.</div>
@@ -1319,6 +1329,7 @@ function openSet(){ytAppRowDraw();try{window.MZ_drawSet&&MZ_drawSet(rowOpts)}cat
   rowOpts('ytwRow',[['s','صغير'],['m','وسط'],['l','كبير']],st.get('ytw','m'),v=>{st.set('ytw',v);layoutApply()});
   rowOpts('czRow',[['s','صغيرة'],['m','وسط'],['l','كبيرة']],st.get('cz','m'),v=>{st.set('cz',v);layoutApply()});
   drawWpGrid();rowOpts('wpDimRow',[[0,'واضحة جدًا'],[.1,'واضحة'],[.3,'هادية']],st.get('wpDim',.1),v=>{st.set('wpDim',v);render()});
+  rowOpts('liteRow',[['a','تلقائي'],['1','شغّال'],['0','مطفي']],liteGet(),v=>{liteSet(v);toast(v==='1'?'تم ✅ الوضع الخفيف شغّال':v==='0'?'تم ✅ رجعت كل الحركات':'تم ✅ يشتغل لحاله إذا الشاشة بطيئة')});
   rowOpts('updRow',[[true,'تلقائي'],[false,'يدوي']],st.get('autoUpd',true),v=>{st.set('autoUpd',v);if(v)checkUpd(false)});
   $('updMsg').textContent='نسختك الحالية: v'+VER;
   [['fPrayRow','pray'],['fAdhanRow','adhan'],['fDuaRow','dua'],['fResRow','resume']].forEach(([id,k])=>rowOpts(id,[[true,'شغّال'],[false,'مطفي']],FEAT(k),v=>{st.set('f_'+k,v);if(k==='pray')prayPaint()}));
@@ -1345,6 +1356,11 @@ function checkUpd(manual){
   const m=$('updMsg');if(manual&&m)m.textContent='جاري التحقق…';
   fetch(REL+'?t='+Date.now()).then(r=>r.json()).then(j=>{
     const L=(j.tag_name||'').replace(/^v/,'');st.set('updAt',Date.now());
+    if(L&&newer(L,VER)&&APP&&Android.srcHash&&Android.httpGet){
+      /* الإصدار الجديد ممكن يكون لتطبيق ثاني: نقارن بصمة لانشراتي نفسه، وإذا ما تغيّرت ما نطلع تنبيه */
+      try{const vj=JSON.parse(Android.httpGet('https://github.com/05055love80-crypto/tatbeeqati/releases/latest/download/versions.json')||'{}'),me=vj[String(Android.apkName?Android.apkName():'lanshrati').replace(/\.apk$/,'')||'lanshrati'];
+        if(me&&me.hash&&me.hash===Android.srcHash()){if(m)m.textContent='✅ عندك آخر نسخة v'+VER;return}}catch(e){}
+    }
     if(L&&newer(L,VER)){NEWV=L;
       if(m)m.innerHTML='فيه نسخة جديدة v'+L+' (نسختك v'+VER+') <button id="updNow" style="margin-inline-start:8px;font:inherit;font-weight:700;border:0;border-radius:10px;padding:7px 12px;background:#2f8cff;color:#fff">⬇️ حدّث الحين</button>';
       const b=$('updNow');if(b)b.onclick=doUpd;
@@ -1355,7 +1371,7 @@ function checkUpd(manual){
 $('updChk').onclick=()=>checkUpd(true);
 $('updGo').onclick=doUpd;
 $('updLater').onclick=()=>{st.set('skipV',NEWV);$('updBar').classList.remove('show')};
-if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),4000);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
+if(st.get('autoUpd',true)){setTimeout(()=>checkUpd(false),90e3);setInterval(()=>{if(Date.now()-st.get('updAt',0)>6*3600e3)checkUpd(false)},600e3)}
 /* ===== الاشتراك: واجهتين مجانية دايمًا، والباقي 30 ريال في السنة (بدون فترة تجريبية) ===== */
 const TRIAL_DAYS=3,API='https://tatbeeqati-app.pages.dev/api/activate',PAY='https://tatbeeqati-app.pages.dev/buy.html',MAIL='05055love80@gmail.com';
 const DEVID=APP&&Android.deviceId?Android.deviceId():'TESTSCREEN';
@@ -1554,6 +1570,23 @@ if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
  window.__moonRedraw=()=>{lastP=null;document.querySelectorAll('canvas[data-moon]').forEach(c=>c.dataset.p='');tick()};
  setInterval(tick,1500);
 })();
+</script>
+<script>
+/* الوضع الخفيف: تلقائي = نقيس سرعة الشاشة مرتين، وإذا كانت بطيئة نشغّله لحاله */
+function liteGet(){try{const v=localStorage.getItem('lite');return v==='1'||v==='0'?v:'a'}catch(e){return 'a'}}
+function liteOn(){try{const v=localStorage.getItem('lite');return v==='1'||(v===null&&localStorage.getItem('L_liteAuto')==='1')}catch(e){return false}}
+function liteSet(v){try{if(v==='a')localStorage.removeItem('lite');else localStorage.setItem('lite',v)}catch(e){}document.documentElement.classList.toggle('lite',liteOn())}
+(function(){let slow=0;
+  function measure(){if(liteGet()!=='a'||liteOn())return;if(document.hidden){setTimeout(measure,30e3);return}
+    let n=0,t0=0,prev=0,gap=false;
+    function f(t){if(!t0){t0=prev=t}else{if(t-prev>1000)gap=true;prev=t}n++;
+      if(t-t0<3000){requestAnimationFrame(f);return}
+      if(gap||document.hidden){setTimeout(measure,30e3);return}
+      const fps=(n-1)*1000/(t-t0);
+      if(fps<40){slow++;if(slow>=2){try{localStorage.setItem('L_liteAuto','1')}catch(e){}liteSet('a');toast('شغّلت الوضع الخفيف لأن الشاشة بطيئة شوي، وتقدر تغيّره من الإعدادات')}else setTimeout(measure,60e3)}
+    }
+    requestAnimationFrame(f)}
+  setTimeout(measure,10e3)})();
 </script>
 </body>
 </html>
