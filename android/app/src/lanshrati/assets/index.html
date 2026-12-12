@@ -287,52 +287,115 @@ html.lite .lpBlob{will-change:auto}
   <div id="ytOld"><p class="l">آخر المقاطع</p><div class="list" id="ytHist"></div></div></div></div>
 <div class="ov" id="radioOv"><h2>محطات الراديو <button data-close="radioOv">✕</button></h2><div class="body"><div class="list" id="radioList"></div></div></div>
 <div class="ov" id="appsOv"><h2><span id="appsTitle">كل التطبيقات</span> <button data-close="appsOv">✕</button></h2><input id="appsS" placeholder="ابحث…"><div class="body"><div class="grid" id="appsGrid"></div></div></div>
-<div class="ov" id="setOv"><h2>الإعدادات <button data-close="setOv">✕</button></h2><div class="body">
-  <button class="big" id="mzInvBtn" style="background:#f5b83d;color:#3a2600;margin:0 0 12px">🎁 ادعُ صاحبك وخذ شهر مجاني</button>
-  <p class="l">🌐 Language · اللغة</p><div class="row" id="langRow" translate="no"></div>
-  <p class="l">▶️ تطبيق اليوتيوب (اضغط مطوّل على أي واحد عشان تشيله)</p><div class="row" id="ytAppRow"></div>
-  <p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div>
-  <p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div>
-  <p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
-  <p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div>
-  <button class="big" id="edBtn" style="margin:4px 0 10px">✏️ عدّل الواجهة: حرّك وكبّر وصغّر أي شي في الشاشة</button>
-  <p class="l">📐 مكان اليوتيوب</p><div class="row" id="flipRow"></div>
-  <p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div>
-  <p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div>
-  <p class="l">⏭️ تخطّي إعلانات يوتيوب</p><div class="row" id="adRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">يشتغل في كل الواجهات من الصفحة الجاية في يوتيوب. استخدامه على مسؤوليتك.</div>
-  <p class="l" id="wpTitle">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div>
-  <input type="file" id="wpFile" accept="image/*" hidden>
-  <p class="l">وضوح الخلفية</p><div class="row" id="wpDimRow"></div>
-  <p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div>
-  <p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div>
-  <p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div>
-  <p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div>
-  <p class="l">🕌 مواقيت الصلاة في الواجهة</p><div class="row" id="fPrayRow"></div>
-  <p class="l">🔔 تنبيه الأذان (نغمة خفيفة قبل بعشر دقايق ووقت الأذان)</p><div class="row" id="fAdhanRow"></div>
-  <p class="l">🤲 زر دعاء السفر (يطلع إذا مشيت أكثر من 20 كم)</p><div class="row" id="fDuaRow"></div><div class="row"><button id="duaNow">🤲 اعرض دعاء السفر الحين</button></div>
-  <p class="l">▶️ يكمل من وين وقفت (يوتيوب أو الراديو أول ما تشتغل السيارة)</p><div class="row" id="fResRow"></div>
-  <p class="l" style="font-size:18px;margin-top:14px">🚗 ميزات السواقة</p>
-  <p class="l">⏱️ عداد السرعة على الشاشة</p><div class="row" id="mzSpdRow"></div>
-  <p class="l">🔔 صوت إذا تعدّيت حد السرعة</p><div class="row" id="mzBeepRow"></div>
-  <p class="l">📷 تنبيه ساهر (صوت قبل كاميرات السرعة)</p><div class="row" id="mzSaherRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">الكاميرات من خريطة OpenStreetMap، وممكن ما تكون كلها موجودة. يحتاج نت.</div>
-  <p class="l">🔧 بيانات فحص سيارتي في الواجهة (الحرارة والدورات والأعطال)</p><div class="row" id="mzObdRow"></div><div style="font-size:13px;opacity:.75;margin:-8px 0 12px">افتح تطبيق «فحص سيارتي» واربط القطعة، وبعدها ارجع للانشراتي والقراءات تطلع في المربع.</div><div class="row"><button id="mzCarShow">🚗 صفحة سيارتي (كل القراءات مع صورة سيارتك وشعارها)</button></div>
-  <p class="l">🅿️ وين وقفت سيارتي (يحفظ المكان لحاله إذا وقفت)</p><div class="row" id="mzParkRow"></div><div class="row"><button id="mzParkShow">🅿️ وين وقفت آخر مرة؟</button></div>
-  <p class="l">🛢️ تذكير غيار الزيت</p><div class="row" id="mzOilRow"></div><p class="l">كل كم كيلو تغيّر؟</p><div class="row" id="mzOilEvRow"></div><div class="row"><button id="mzOilDone">✅ غيّرت الزيت الحين</button></div><div id="mzOilMsg" style="font-size:14px;opacity:.85;margin:-4px 0 8px"></div>
-  <p class="l">🎛️ أزرار الدركسون</p><div class="row" id="mzWheelRow"></div><div class="row"><button id="mzWheelLearn">➕ عرّف زر من الدركسون</button></div><div id="mzWheelList"></div>
-  <p class="l">✨ إشعار إذا نزل ثيم جديد</p><div class="row" id="mzNewRow"></div>
-  <p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div>
-  <p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
-  <input type="file" id="bkFile" accept=".json,application/json" hidden>
-  <p class="l">⚡ الوضع الخفيف (للشاشات الضعيفة)</p><div class="row" id="liteRow"></div><div id="liteMsg" style="font-size:14px;opacity:.75;margin:-4px 0 8px">يخفّف الحركات عشان الشاشة تصير أسرع، وكل المميزات باقية.</div>
-  <p class="l">⬆️ التحديثات</p><div class="row" id="updRow"></div>
-  <div class="row"><button id="updChk">🔄 تحقق من التحديث</button></div><div id="updMsg" style="font-size:14px;opacity:.85;margin:-4px 0 8px"></div>
-  <p class="l">التطبيقات اللي تحت</p><div style="opacity:.75;font-size:14px">اضغط مطوّل على أي زر تحت وتقدر تبدّله بأي تطبيق في الشاشة.</div>
-  <button class="big" id="homeBtn">🏠 خلّه الشاشة الرئيسية للسيارة</button>
-  <button class="big" id="fsBtn" style="background:rgba(255,255,255,.1)">⛶ ملء الشاشة</button>
-  <button class="big" id="tripBtn" style="background:rgba(255,255,255,.1)">↺ صفّر بيانات الرحلة</button>
-  <button class="big" id="btDbgBtn" style="background:rgba(255,255,255,.1)">🎧 فحص البلوتوث</button>
-  <pre id="btDbg" style="display:none;white-space:pre-wrap;direction:rtl;text-align:right;font-size:13px;line-height:1.6;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;margin-top:8px"></pre>
-  <p style="text-align:center;opacity:.6;font-size:13px;margin-top:18px" id="about"></p>
+<div class="ov" id="setOv"><div class="sx">
+ <div class="sHd">
+  <h2 id="sTitle">الضبط</h2>
+  <label class="sSrch" id="sSrchW"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input id="sSearch" placeholder="ابحث عن إعداد" autocomplete="off"></label>
+  <button class="sBk" id="sBack" aria-label="رجوع">←</button>
+ </div>
+ <div class="body" id="sBody">
+ <!-- الصفحة الرئيسية للإعدادات -->
+ <section class="sp on" data-p="home">
+  <div class="sNow" id="sNow"><i id="sNowImg"></i><div><small>واجهتك الحين</small><b id="sNowName"></b><span id="sNowLic"></span></div><button id="sNowGo">غيّر الواجهة ‹</button></div>
+  <div class="sGrid" id="sGrid"></div>
+  <div class="sRes" id="sRes"></div>
+  <button class="big" id="mzInvBtn" style="background:#f5b83d;color:#3a2600;margin:12px 0 0">🎁 ادعُ صاحبك وخذ شهر مجاني</button>
+  <p class="sAbout" id="about"></p>
+ </section>
+
+ <!-- الواجهة والثيمات -->
+ <section class="sp" data-p="look">
+  <div class="sPv"><div class="sPvF"><i id="sPvImg"></i><em id="sPvTag"></em></div>
+   <div class="sPvI"><b id="sPvName"></b><p id="sPvDesc"></p><div class="sPvB"><button class="sUse" id="sUse">استخدم هذي الواجهة</button><button id="sPvEd">✏️ عدّل الواجهة</button></div></div></div>
+  <div class="sTabs" id="sLookTabs"><button data-t="th" class="on">الواجهات</button><button data-t="wp">الخلفية والإضاءة</button><button data-t="bt">الأزرار والنص</button></div>
+  <div class="sTab on" data-t="th">
+   <div class="row sChips" id="sThF"><button data-f="all" class="on">كل الواجهات</button><button data-f="orig">الأصلية</button><button data-f="new">الجديدة</button><button data-f="free">المجانية</button></div>
+   <div class="sThG" id="sThGrid"></div>
+  </div>
+  <div class="sTab" data-t="wp">
+   <div class="it"><p class="l" id="wpTitle">🖼️ خلفية الواجهة</p><div class="wpg" id="wpGrid"></div><input type="file" id="wpFile" accept="image/*" hidden></div>
+   <div class="it"><p class="l">وضوح الخلفية</p><div class="row" id="wpDimRow"></div></div>
+   <div class="it"><p class="l">🌙 الوضع الليلي (يخفّف الإضاءة)</p><div class="row" id="nightRow"></div>
+    <div id="nightTm" style="display:none"><p class="l">يبدأ الليل الساعة</p><div class="row" id="nightOnRow"></div><p class="l">يبدأ النهار الساعة</p><div class="row" id="nightOffRow"></div></div></div>
+   <div class="it"><p class="l">قوة التخفيف</p><div class="row" id="nightLvRow"></div></div>
+  </div>
+  <div class="sTab" data-t="bt">
+   <div class="it"><button class="big" id="edBtn" style="margin:0">✏️ عدّل الواجهة: حرّك وكبّر وصغّر أي شي في الشاشة</button></div>
+   <div class="it"><p class="l">🔤 حجم الخط</p><div class="row" id="fontRow"></div></div>
+   <div class="it"><p class="l">🔲 حجم الأيقونات</p><div class="row" id="iconRow"></div></div>
+   <div class="it"><p class="l">🕐 حجم الساعة</p><div class="row" id="czRow"></div></div>
+   <div class="it"><p class="l">التطبيقات اللي تحت</p><div class="sNote">اضغط مطوّل على أي زر تحت وتقدر تبدّله بأي تطبيق في الشاشة.</div></div>
+  </div>
+ </section>
+
+ <!-- الشاشة -->
+ <section class="sp" data-p="screen">
+  <p class="sH">الحجم والموضع</p>
+  <div class="it"><p class="l">📐 حجم الواجهة على شاشتك</p><div class="row" id="zoomRow"><button id="zAuto">✨ تلقائي</button><button id="zMinus">－ أصغر</button><button id="zVal" style="min-width:90px">100%</button><button id="zPlus">＋ أكبر</button></div></div>
+  <div class="it"><p class="l">↔️ تحريك الواجهة يمين ويسار</p><div class="row" id="sbXRow"></div></div>
+  <div class="it"><p class="l">↕️ تحريك الواجهة فوق وتحت</p><div class="row" id="sbYRow"></div></div>
+  <div class="it"><p class="l">🔳 هوامش الحواف (لو أطراف الشاشة مخفية تحت إطار السيارة)</p><div class="row" id="sbMRow"></div><div class="row"><button id="sbReset">↺ رجّع الموضع الأصلي</button></div></div>
+  <div class="it"><p class="l">📱 شريط الجوال فوق وتحت</p><div class="row" id="barRow"></div><button class="big sSec" id="fsBtn">⛶ ملء الشاشة</button></div>
+  <p class="sH">الإضاءة</p>
+  <div class="it"><p class="l">☀️ سطوع الشاشة داخل لانشراتي</p><div class="row" id="brRow"></div></div>
+  <div class="it"><p class="l">💡 خلّ الشاشة منوّرة دايم (ما تطفي لحالها)</p><div class="row" id="keepRow"></div></div>
+  <p class="sH">سبات الشاشة</p>
+  <div class="it"><p class="l">😴 سبات الشاشة: ساعة كبيرة تطلع إذا ما لمست الشاشة</p><div class="row" id="slpRow"></div>
+   <div id="slpMore"><p class="l">لون الساعة</p><div class="row" id="slpClrRow"></div>
+   <p class="l">خلفية السبات</p><div class="row" id="slpBgRow"></div><input type="file" id="slpFile" accept="image/*" hidden>
+   <p class="l">سطوع شاشة السبات</p><div class="row" id="slpDimRow"></div>
+   <p class="l">إظهار التاريخ</p><div class="row" id="slpDateRow"></div></div>
+   <div class="row"><button id="slpNow">😴 السبات الحين</button></div><div class="sNote">اضغط على شاشة السبات وترجع للواجهة.</div></div>
+  <p class="sH">إيماءات الشاشة</p>
+  <div class="it"><p class="l">🔊 اسحب فوق وتحت على يمين الشاشة وتغيّر الصوت</p><div class="row" id="swVolRow"></div></div>
+  <div class="it"><p class="l">🔆 اسحب فوق وتحت على يسار الشاشة وتغيّر الإضاءة</p><div class="row" id="swBrRow"></div></div>
+ </section>
+
+ <!-- الصوت واليوتيوب -->
+ <section class="sp" data-p="audio">
+  <div class="it"><p class="l">▶️ تطبيق اليوتيوب (اضغط مطوّل على أي واحد عشان تشيله)</p><div class="row" id="ytAppRow"></div></div>
+  <div class="it"><p class="l">📐 مكان اليوتيوب</p><div class="row" id="flipRow"></div></div>
+  <div class="it"><p class="l">📏 حجم اليوتيوب</p><div class="row" id="ytwRow"></div></div>
+  <div class="it"><p class="l">⏭️ تخطّي إعلانات يوتيوب</p><div class="row" id="adRow"></div><div class="sNote">يشتغل في كل الواجهات من الصفحة الجاية في يوتيوب. استخدامه على مسؤوليتك.</div></div>
+  <div class="it"><p class="l">▶️ يكمل من وين وقفت (يوتيوب أو الراديو أول ما تشتغل السيارة)</p><div class="row" id="fResRow"></div></div>
+  <div class="it"><button class="big sSec" id="btDbgBtn">🎧 فحص البلوتوث</button>
+  <pre id="btDbg" style="display:none;white-space:pre-wrap;direction:rtl;text-align:right;font-size:13px;line-height:1.6;background:rgba(0,0,0,.25);border-radius:12px;padding:12px;margin-top:8px"></pre></div>
+ </section>
+
+ <!-- الساعة والصلاة -->
+ <section class="sp" data-p="clock">
+  <div class="it"><p class="l">شكل الساعة</p><div class="row" id="fmtRow"></div></div>
+  <div class="it"><p class="l">🕌 مواقيت الصلاة في الواجهة</p><div class="row" id="fPrayRow"></div></div>
+  <div class="it"><p class="l">🔔 تنبيه الأذان (نغمة خفيفة قبل بعشر دقايق ووقت الأذان)</p><div class="row" id="fAdhanRow"></div></div>
+  <div class="it"><p class="l">🤲 زر دعاء السفر (يطلع إذا مشيت أكثر من 20 كم)</p><div class="row" id="fDuaRow"></div><div class="row"><button id="duaNow">🤲 اعرض دعاء السفر الحين</button></div></div>
+ </section>
+
+ <!-- السيارة والقيادة -->
+ <section class="sp" data-p="car">
+  <div class="it"><p class="l">حد السرعة (للتنبيه)</p><div class="row" id="limRow"></div></div>
+  <div class="it"><p class="l">⏱️ عداد السرعة على الشاشة</p><div class="row" id="mzSpdRow"></div></div>
+  <div class="it"><p class="l">🔔 صوت إذا تعدّيت حد السرعة</p><div class="row" id="mzBeepRow"></div></div>
+  <div class="it"><p class="l">📷 تنبيه ساهر (صوت قبل كاميرات السرعة)</p><div class="row" id="mzSaherRow"></div><div class="sNote">الكاميرات من خريطة OpenStreetMap، وممكن ما تكون كلها موجودة. يحتاج نت.</div></div>
+  <div class="it"><p class="l">🔧 بيانات فحص سيارتي في الواجهة (الحرارة والدورات والأعطال)</p><div class="row" id="mzObdRow"></div><div class="sNote">افتح تطبيق «فحص سيارتي» واربط القطعة، وبعدها ارجع للانشراتي والقراءات تطلع في المربع.</div><div class="row"><button id="mzCarShow">🚗 صفحة سيارتي (كل القراءات مع صورة سيارتك وشعارها)</button></div></div>
+  <div class="it"><p class="l">🅿️ وين وقفت سيارتي (يحفظ المكان لحاله إذا وقفت)</p><div class="row" id="mzParkRow"></div><div class="row"><button id="mzParkShow">🅿️ وين وقفت آخر مرة؟</button></div></div>
+  <div class="it"><p class="l">🛢️ تذكير غيار الزيت</p><div class="row" id="mzOilRow"></div><p class="l">كل كم كيلو تغيّر؟</p><div class="row" id="mzOilEvRow"></div><div class="row"><button id="mzOilDone">✅ غيّرت الزيت الحين</button></div><div id="mzOilMsg" class="sNote"></div></div>
+  <div class="it"><p class="l">🎛️ أزرار الدركسون</p><div class="row" id="mzWheelRow"></div><div class="row"><button id="mzWheelLearn">➕ عرّف زر من الدركسون</button></div><div id="mzWheelList"></div></div>
+  <div class="it"><button class="big sSec" id="tripBtn">↺ صفّر بيانات الرحلة</button></div>
+ </section>
+
+ <!-- النظام والتحديث -->
+ <section class="sp" data-p="sys">
+  <div class="it"><p class="l">🌐 Language · اللغة</p><div class="row" id="langRow" translate="no"></div></div>
+  <div class="it"><p class="l">📶 الواي فاي</p><div class="row" id="wifiRow"></div></div>
+  <div class="it"><p class="l">✨ إشعار إذا نزل ثيم جديد</p><div class="row" id="mzNewRow"></div></div>
+  <div class="it"><p class="l">⚡ الوضع الخفيف (للشاشات الضعيفة)</p><div class="row" id="liteRow"></div><div class="sNote" id="liteMsg">يخفّف الحركات عشان الشاشة تصير أسرع، وكل المميزات باقية.</div></div>
+  <div class="it"><p class="l">⬆️ التحديثات</p><div class="row" id="updRow"></div>
+   <div class="row"><button id="updChk">🔄 تحقق من التحديث</button></div><div id="updMsg" class="sNote"></div></div>
+  <div class="it"><p class="l">💾 نسخة احتياطية لإعداداتك وكل اللانشرات</p><div class="row"><button id="bkSave">💾 احفظ نسخة</button><button id="bkLoad">📂 رجّع نسخة</button></div>
+   <input type="file" id="bkFile" accept=".json,application/json" hidden></div>
+  <div class="it"><button class="big" id="homeBtn" style="margin:0">🏠 خلّه الشاشة الرئيسية للسيارة</button></div>
+ </section>
+ </div>
 </div></div>
 <div id="toast"></div>
 <div id="updBar"><span id="updTx"></span><button id="updGo">حدّث الحين</button><button id="updLater">لاحقًا</button></div>
@@ -1536,6 +1599,7 @@ if(!S.theme){S.theme='darbi';st.set('theme','darbi');setTimeout(openThemes,400)}
 <script src="mz.js"></script>
 <script src="ed.js"></script>
 <script src="ask.js"></script>
+<script src="sx.js"></script>
 
 <script>
 /* القمر الحقيقي: إضاءة شمس حقيقية على تضاريس القمر، والطور حسب اليوم الهجري (1 هلال، 15 بدر) */
